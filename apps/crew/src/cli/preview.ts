@@ -1,5 +1,5 @@
 import type { Config } from "../config/config.ts";
-import type { Job } from "../domain/job.ts";
+import { type Job, placeOf } from "../domain/job.ts";
 import type { Queue } from "../night/queue.ts";
 import { oneLine } from "../platform/redact.ts";
 
@@ -28,8 +28,14 @@ export function previewText(config: Config, queue: Queue): string {
 
 function jobTable(jobs: Job[]): string[] {
   const rows = [
-    ["SEVERITY", "RULE", "ISSUES", "FILE", "JOB"],
-    ...jobs.map((job) => [job.severity, job.rule, String(job.issues.length), job.path, job.id]),
+    ["SEVERITY", "RULE", "ISSUES", "FILES", "JOB"],
+    ...jobs.map((job) => [
+      job.severity,
+      job.rule,
+      String(job.issues.length),
+      placeOf(job.paths),
+      job.id,
+    ]),
   ].map((row) => row.map(oneLine));
   const widths = [0, 1, 2, 3, 4].map((i) => Math.max(...rows.map((row) => row[i]?.length ?? 0)));
   return rows.map((row) =>

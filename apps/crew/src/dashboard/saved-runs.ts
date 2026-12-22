@@ -1,9 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { JobResult, ReasoningAnswer, Run, RunJob, RunSummary } from "@debt-crew/contract";
+import type {
+  JobResult,
+  ReasoningAnswer,
+  Run,
+  RunJob,
+  RunSummary,
+} from "@nocturnal-workers/contract";
 import type { Config } from "../config/config.ts";
 import { configText } from "../config/print.ts";
-import type { NightState } from "../domain/night.ts";
+import type { JobRecord, NightState } from "../domain/night.ts";
 import { createRedactor } from "../platform/redact.ts";
 import { readJson } from "../storage/files.ts";
 import { readEvents } from "../storage/run-log.ts";
@@ -20,27 +26,22 @@ function isRunning(dir: string): boolean {
   }
 }
 
-const publicJob = ({
-  id,
-  path,
-  rule,
-  severity,
-  issues,
-  outcome,
-  why,
-  tries,
-  pr,
-}: RunJob): RunJob => ({
-  id,
-  path,
-  rule,
-  severity,
-  issues,
-  outcome,
-  why,
-  tries,
-  pr,
-});
+/** Runs from before a job could have several files have only a `path`. */
+type SavedJob = Omit<JobRecord, "paths"> & { paths?: string[]; path?: string };
+
+const publicJob = (saved: SavedJob): RunJob => {
+  const { id, rule, severity, issues, outcome, why, tries, pr } = saved;
+  const paths = saved.paths ?? [saved.path ?? ""];
+  return { id, paths, rule, severity, issues, outcome, why, tries, pr };
+};
+
+const FIXED = new Set<RunJob["outcome"]>(["closed", "merged", "fixed"]);
+
+/** A run without a saved result doesn't know the issues of a job, but there was at least one. */
+const fixedIssues = (jobs: RunJob[]): number =>
+  jobs
+    .filter(({ outcome }) => FIXED.has(outcome))
+    .reduce((sum, { issues }) => sum + Math.max(1, issues.length), 0);
 
 /** Null when the folder has no run in it yet. */
 function readRun(root: string, name: string): Run | null {
@@ -66,6 +67,7 @@ function readRun(root: string, name: string): Run | null {
       endedAt,
       finished: Boolean(state?.endedAt),
       outcomes,
+      fixed: fixedIssues(jobs),
     },
     details: {
       project: settings.target.sonarProject,
@@ -125,14 +127,15 @@ export class SavedRuns {
     return this.names().flatMap((name) => this.get(name)?.summary ?? []);
   }
 
-  /** How the latest work on each job ended, by the job's id. */
+  /** How the latest work on each issue ended, by SonarQube's key. */
   results(): Map<string, JobResult> {
     const results = new Map<string, JobResult>();
     for (const name of this.names()) {
       const run = this.get(name);
-      for (const { id, outcome, pr } of run?.details.jobs ?? []) {
-        if (results.has(id)) continue;
-        results.set(id, { run: name, running: run?.summary.endedAt === null, outcome, pr });
+      // Within a night the last one counts: a job that was split comes again.
+      for (const { issues, outcome, pr } of run?.details.jobs.toReversed() ?? []) {
+        const result = { run: name, running: run?.summary.endedAt === null, outcome, pr };
+        for (const key of issues) if (!results.has(key)) results.set(key, result);
       }
     }
     return results;

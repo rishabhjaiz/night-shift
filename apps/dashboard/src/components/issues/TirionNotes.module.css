@@ -4,8 +4,8 @@
 .diff {
   padding: 12px 0;
   overflow-x: auto;
-  border-radius: 6px;
-  background: var(--side);
+  border-radius: 12px;
+  background: var(--page);
   font: var(--code);
   overflow-wrap: normal;
 }
@@ -17,9 +17,12 @@
 }
 .diff [data-kind="in"] {
   background: var(--diff-in);
+  font-weight: 600;
 }
 .diff [data-kind="out"] {
-  background: var(--diff-out);
+  color: var(--soft);
+  text-decoration: line-through;
+  text-decoration-color: var(--mid);
 }
 .diff [data-kind="at"] {
   color: var(--soft);

@@ -29,7 +29,7 @@ export type Stage = {
 export type Pr = { number: number; url: string; sha: string };
 export type Verdict = { passed: boolean; done: boolean; tries: number; feedback: string };
 export type Ending = {
-  outcome: "closed" | "merged" | "ready" | "fixed" | "needs-you";
+  outcome: "closed" | "merged" | "ready" | "fixed" | "needs-you" | "split";
   why: string;
   tries: number;
 };
@@ -171,8 +171,8 @@ function createJobWorkflow(deps: WorkflowDeps) {
   });
 
   const workflow = defineWorkflow({
-    id: "debt-crew-job",
-    name: "Debt Crew job",
+    id: "nocturnal-workers-job",
+    name: "Nocturnal Workers job",
     outputNodeId: "final",
     steps: [
       inputStep(),

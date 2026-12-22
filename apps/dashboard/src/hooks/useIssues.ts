@@ -1,4 +1,4 @@
-import type { IssuesAnswer } from "@debt-crew/contract";
+import type { IssuesAnswer } from "@nocturnal-workers/contract";
 import { useEffect, useState } from "react";
 import { fetchIssues } from "../api/client.ts";
 

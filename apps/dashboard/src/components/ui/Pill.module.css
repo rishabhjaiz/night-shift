@@ -1,0 +1,22 @@
+.pill {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  padding: 2px 10px 2px 7px;
+  border: 1px solid var(--work);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.pill[data-tone="bad"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--card);
+}
+.pill[data-tone="soft"] {
+  border-style: dashed;
+  color: var(--soft);
+}

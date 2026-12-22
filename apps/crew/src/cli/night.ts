@@ -20,7 +20,7 @@ import { claim, lastRun, newRunFolder } from "./run-folders.ts";
 const DASHBOARD_PORT = 4310;
 
 /** Dashboard, pictures and staying awake. None of it may stop the night. */
-async function besideTheNight(config: Config, runDir: string, shift: Shift): Promise<() => void> {
+async function besideTheNight(config: Config, runDir: string): Promise<() => void> {
   const warn = (what: string, error: unknown) =>
     console.error(createRedactor()(`${what}: ${(error as Error).message}`));
   if (process.platform === "darwin") {
@@ -41,14 +41,13 @@ async function besideTheNight(config: Config, runDir: string, shift: Shift): Pro
   console.log(`Dashboard: ${dashboard.url}\n`);
   let timer: NodeJS.Timeout | undefined;
   if (config.screenshots) {
-    const { everyMs, toSlack } = config.screenshots;
+    const { everyMs } = config.screenshots;
     const browser = findBrowser();
     if (!browser) warn("No screenshots", new Error("no Chrome was found"));
     else {
       timer = setInterval(() => {
-        takePicture(exec, browser, `${dashboard.url}#runs/${options.current}`, runDir)
-          .then((file) => toSlack && shift.sendPicture(file, "The dashboard right now"))
-          .catch((error) => warn("No screenshot", error));
+        const page = `${dashboard.url}#runs/${options.current}`;
+        takePicture(exec, browser, page, runDir).catch((error) => warn("No screenshot", error));
       }, everyMs);
     }
   }
@@ -80,7 +79,7 @@ export async function runNight(mode: string, configFile: string): Promise<void> 
   const onLine = (line: string) => console.log(oneLine(line));
   const redact = createRedactor();
   const shift = new Shift({ config, sonar, github, slack, redact, runDir, onLine });
-  const finish = await besideTheNight(config, runDir, shift);
+  const finish = await besideTheNight(config, runDir);
   try {
     const state = await shift.work(local);
     console.log(

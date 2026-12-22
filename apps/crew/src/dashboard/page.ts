@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, sep } from "node:path";
-import type { RunsAnswer } from "@debt-crew/contract";
+import type { RunsAnswer } from "@nocturnal-workers/contract";
 
 export interface Asset {
   type: string;
@@ -11,6 +11,7 @@ const TYPES: Record<string, string> = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".woff2": "font/woff2",
+  ".svg": "image/svg+xml",
 };
 const DATA_PLACE = "<!--data-->";
 

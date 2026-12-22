@@ -20,9 +20,7 @@ const EDITABLE: Record<string, Kind> = {
   stop_after: "word",
   "budget.omega_usd": "number",
   "budget.tirion_runs": "number",
-  "slack.updates": "word",
   "screenshots.every": "word",
-  "screenshots.to_slack": "word",
 };
 
 const shortName = (path: string): string => path.slice(path.lastIndexOf(".") + 1);

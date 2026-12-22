@@ -15,12 +15,15 @@ export interface GateTimes {
   /** How long CI may take to show up at all. */
   startMs: number;
   limitMs: number;
+  /** How long CI may take to show up on `main` after a merge. Many projects have none there. */
+  mainStartMs: number;
 }
 
 export const GATE_TIMES: GateTimes = {
   pollMs: 15_000,
   startMs: 5 * 60_000,
   limitMs: 30 * 60_000,
+  mainStartMs: 60_000,
 };
 
 /** Waits for CI and for SonarQube's gate on exactly this commit. Silence is never a pass. */

@@ -1,4 +1,4 @@
-# Working on Debt Crew
+# Working on Nocturnal Workers
 
 - `SPEC.md` is the source of truth. Build one stage at a time, without placeholders for later stages.
 - The folders are layers, listed in `README.md`. A file only uses the layers below its own; `apps/crew/test/layers.test.ts` checks it.

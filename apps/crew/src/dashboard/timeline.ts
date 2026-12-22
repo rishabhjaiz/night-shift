@@ -1,4 +1,4 @@
-import type { Lane, RunJob, Segment } from "@debt-crew/contract";
+import type { Lane, RunJob, Segment } from "@nocturnal-workers/contract";
 import type { CrewEvent } from "../storage/run-log.ts";
 
 const LANES: Record<string, Lane> = {
@@ -37,7 +37,7 @@ export function jobsFromEvents(events: CrewEvent[]): RunJob[] {
     const cut = subject.lastIndexOf(" ");
     const job = jobs.get(id) ?? {
       id,
-      path: subject.slice(0, cut),
+      paths: [subject.slice(0, cut)],
       rule: subject.slice(cut + 1),
       severity: "",
       issues: [],

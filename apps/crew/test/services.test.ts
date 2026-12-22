@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { GitHub } from "../src/integrations/github.ts";
-import { SlackClient, SlackThread } from "../src/integrations/slack.ts";
+import { SlackClient, SlackOutbox } from "../src/integrations/slack.ts";
 import { SonarClient } from "../src/integrations/sonar.ts";
 import { waitForGate } from "../src/night/gate.ts";
 import { exec, stopLeftover } from "../src/platform/exec.ts";
 import { fakeServer, tempDir } from "./helpers.ts";
 
-const TIMES = { pollMs: 1, startMs: 30, limitMs: 100 };
+const TIMES = { pollMs: 1, startMs: 30, limitMs: 100, mainStartMs: 10 };
 const run = { id: 1, name: "test", app: { slug: "github-actions" } };
 
 async function gate(
@@ -67,27 +67,20 @@ test("failed CI comes back with the end of its log", async (t) => {
   assert.match(report.problems.join("\n"), /CI failed: test\n.*\n.*\nAssertionError: 1 != 2/s);
 });
 
-test("waiting Slack messages are sent later, once, in order and in one thread", async (t) => {
+test("waiting Slack messages are sent later, once and in order", async (t) => {
   let down = true;
-  const posts: { text: string; thread_ts?: string }[] = [];
-  const uploads: string[] = [];
+  const posts: { text: string; blocks?: unknown[] }[] = [];
   const baseUrl = await fakeServer(t, async (url, request, response) => {
     let text = "";
     for await (const chunk of request) text += chunk;
-    if (url.pathname === "/upload") uploads.push(text);
-    const answers: Record<string, object> = {
-      "/chat.postMessage": { ts: `t${posts.length + 1}` },
-      "/files.getUploadURLExternal": { upload_url: `${baseUrl}/upload`, file_id: "F1" },
-      "/files.completeUploadExternal": {},
-    };
     if (url.pathname === "/chat.postMessage" && !down) posts.push(JSON.parse(text));
-    response.end(JSON.stringify({ ok: !down, error: "down", ...answers[url.pathname] }));
+    response.end(JSON.stringify({ ok: !down, error: "down" }));
   });
   const file = join(tempDir(t), "slack.json");
   const problems: string[] = [];
   const open = () => {
     const client = new SlackClient("token", "C1", baseUrl);
-    return new SlackThread(
+    return new SlackOutbox(
       file,
       client,
       (text) => text.replace("secret", "[removed]"),
@@ -95,31 +88,24 @@ test("waiting Slack messages are sent later, once, in order and in one thread", 
     );
   };
   const first = open();
-  first.add("start secret", "channel");
-  first.add("job", "thread");
+  first.add({ text: "start secret", blocks: [{ type: "header", text: "a secret" }] });
+  first.add({ text: "end", blocks: [] });
   await first.flush();
   assert.equal(first.waiting, 2);
   assert.deepEqual(problems, ["Slack said: down"]);
   assert.ok(!readFileSync(file, "utf8").includes("secret"));
 
   down = false;
-  const picture = `${file}.png`;
-  writeFileSync(picture, "image");
-  const second = open();
-  second.add("Dashboard", "thread", picture);
-  second.add("end", "channel");
-  await second.flush();
+  await open().flush();
   assert.deepEqual(
-    posts.map((post) => [post.text, post.thread_ts]),
+    posts.map((post) => [post.text, post.blocks]),
     [
-      ["start [removed]", undefined],
-      ["job", "t1"],
+      ["start [removed]", [{ type: "header", text: "a [removed]" }]],
       ["end", undefined],
     ],
   );
-  assert.deepEqual(uploads, ["image"]);
   await open().flush();
-  assert.equal(posts.length, 3);
+  assert.equal(posts.length, 2);
 });
 
 test("a program that outlived a crash is found by its session and stopped", async () => {

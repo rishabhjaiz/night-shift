@@ -1,12 +1,14 @@
-import type { Run, RunJob, RunSummary } from "@debt-crew/contract";
+import type { Run, RunJob, RunSummary } from "@nocturnal-workers/contract";
 import { Stat } from "../components/header/Stat.tsx";
+import { Card } from "../components/ui/Card.tsx";
 import { LinkButton, LinkRow } from "../components/ui/LinkButton.tsx";
-import { Body, Note, Page, Problem } from "../components/ui/Page.tsx";
+import { Note, Page, Problem } from "../components/ui/Page.tsx";
 import { useSavedRun } from "../hooks/useSavedRun.ts";
 import { clock, day, firstSentence, shortDay, shorten, usd } from "../lib/format.ts";
 import { isWebAddress } from "../lib/links.ts";
 import { resultLine, stateOf } from "../lib/outcomes.ts";
 import { address } from "../lib/route.ts";
+import { titleOf } from "../lib/story.ts";
 import styles from "./BriefPage.module.css";
 
 type Props = Readonly<{ runs: RunSummary[] | null; item: string | null }>;
@@ -50,11 +52,7 @@ function SavedBrief({ name }: Readonly<{ name: string }>) {
   const run = useSavedRun(name);
   if (run === "loading") return <Note>Loading…</Note>;
   if (run === "failed") return <Problem>This brief could not be loaded.</Problem>;
-  return (
-    <Body>
-      <Brief run={run} />
-    </Body>
-  );
+  return <Brief run={run} />;
 }
 
 const needsYou = ({ outcome }: RunJob): boolean => outcome === "needs-you" || outcome === "error";
@@ -63,46 +61,48 @@ const isDone = ({ outcome }: RunJob): boolean =>
   outcome === "closed" || outcome === "merged" || outcome === "fixed";
 
 function Brief({ run }: Readonly<{ run: Run }>) {
-  const { name, repo, startedAt, endedAt, outcomes } = run.summary;
+  const { name, repo, startedAt, endedAt, fixed } = run.summary;
   const { jobs, open, usd: spent, stopReason, brief } = run.details;
   const end = endedAt === null ? "" : ` to ${clock(endedAt)}`;
   const stopped = stopReason ? ` It stopped because ${stopReason}.` : "";
   return (
     <article className={styles.brief}>
-      <h2 className={styles.headline}>{brief?.headline ?? resultLine(outcomes, false)}</h2>
-      <p
-        className={styles.soft}
-      >{`${repo}, ${day(startedAt)}, ${clock(startedAt)}${end}.${stopped}`}</p>
-      <LinkRow>
-        <LinkButton href={address("runs", name)}>Show the run</LinkButton>
-      </LinkRow>
-      <dl className={styles.stats}>
-        <Stat name="Fixed" value={jobs.filter(isDone).length} />
-        <Stat name="Ready for you" value={jobs.filter(isReady).length} />
-        <Stat name="Needs you" value={jobs.filter(needsYou).length} />
-        {open && (
-          <Stat
-            name="SonarQube"
-            value={open.after ?? open.before}
-            note={open.after === null ? "open issues" : `open, was ${open.before}`}
-          />
-        )}
-        {spent !== null && <Stat name="Omega spend" value={usd(spent)} />}
-      </dl>
+      <Card>
+        <h2 className={styles.headline}>{brief?.headline ?? resultLine(run.summary, false)}</h2>
+        <p
+          className={styles.soft}
+        >{`${repo}, ${day(startedAt)}, ${clock(startedAt)}${end}.${stopped}`}</p>
+        <LinkRow>
+          <LinkButton href={address("runs", name)} main>
+            Show the run
+          </LinkButton>
+        </LinkRow>
+        <dl className={styles.stats}>
+          <Stat name="Fixed" value={fixed} note={fixed === 1 ? "issue" : "issues"} />
+          <Stat name="Ready for you" value={jobs.filter(isReady).length} />
+          <Stat name="Needs you" value={jobs.filter(needsYou).length} />
+          {open && (
+            <Stat
+              name="SonarQube"
+              value={open.after ?? open.before}
+              note={open.after === null ? "open issues" : `open, was ${open.before}`}
+            />
+          )}
+          {spent !== null && <Stat name="Omega spend" value={usd(spent)} />}
+        </dl>
+      </Card>
       <Jobs title="Needs you" jobs={jobs.filter(needsYou)} empty="Nothing needs you." />
       <Jobs title="Ready for you" jobs={jobs.filter(isReady)} />
       <Jobs title="Fixed" jobs={jobs.filter(isDone)} empty="Nothing was fixed." />
       {brief && (
-        <section className={styles.words}>
-          <div>
-            <h2>Best catch</h2>
+        <div className={styles.words}>
+          <Card title="Best catch">
             <p>{brief.bestCatch}</p>
-          </div>
-          <div>
-            <h2>What went wrong</h2>
+          </Card>
+          <Card title="What went wrong">
             <p>{brief.wentWrong}</p>
-          </div>
-        </section>
+          </Card>
+        </div>
       )}
     </article>
   );
@@ -118,14 +118,13 @@ type JobsProps = Readonly<{
 function Jobs({ title, jobs, empty }: JobsProps) {
   if (jobs.length === 0 && !empty) return null;
   return (
-    <section className={styles.jobs}>
-      <h2>{title}</h2>
+    <Card title={title}>
       {jobs.length === 0 && <p className={styles.soft}>{empty}</p>}
-      <ul>
+      <ul className={styles.jobs}>
         {jobs.map((job) => (
           <li key={job.id}>
             <div className={styles.line}>
-              <b>{job.path}</b>
+              <b>{titleOf(job.paths)}</b>
               {job.pr && isWebAddress(job.pr.url) && (
                 <a href={job.pr.url} target="_blank" rel="noreferrer">
                   Pull request {job.pr.number}
@@ -141,6 +140,6 @@ function Jobs({ title, jobs, empty }: JobsProps) {
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

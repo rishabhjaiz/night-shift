@@ -7,20 +7,20 @@ function file(path: string, change: Partial<ChangedFile> = {}): ChangedFile {
   const base = { status: "M", oldMode: "100644", newMode: "100644", added: 1, removed: 1 };
   return { ...base, path, ...change };
 }
-const problems = (files: ChangedFile[], diff = "", job = "src/a.js") =>
-  changeProblems({ files, diff }, job).join(" | ");
+const problems = (files: ChangedFile[], diff = "", ...jobs: string[]) =>
+  changeProblems({ files, diff }, jobs.length > 0 ? jobs : ["src/a.js"]).join(" | ");
 
-test("a small change in the job's file is fine", () => {
-  assert.equal(problems([file("src/a.js"), file("src/new.js", { status: "A" })]), "");
+test("a small change in the job's files is fine", () => {
+  assert.equal(problems([file("src/a.js")]), "");
+  assert.equal(problems([file("src/a.js"), file("src/b.js")], "", "src/a.js", "src/b.js"), "");
 });
 
 test("each limit gives its reason", () => {
   assert.match(problems([]), /Nothing was changed/);
   assert.match(problems([file("src/b.js")]), /src\/a\.js was not changed/);
-  assert.match(
-    problems(["a", "b", "c", "d"].map((n) => file(`src/${n}.js`))),
-    /4 files.*limit is 3/,
-  );
+  assert.match(problems([file("src/a.js"), file("src/b.js")]), /src\/b\.js does not belong/);
+  assert.match(problems([file("src/a.js")], "", "src/a.js", "src/b.js"), /b\.js was not changed/);
+  assert.match(problems([file("src/a.js"), file("new.js", { status: "A" })]), /does not belong/);
   assert.match(problems([file("src/a.js", { added: 60, removed: 41 })]), /101 lines.*limit is 100/);
   assert.equal(problems([file("src/a.js", { added: 60, removed: 40 })]), "");
   assert.match(problems([file("src/a.js", { status: "D", newMode: "000000" })]), /was deleted/);
@@ -28,7 +28,7 @@ test("each limit gives its reason", () => {
   assert.match(problems([file("src/a.js", { newMode: "100755" })]), /permissions/);
   assert.match(problems([file("src/a.js", { added: null, removed: null })]), /binary/);
   assert.match(problems([file("src/a.js"), file("package.json")]), /package\.json may not be/);
-  assert.match(problems([file("src/a.js"), file("test/a.js")]), /may not change tests/);
+  assert.match(problems([file("src/a.js"), file("test/a.js")]), /is a test and does not belong/);
   assert.equal(problems([file("test/a.js")], "", "test/a.js"), "");
 });
 

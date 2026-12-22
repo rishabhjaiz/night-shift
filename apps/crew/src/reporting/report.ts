@@ -1,4 +1,5 @@
 import { ruleName } from "../domain/issue.ts";
+import { placeOf } from "../domain/job.ts";
 import {
   type JobRecord,
   type NightState,
@@ -7,13 +8,11 @@ import {
   withOutcome,
 } from "../domain/night.ts";
 import { clock, costLines, plainMarkdown, sonarLine, usd } from "./format.ts";
+import { issueLink } from "./pull-request.ts";
 
 function jobLines(job: JobRecord, project: string): string[] {
   const issues = job.issues
-    .map(
-      (key, i) =>
-        `[issue ${i + 1}](https://sonarcloud.io/project/issues?id=${encodeURIComponent(project)}&open=${encodeURIComponent(key)})`,
-    )
+    .map((key, i) => `[issue ${i + 1}](${issueLink(project, key)})`)
     .join(", ");
   const links = [
     ...(job.pr ? [`[PR ${job.pr.number}](${job.pr.url})`] : []),
@@ -23,10 +22,13 @@ function jobLines(job: JobRecord, project: string): string[] {
       : []),
   ];
   return [
-    `### ${plainMarkdown(job.path)}, ${ruleName(job.rule)}`,
+    `### ${plainMarkdown(placeOf(job.paths))}, ${ruleName(job.rule)}`,
     "",
     plainMarkdown(job.why),
     "",
+    ...(job.paths.length > 1
+      ? [`- Files: ${job.paths.map((path) => plainMarkdown(path)).join(", ")}`]
+      : []),
     `- ${links.join(" · ")}`,
     `- ${job.tries} tries, ${usd(job.omegaUsd)} for Omega`,
     ...job.refusals.map((r) => `- Refused by ${r.by}: ${plainMarkdown(r.reason).slice(0, 400)}`),
@@ -57,6 +59,9 @@ export function reportMarkdown(state: NightState, words: Words): string {
           ...section("Merged, SonarQube has not confirmed it yet", "None.", "merged"),
           ...section("Ready for you", "No pull request is waiting.", "ready"),
         ]),
+    ...(withOutcome(state, "split").length > 0
+      ? section("Split up, each file was tried alone", "", "split")
+      : []),
     "## SonarQube",
     "",
     sonarLine(state),

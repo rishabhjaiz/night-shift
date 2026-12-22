@@ -32,13 +32,12 @@ export function configText(config: Config): string {
       stop_after: durationText(config.stopAfterMs),
     },
     { budget: { omega_usd: budget.omegaUsd, tirion_runs: budget.tirionRuns } },
-    ...(slack ? [{ slack }] : []),
+    ...(slack ? [{ slack: { channel: slack.channel } }] : []),
     ...(screenshots
       ? [
           {
             screenshots: {
               every: durationText(screenshots.everyMs),
-              to_slack: screenshots.toSlack ? "yes" : "no",
             },
           },
         ]

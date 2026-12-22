@@ -1,7 +1,6 @@
 import { basename } from "node:path";
 import { type Change, isPlainFile } from "./change.ts";
 
-export const MAX_FILES = 3;
 export const MAX_LINES = 100;
 
 const PROTECTED_NAMES = [
@@ -31,14 +30,16 @@ export function isTest(path: string): boolean {
   );
 }
 
-/** Why a change may not go on, in words that Tirion can act on. An empty list means it may. */
-export function changeProblems(change: Change, jobPath: string): string[] {
+/**
+ * Why a change to the files of a job may not go on, in words that Tirion can act on. An empty list
+ * means it may.
+ */
+export function changeProblems(change: Change, jobPaths: string[]): string[] {
   const { files } = change;
   if (files.length === 0) return ["Nothing was changed."];
   const problems: string[] = [];
-  if (!files.some((file) => file.path === jobPath)) problems.push(`${jobPath} was not changed.`);
-  if (files.length > MAX_FILES) {
-    problems.push(`${files.length} files were changed. The limit is ${MAX_FILES}.`);
+  for (const path of jobPaths) {
+    if (!files.some((file) => file.path === path)) problems.push(`${path} was not changed.`);
   }
   const lines = files.reduce((sum, file) => sum + (file.added ?? 0) + (file.removed ?? 0), 0);
   if (lines > MAX_LINES) problems.push(`${lines} lines were changed. The limit is ${MAX_LINES}.`);
@@ -51,8 +52,9 @@ export function changeProblems(change: Change, jobPath: string): string[] {
       problems.push(`The permissions of ${file.path} were changed.`);
     }
     if (isProtected(file.path)) problems.push(`${file.path} may not be changed.`);
-    if (isTest(file.path) && !isTest(jobPath)) {
-      problems.push(`${file.path} is a test. This job may not change tests.`);
+    if (!jobPaths.includes(file.path)) {
+      const what = isTest(file.path) ? "is a test and " : "";
+      problems.push(`${file.path} ${what}does not belong to this job. Leave it as it was.`);
     }
   }
   if (addsSwitchOff(change.diff)) {

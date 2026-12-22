@@ -1,3 +1,5 @@
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
 @import "./tokens.css";
 
 * {
@@ -5,17 +7,20 @@
 }
 body {
   margin: 0;
-  background: var(--page);
+  background: var(--side);
   color: var(--ink);
   font:
-    400 13px / 1.5 system-ui,
+    400 14px / 1.5 "Geist Variable",
+    system-ui,
     sans-serif;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
 }
 h1,
 h2,
 h3,
+h4,
 p,
 ul,
 ol,
@@ -30,26 +35,30 @@ ol {
   list-style: none;
 }
 h2 {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   line-height: 1.3;
 }
 b {
   font-weight: 600;
 }
 button,
+input,
 select {
   color: inherit;
   font: inherit;
 }
+svg {
+  flex: none;
+}
 summary {
   width: max-content;
-  padding: 6px 0;
+  padding: 4px 0;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
 }
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 a {

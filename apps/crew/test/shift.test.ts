@@ -3,7 +3,6 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { MAX_ANSWER_TOKENS } from "../src/agents/models.ts";
-import { makeJobs } from "../src/domain/job.ts";
 import { TirionUnavailable } from "../src/integrations/tirion.ts";
 import { readEvents } from "../src/storage/run-log.ts";
 import { makeRepo, tempDir } from "./helpers.ts";
@@ -55,12 +54,10 @@ test("a whole night: fixed, merged, confirmed by SonarQube, and reported", async
   const byAgent = Object.values(others).reduce((sum, usd) => sum + usd, 0);
   assert.ok(reporter > 0 && byJob > 0 && Math.abs(byJob - byAgent) < 1e-9);
 
-  const [first, ...rest] = world.posts;
-  assert.match(first?.text ?? "", /has started/);
-  assert.equal(first?.thread_ts, undefined);
-  assert.ok(rest.slice(0, -1).every((post) => post.thread_ts === "ts-1"));
-  assert.match(world.posts.at(-1)?.text ?? "", /Closed 2 {3}Ready for you 0 {3}Needs you 1/);
-  assert.equal(world.posts.at(-1)?.thread_ts, undefined);
+  // One message at the start and one at the end, however many jobs there are.
+  assert.equal(world.posts.length, 2);
+  assert.match(world.posts[0]?.text ?? "", /Night shift started/);
+  assert.match(world.posts[1]?.text ?? "", /Closed 2, Ready for you 0, Needs you 1/);
 
   const report = readFileSync(join(runDir, "report.md"), "utf8");
   assert.ok(report.indexOf("## Needs you") < report.indexOf("## Closed"));
@@ -239,7 +236,7 @@ test("the limit on Tirion runs is hard, also in the middle of a job", async (t) 
   const state = await night.work();
   assert.equal(tasks.length, 2);
   assert.match(state.stopReason ?? "", /limit of 2 Tirion runs/);
-  assert.ok(world.posts.some((post) => /Limit reached/.test(post.text) && post.reply_broadcast));
+  assert.match(JSON.stringify(world.posts.at(-1)?.blocks), /limit of 2 Tirion runs/);
 });
 
 test("the Omega budget is hard, and the night still ends with a plain report", async (t) => {
@@ -271,7 +268,7 @@ test("when main breaks after a merge, the crew stops merging and says so", async
   const state = await night.work();
   assert.deepEqual(outcomes(state), ["needs-you", "closed", "ready"]);
   assert.match(state.mergingStopped ?? "", /CI failed on main/);
-  assert.ok(world.posts.some((post) => /No more merges/.test(post.text) && post.reply_broadcast));
+  assert.match(JSON.stringify(world.posts.at(-1)?.blocks), /No more merges: CI failed on main/);
 });
 
 test("when an answer gets lost, no second pull request or merge is made", async (t) => {
@@ -298,24 +295,106 @@ test("Slack being down never stops the night, and the messages stay in order", a
   const state = await night.work();
   assert.deepEqual(outcomes(state), ["needs-you", "closed", "closed"]);
   const box = JSON.parse(readFileSync(join(runDir, "slack.json"), "utf8"));
-  assert.match(box.messages[0].text, /has started/);
-  assert.match(box.messages.at(-1).text, /Night shift done/);
+  assert.match(box.messages[0].text, /Night shift started/);
+  assert.match(box.messages.at(-1).text, /Night shift finished/);
 });
 
 test("a second night leaves issues alone that have an open pull request", async (t) => {
   const { night, world, tasks } = await setUp(t);
   world.branches.set("x", "x");
-  const old = { title: "", body: "", draft: true, mergeSha: null, number: 9 };
-  const ids = makeJobs(
-    world.issues.slice(1).map((issue) => ({
-      ...issue,
-      line: 1,
-      message: "",
-      severity: "HIGH" as const,
-    })),
-  ).map((job) => job.id);
-  world.prs.push({ ...old, branch: `debt-crew/${ids[0]}-2026` });
+  const link = "(https://sonarcloud.io/project/issues?id=me_app&open=k1)";
+  const old = { title: "", draft: true, mergeSha: null };
+  // Someone else's pull request that names the other issue changes nothing.
+  world.prs.push({ ...old, number: 8, branch: "mine", body: link.replace("k1", "k2") });
+  world.prs.push({ ...old, number: 9, branch: "nocturnal-workers/s1-2025", body: link });
   const state = await night.work();
   assert.equal(tasks.length, 1);
-  assert.match(state.jobs[1]?.why ?? "", /open already/);
+  assert.match(state.jobs.find((job) => job.rule.endsWith("S1"))?.why ?? "", /open already/);
+});
+
+const batch = (rule: string, ...paths: string[]) =>
+  paths.map((path, i) => ({ key: `b${i}`, path, rule }));
+
+/** A Tirion that changes exactly the files its task names. */
+function obedient(): Pick<NightOptions, "tasks" | "work"> & { tasks: string[] } {
+  const tasks: string[] = [];
+  return {
+    tasks,
+    work: (copy, call) => {
+      for (const path of ["src/a.js", "keep.js"]) {
+        if (!tasks.at(-1)?.includes(`- \`${path}\``)) continue;
+        writeFileSync(join(copy, path), `fixed ${call}\n`);
+      }
+      return {};
+    },
+  };
+}
+
+test("one pull request fixes a rule in several files", async (t) => {
+  const { night, world } = await setUp(t, obedient());
+  world.issues = batch("javascript:S1", "src/a.js", "keep.js");
+  const state = await night.work();
+  assert.deepEqual(outcomes(state), ["closed"]);
+  assert.deepEqual(state.jobs[0]?.paths, ["keep.js", "src/a.js"]);
+  assert.equal(world.prs.length, 1);
+  assert.equal(world.prs[0]?.title, "fix: S1 in keep.js and 1 more file");
+  assert.equal(world.closed.size, 2);
+});
+
+test("a batch that keeps failing is split, and each file is tried alone", async (t) => {
+  const { night, world } = await setUp(t, obedient());
+  world.issues = batch("javascript:S1", "src/a.js", "keep.js");
+  world.gate = (number) => (number === 1 ? "ERROR" : "OK");
+  const state = await night.work();
+  assert.deepEqual(outcomes(state), ["split", "closed", "closed"]);
+  assert.match(state.jobs[0]?.why ?? "", /^Each file is tried alone/);
+  assert.deepEqual(
+    world.prs.map((pr) => [pr.closed === true, pr.mergeSha !== null]),
+    [
+      [true, false],
+      [false, true],
+      [false, true],
+    ],
+  );
+});
+
+test("a batch the Planner leaves alone is split too, so one false alarm costs one file", async (t) => {
+  const { night, world } = await setUp(t, {
+    ...obedient(),
+    answers: { plan: ([job = ""], call) => ({ job, action: call <= 2 ? "leave" : "fix" }) },
+  });
+  world.issues = batch("javascript:S1", "src/a.js", "keep.js");
+  assert.deepEqual(outcomes(await night.work()), ["split", "needs-you", "closed"]);
+});
+
+test("a fix for a risky rule is never merged by the crew", async (t) => {
+  const { night, world } = await setUp(t);
+  world.issues = batch("typescript:S2871", "src/a.js");
+  const state = await night.work();
+  assert.deepEqual(outcomes(state), ["ready"]);
+  assert.match(state.jobs[0]?.why ?? "", /never merges fixes for this rule/);
+  assert.ok(!world.requests.some((what) => what.endsWith("/merge")));
+});
+
+test("a rule that keeps failing has to wait for the others", async (t) => {
+  const { night, world } = await setUp(t, {
+    answers: { review: () => ({ approve: false, reason: "No" }) },
+    config: (config) => {
+      config.maxRepairTries = 0;
+    },
+  });
+  // 40 issues in one file are 4 jobs.
+  const many = Array.from({ length: 40 }, (_, i) => ({ key: `m${i}`, path: "src/a.js" }));
+  world.issues = [
+    ...many.map((issue) => ({ ...issue, rule: "javascript:S1" })),
+    { key: "other", path: "src/a.js", rule: "javascript:S2" },
+  ];
+  const rules = (await night.work()).jobs.map((job) => job.rule.slice(-2));
+  assert.deepEqual(rules, ["S1", "S1", "S1", "S2", "S1"]);
+});
+
+test("a project without CI on main doesn't make the crew wait for it", async (t) => {
+  const { night, world } = await setUp(t);
+  world.ciOnMain = false;
+  assert.equal((await night.work(true)).jobs[1]?.outcome, "closed");
 });

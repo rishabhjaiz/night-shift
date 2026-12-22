@@ -3,14 +3,16 @@ import { join } from "node:path";
 import { MAX_CANDIDATES, plannerPrompt } from "../agents/planner.ts";
 import type { Config } from "../config/config.ts";
 import { isProtected } from "../domain/change-rules.ts";
-import type { Rule } from "../domain/issue.ts";
+import type { Issue, Rule } from "../domain/issue.ts";
 import type { Job } from "../domain/job.ts";
-import { newRecord } from "../domain/night.ts";
+import { type JobRecord, newRecord } from "../domain/night.ts";
 import type { GitHub } from "../integrations/github.ts";
 import type { SonarClient } from "../integrations/sonar.ts";
+import { issueLink } from "../reporting/pull-request.ts";
 import { readTargetFile, type SafeFiles } from "../storage/files.ts";
 import type { StateFile } from "../storage/state-file.ts";
 import type { Note } from "./job-context.ts";
+import { BRANCHES } from "./publisher.ts";
 import { loadQueue } from "./queue.ts";
 import type { Target } from "./target.ts";
 
@@ -32,6 +34,14 @@ interface TurnsDeps {
   runDir: string;
 }
 
+const MAX_FAILURES = 3;
+
+function keepsFailing(rule: string, records: JobRecord[]): boolean {
+  const tried = records.filter((job) => job.rule === rule && job.tries > 0);
+  const failed = tried.filter((job) => job.outcome === "needs-you").length;
+  return failed >= MAX_FAILURES && failed > tried.length / 2;
+}
+
 /** Decides what the Planner gets to choose from. */
 export class Turns {
   private readonly deps: TurnsDeps;
@@ -46,23 +56,35 @@ export class Turns {
     const { jobs: records } = state.value;
     const { dir: root } = await this.deps.target.newest();
 
-    const done = new Set(records.flatMap((job) => job.issues));
-    const queue = await loadQueue(config, sonar, done);
-    const branches = github ? await github.openBranches() : [];
+    const keysOf = (jobs: JobRecord[]) => new Set(jobs.flatMap((job) => job.issues));
+    const done = keysOf(records.filter((job) => job.outcome !== "split"));
+    const split = keysOf(records.filter((job) => job.outcome === "split"));
+    const mine = new Set(records.map((job) => job.pr?.number));
+    const waiting = (github ? await github.openPrs() : [])
+      .filter((pr) => pr.branch.startsWith(BRANCHES) && !mine.has(pr.number))
+      .map((pr) => pr.body)
+      .join("\n");
+    const isWaiting = ({ key }: Issue) =>
+      waiting.includes(`${issueLink(config.target.sonarProject, key)})`);
+    const isGone = ({ path }: Issue) => readTargetFile(root, path) === null;
+    const queue = await loadQueue(config, sonar, {
+      done,
+      alone: (issue) => split.has(issue.key) || isWaiting(issue) || isGone(issue),
+    });
     const jobs = queue.jobs.filter((job) => {
       let why = "";
-      if (isProtected(job.path)) why = "The crew may not change this file";
-      else if (readTargetFile(root, job.path) === null)
-        why = "This file is not in the code any more";
-      else if (branches.some((name) => name.startsWith(`debt-crew/${job.id}-`))) {
-        why = "A pull request for this is open already";
-      }
+      if (job.paths.some(isProtected)) why = "The crew may not change this file";
+      else if (job.issues.some(isGone)) why = "This file is not in the code any more";
+      else if (job.issues.some(isWaiting)) why = "A pull request for this is open already";
       if (why) this.setAside(job, why);
       return why === "";
     });
-    if (jobs.length === 0) return false;
+    // One rule at a time. A rule that keeps failing has to wait until the others are done.
+    const hopeful = jobs.filter((job) => !keepsFailing(job.rule, records));
+    const [next] = hopeful.length > 0 ? hopeful : jobs;
+    if (!next) return false;
 
-    const candidates = jobs.slice(0, MAX_CANDIDATES);
+    const candidates = jobs.filter((job) => job.rule === next.rule).slice(0, MAX_CANDIDATES);
     const names = candidates.map((job) => job.rule);
     const rules = await sonar.rules(config.target.sonarProject, names);
     const turn = state.value.turn + 1;

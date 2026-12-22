@@ -27,7 +27,7 @@ export async function takePicture(
   mkdirSync(folder, { recursive: true });
   const name = new Date().toISOString().slice(0, 19).replaceAll(":", "-");
   const file = join(folder, `${name}.png`);
-  const profile = await mkdtemp(join(tmpdir(), "debt-crew-browser-"));
+  const profile = await mkdtemp(join(tmpdir(), "nocturnal-workers-browser-"));
   try {
     const args = [
       "--headless=new",

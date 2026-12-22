@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { taskText } from "../agents/brief.ts";
 import { ruleName } from "../domain/issue.ts";
-import type { Job } from "../domain/job.ts";
+import { type Job, placeOf } from "../domain/job.ts";
 import type { Plan } from "../domain/plan.ts";
 import type { TirionRun } from "../integrations/tirion.ts";
 import { readSteps, stepsToMarkdown } from "../integrations/tirion-reasoning.ts";
@@ -107,7 +107,7 @@ export class TirionWorker {
       if (run.session === null) throw new Error("Tirion's session could not be exported");
       const steps = readSteps(run.session, redact);
       files.json(join(dir, "reasoning.json"), steps);
-      const title = `How Tirion worked on ${job.path}, ${ruleName(job.rule)}, try ${number}`;
+      const title = `How Tirion worked on ${placeOf(job.paths)}, ${ruleName(job.rule)}, try ${number}`;
       files.text(join(dir, "reasoning.md"), stepsToMarkdown(title, steps));
       return `${steps.length} steps`;
     } catch (error) {

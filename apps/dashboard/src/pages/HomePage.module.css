@@ -1,0 +1,29 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+.number,
+.small,
+.wide {
+  display: grid;
+  grid-column: span 2;
+  min-width: 0;
+}
+.wide {
+  grid-column: span 4;
+}
+@media (max-width: 1080px) {
+  .small {
+    grid-column: span 3;
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 720px) {
+  .number,
+  .small {
+    grid-column: 1 / -1;
+  }
+}

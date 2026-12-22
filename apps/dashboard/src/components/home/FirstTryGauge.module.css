@@ -1,0 +1,71 @@
+.gauge {
+  position: relative;
+  max-width: 270px;
+  margin: 0 auto;
+}
+.gauge svg {
+  display: block;
+  width: 100%;
+}
+.gauge path {
+  fill: none;
+  stroke-width: 26;
+}
+.rest {
+  stroke: var(--line);
+}
+.first {
+  stroke: var(--ink);
+}
+.later {
+  stroke: var(--mid);
+}
+.gauge p {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-align: center;
+}
+.gauge small {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.legend {
+  margin-top: 20px;
+}
+.legend div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.legend dt {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--soft);
+}
+.legend dt::before {
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  content: "";
+}
+.legend dt[data-part="first"]::before {
+  background: var(--ink);
+}
+.legend dt[data-part="later"]::before {
+  background: var(--mid);
+}
+.legend dd {
+  font-weight: 500;
+}

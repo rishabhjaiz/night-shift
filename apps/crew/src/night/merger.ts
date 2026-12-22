@@ -47,15 +47,17 @@ export class Merger {
       record.mergeSha = merged;
       record.step = "waiting for SonarQube to scan main";
     });
-    await this.watchMainCi(merged);
+    const since = Date.now();
     const keys = job.issues.map((issue) => issue.key);
+    // SonarQube takes longer than CI needs to show up, so no time is lost when `main` has no CI.
     const result = await this.confirm(merged, keys);
+    await this.watchMainCi(merged, since);
     if (result === "closed") {
       note("sonar", "closed", `${keys.length} issues closed on main`, job);
       return { outcome: "closed", why: plan.why };
     }
     if (result === "open") {
-      return { outcome: "needs-you", why: "Merged, but SonarQube still shows the issue as open" };
+      return { outcome: "needs-you", why: "Merged, but SonarQube still shows an issue as open" };
     }
     return { outcome: "merged", why: `${plan.why} SonarQube has not scanned main yet.` };
   }
@@ -67,11 +69,10 @@ export class Merger {
     this.deps.note("crew", "merging-stopped", `No more merges tonight: ${reason}`);
   }
 
-  private async watchMainCi(sha: string): Promise<void> {
+  private async watchMainCi(sha: string, since: number): Promise<void> {
     const { github, gateTimes } = this.deps;
-    const { pollMs, startMs, limitMs } = gateTimes;
-    const started = Date.now();
-    while (Date.now() - started < limitMs) {
+    const { pollMs, mainStartMs, limitMs } = gateTimes;
+    while (Date.now() - since < limitMs) {
       const checks = await github.checks(sha);
       if (checks.failed.length > 0) {
         const names = checks.failed.map((check) => check.name).join(", ");
@@ -79,7 +80,7 @@ export class Merger {
         return;
       }
       if (checks.total > 0 && checks.pending === 0) return;
-      if (checks.total === 0 && Date.now() - started > startMs) return;
+      if (checks.total === 0 && Date.now() - since > mainStartMs) return;
       await sleep(pollMs);
     }
   }

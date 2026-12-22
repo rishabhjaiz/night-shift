@@ -4,12 +4,13 @@ import { onlyKnownNumbers, plainWords, writeWords } from "../src/agents/reporter
 import type { JobRecord, NightState } from "../src/domain/night.ts";
 import { plainMarkdown } from "../src/reporting/format.ts";
 import { reportMarkdown } from "../src/reporting/report.ts";
-import { jobMessage, summaryMessage } from "../src/reporting/slack-messages.ts";
+import { startMessage, summaryMessage } from "../src/reporting/slack-messages.ts";
+import { testConfig } from "./helpers.ts";
 import { fakeModels } from "./world.ts";
 
 const job = (change: Partial<JobRecord>): JobRecord => ({
   id: "s1-aaaaaaaa",
-  path: "src/a.js",
+  paths: ["src/a.js"],
   rule: "javascript:S1",
   severity: "HIGH",
   issues: ["k1"],
@@ -75,11 +76,36 @@ test("an unknown Tirion cost and an unknown gate are said, not hidden", () => {
 
 test("text from code can't tag people in Slack or on GitHub", () => {
   const nasty = "<!channel> @octocat <img> fixes #12 [x](https://evil.test)";
-  const slack = [
-    jobMessage(job({ why: nasty, path: "<!here>" })),
-    summaryMessage(night({ jobs: [job({ outcome: "error", why: nasty })] }), plainWords(night())),
-  ].join("\n");
+  const bad = job({ outcome: "error", why: nasty, paths: ["<!here>", "b"] });
+  const state = night({ jobs: [bad], stopReason: nasty, mergingStopped: nasty });
+  const words = { headline: nasty, best_catch: nasty, went_wrong: nasty };
+  const slack = JSON.stringify(summaryMessage(state, words));
   assert.ok(!slack.includes("<!"));
   const markdown = plainMarkdown(nasty);
   assert.ok(!/@octocat|#12|<img|\]\(|https:\/\//.test(markdown), markdown);
+});
+
+test("the last Slack message has the result in numbers and stays within Slack's limits", () => {
+  const long = "x".repeat(2000);
+  const jobs = Array.from({ length: 40 }, (_, i) =>
+    job({ outcome: i % 2 ? "needs-you" : "closed", why: long, paths: [`src/${long}${i}.js`, "b"] }),
+  );
+  const state = night({ jobs, endedAt: 67 * 60_000, after: { open: 8, gate: "OK" } });
+  const words = { headline: long, best_catch: long, went_wrong: long };
+  const { text, blocks } = summaryMessage(state, words);
+  const all = JSON.stringify(blocks);
+  assert.match(text, /Closed 20/);
+  assert.match(all, /20 issues fixed/);
+  assert.match(all, /9 → \*8\*/);
+  assert.match(all, /1 h 7 min/);
+  assert.match(all, /and 12 more in the report/);
+  assert.ok(blocks.length <= 50);
+  const texts = blocks.flatMap((block) => (block.text as { text: string } | undefined)?.text ?? []);
+  assert.ok(texts.every((item) => item.length <= 3000));
+});
+
+test("the first Slack message says what the night will do", () => {
+  const all = JSON.stringify(startMessage(testConfig(), 130, 46));
+  assert.match(all, /130 issues in 46 batches/);
+  assert.match(all, /Off, you merge/);
 });

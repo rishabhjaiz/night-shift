@@ -1,4 +1,4 @@
-import type { Run } from "@debt-crew/contract";
+import type { Run } from "@nocturnal-workers/contract";
 import { useEffect, useState } from "react";
 import { fetchRuns } from "../api/client.ts";
 
