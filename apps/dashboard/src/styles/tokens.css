@@ -1,4 +1,4 @@
-/* Only greys. What is important is darker, not coloured. Light or dark, like the rest of the computer. */
+/* Greys, and one red for what needs a person. Light or dark, like the rest of the computer. */
 :root {
   color-scheme: light dark;
 
@@ -9,6 +9,7 @@
   --line: light-dark(#e8e8ea, #2e2e32);
   --ink: light-dark(#18181b, #f4f4f5);
   --soft: light-dark(#65656d, #a1a1aa);
+  --red: light-dark(#c8321f, #ff8471);
   --work: light-dark(#c9c9ce, #52525b);
   --mid: light-dark(#8b8b93, #85858f);
   --stripe: light-dark(#dcdce0, #3a3a40);

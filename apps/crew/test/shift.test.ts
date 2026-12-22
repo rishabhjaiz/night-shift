@@ -56,8 +56,15 @@ test("a whole night: fixed, merged, confirmed by SonarQube, and reported", async
 
   // One message at the start and one at the end, however many jobs there are.
   assert.equal(world.posts.length, 2);
+  assert.deepEqual(
+    world.posts.map((post) => post.thread_ts),
+    [undefined, "ts-1"],
+  );
   assert.match(world.posts[0]?.text ?? "", /Night shift started/);
-  assert.match(world.posts[1]?.text ?? "", /Closed 2, Ready for you 0, Needs you 1/);
+  assert.match(
+    world.posts[1]?.text ?? "",
+    /Closed 2 issues in 2 batches, Ready for you 0, Needs you 1 issue in 1 batch/,
+  );
 
   const report = readFileSync(join(runDir, "report.md"), "utf8");
   assert.ok(report.indexOf("## Needs you") < report.indexOf("## Closed"));

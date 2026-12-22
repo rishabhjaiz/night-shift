@@ -4,7 +4,7 @@ import styles from "./Pill.module.css";
 
 const ICONS = { good: Check, bad: CircleAlert, soft: CircleDashed };
 
-/** How something ended. The icon and the fill say it, since the page has no colours. */
+/** How something ended. The icon says it too, for those who don't see the red. */
 export function Pill({ text, tone }: Readonly<{ text: string; tone: Tone }>) {
   const Icon = ICONS[tone];
   return (

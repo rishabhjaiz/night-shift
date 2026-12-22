@@ -4,7 +4,7 @@ import type { Lane, OpenRule, RunDetails, RunJob, Segment } from "@nocturnal-wor
 import { readDiff } from "../src/lib/diff.ts";
 import { count, duration, firstSentence, shorten } from "../src/lib/format.ts";
 import { findRules, issueCount, severitiesOf, splitPath, titleOfRule } from "../src/lib/issues.ts";
-import { resultLine } from "../src/lib/outcomes.ts";
+import { needsYouCount, resultLine } from "../src/lib/outcomes.ts";
 import { activity, countTries, ruleBars } from "../src/lib/overview.ts";
 import { address, readRoute } from "../src/lib/route.ts";
 import { readSettings } from "../src/lib/settings.ts";
@@ -15,6 +15,7 @@ import {
   tellBreak,
   tellNight,
   tellStep,
+  timePerIssue,
   timeShares,
   titleOf,
 } from "../src/lib/story.ts";
@@ -145,6 +146,12 @@ test("the opening leaves out what was not saved", () => {
   assert.match(full, /stopped because the time is up\.$/);
   assert.match(told(MINUTE, {}), /cut off before its end\.$/);
   assert.doesNotMatch(told(null, { open: { before: 9, after: null } }), /SonarQube|cut off/);
+});
+
+test("the time per issue counts the whole run, and nothing without a fix", () => {
+  assert.equal(timePerIssue(6, 38 * MINUTE), (38 / 6) * MINUTE);
+  assert.equal(timePerIssue(0, MINUTE), null);
+  assert.equal(needsYouCount(["needs-you", "closed", "error", null]), 2);
 });
 
 test("the time is added up by kind of work, without what took none", () => {

@@ -37,7 +37,7 @@ cp tonight.example.yml tonight.yml
 
 For Slack, create an app with the bot permission `chat:write`, invite it to your channel, put its token in `.env` and the channel ID in `tonight.yml`. For the app's picture, use [`assets/slack-icon.png`](assets/slack-icon.png).
 
-Slack gets two messages per night: one when the crew starts, and the full status report when it is done.
+Slack gets two messages per night: one when the crew starts, and the full status report when it is done, as a reply in the thread of the first.
 
 To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack.com/apps):
 

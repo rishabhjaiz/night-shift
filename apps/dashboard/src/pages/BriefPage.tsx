@@ -6,7 +6,7 @@ import { Note, Page, Problem } from "../components/ui/Page.tsx";
 import { useSavedRun } from "../hooks/useSavedRun.ts";
 import { clock, day, firstSentence, shortDay, shorten, usd } from "../lib/format.ts";
 import { isWebAddress } from "../lib/links.ts";
-import { resultLine, stateOf } from "../lib/outcomes.ts";
+import { needsYouCount, resultLine, stateOf } from "../lib/outcomes.ts";
 import { address } from "../lib/route.ts";
 import { titleOf } from "../lib/story.ts";
 import styles from "./BriefPage.module.css";
@@ -80,7 +80,11 @@ function Brief({ run }: Readonly<{ run: Run }>) {
         <dl className={styles.stats}>
           <Stat name="Fixed" value={fixed} note={fixed === 1 ? "issue" : "issues"} />
           <Stat name="Ready for you" value={jobs.filter(isReady).length} />
-          <Stat name="Needs you" value={jobs.filter(needsYou).length} />
+          <Stat
+            name="Needs you"
+            value={needsYouCount(run.summary.outcomes)}
+            alert={jobs.some(needsYou)}
+          />
           {open && (
             <Stat
               name="SonarQube"

@@ -1,5 +1,5 @@
 import type { OpenRule } from "@nocturnal-workers/contract";
-import { count } from "../../lib/format.ts";
+import { capitalize, count } from "../../lib/format.ts";
 import { issueCount, shortRule, titleOfRule } from "../../lib/issues.ts";
 import { ruleBars } from "../../lib/overview.ts";
 import { address } from "../../lib/route.ts";
@@ -36,7 +36,6 @@ export function RuleChart({ rules }: Readonly<{ rules: OpenRule[] }>) {
           <li key={rule.key}>
             <a
               href={address("issues", rule.key)}
-              title={titleOfRule(rule)}
               aria-label={`${titleOfRule(rule)}: ${count(issues, "issue")}`}
             >
               <b>{issues}</b>
@@ -46,6 +45,10 @@ export function RuleChart({ rules }: Readonly<{ rules: OpenRule[] }>) {
                 style={{ height: `${share * 78}%` }}
               />
               <span className={styles.code}>{shortRule(rule.key).replace(/Check$/, "")}</span>
+              <span className={styles.tip} style={{ bottom: `calc(${share * 78}% + 54px)` }}>
+                <strong>{titleOfRule(rule)}</strong>
+                {`${shortRule(rule.key)}. ${capitalize(rule.severity.toLowerCase())}. ${count(issues, "issue")} in ${count(rule.files.length, "file")}`}
+              </span>
             </a>
           </li>
         ))}

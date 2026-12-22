@@ -1,7 +1,19 @@
-import { type NightState, type Outcome, withOutcome } from "../domain/night.ts";
+import { type JobRecord, type NightState, type Outcome, withOutcome } from "../domain/night.ts";
 import { oneLine } from "../platform/redact.ts";
 
 export const usd = (amount: number): string => `$${amount.toFixed(2)}`;
+
+export const count = (amount: number, one: string, many = `${one}s`): string =>
+  `${amount} ${amount === 1 ? one : many}`;
+
+export const issuesIn = (jobs: JobRecord[]): number =>
+  jobs.reduce((sum, job) => sum + job.issues.length, 0);
+
+/** "6 issues in 2 batches", since a batch can fix several issues. */
+export const amountOf = (jobs: JobRecord[]): string =>
+  jobs.length === 0
+    ? "0"
+    : `${count(issuesIn(jobs), "issue")} in ${count(jobs.length, "batch", "batches")}`;
 
 export function clock(ms: number): string {
   const time = new Date(ms);
@@ -36,12 +48,12 @@ export function sonarLine(state: NightState): string {
 }
 
 export function countsLine(state: NightState): string {
-  const count = (...outcomes: Outcome[]) => withOutcome(state, ...outcomes).length;
-  const parts = [`Closed ${count("closed")}`];
-  if (count("merged") > 0) parts.push(`Merged, not confirmed ${count("merged")}`);
-  if (state.local) parts.push(`Fixed here ${count("fixed")}`);
-  parts.push(`Ready for you ${count("ready")}`, `Needs you ${count("needs-you", "error")}`);
-  return parts.join("   ");
+  const amount = (...outcomes: Outcome[]) => amountOf(withOutcome(state, ...outcomes));
+  const parts = [`Closed ${amount("closed")}`];
+  if (amount("merged") !== "0") parts.push(`Merged, not confirmed ${amount("merged")}`);
+  if (state.local) parts.push(`Fixed here ${amount("fixed")}`);
+  parts.push(`Ready for you ${amount("ready")}`, `Needs you ${amount("needs-you", "error")}`);
+  return parts.join(", ");
 }
 
 /** Text from models and code can't tag people, close issues, add links or HTML on GitHub. */

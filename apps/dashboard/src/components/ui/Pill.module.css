@@ -12,8 +12,8 @@
   white-space: nowrap;
 }
 .pill[data-tone="bad"] {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--red);
+  background: var(--red);
   color: var(--card);
 }
 .pill[data-tone="soft"] {

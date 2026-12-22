@@ -175,6 +175,10 @@ export function opening({ summary, details }: Run): string {
   return sentences.join(" ");
 }
 
+/** The whole run, waiting included, spread over the issues it fixed. Null when there are none. */
+export const timePerIssue = (fixed: number, ms: number): number | null =>
+  fixed > 0 ? ms / fixed : null;
+
 export interface Share {
   name: string;
   ms: number;

@@ -17,6 +17,10 @@ export function stateOf(outcome: Outcome | null, running: boolean): [string, Ton
   return [running ? "Working" : "Unfinished", "soft"];
 }
 
+/** How many jobs are left for a person. */
+export const needsYouCount = (outcomes: (Outcome | null)[]): number =>
+  outcomes.filter((outcome) => outcome === "needs-you" || outcome === "error").length;
+
 /** All results of a run in one line. `fixed` counts issues, the rest counts jobs. */
 export function resultLine(
   { outcomes, fixed }: Pick<RunSummary, "outcomes" | "fixed">,
@@ -24,7 +28,7 @@ export function resultLine(
 ): string {
   const total = (...wanted: (Outcome | null)[]) =>
     outcomes.filter((outcome) => wanted.includes(outcome)).length;
-  const needsYou = total("needs-you", "error");
+  const needsYou = needsYouCount(outcomes);
   const parts: [number, string][] = [
     [fixed, fixed === 1 ? "issue fixed" : "issues fixed"],
     [total("ready"), "ready to merge"],

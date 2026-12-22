@@ -1,15 +1,17 @@
-import type { Run } from "@nocturnal-workers/contract";
+import type { Run, RunSummary } from "@nocturnal-workers/contract";
 import { useEffect } from "react";
 import { EventLog } from "../components/log/EventLog.tsx";
 import { RunLimits } from "../components/settings/RunLimits.tsx";
 import { RunSettings } from "../components/settings/RunSettings.tsx";
 import { Night } from "../components/story/Night.tsx";
 import { TimeSpent } from "../components/story/TimeSpent.tsx";
+import { BigNumber } from "../components/ui/BigNumber.tsx";
 import { Card } from "../components/ui/Card.tsx";
 import { Note, Page, Problem } from "../components/ui/Page.tsx";
 import { useNow } from "../hooks/useNow.ts";
-import { clock, shortDay } from "../lib/format.ts";
-import { headline, opening } from "../lib/story.ts";
+import { clock, count, duration, shortDay } from "../lib/format.ts";
+import { needsYouCount } from "../lib/outcomes.ts";
+import { headline, opening, timePerIssue } from "../lib/story.ts";
 import styles from "./RunPage.module.css";
 
 type Props = Readonly<{ name: string; run: Run | null; failed: boolean }>;
@@ -23,19 +25,17 @@ export function RunPage({ name, run, failed }: Props) {
       </Page>
     );
   }
-  const { startedAt } = run.summary;
-  return (
-    <Page tab="runs" title={`${shortDay(startedAt)}, ${clock(startedAt)}`}>
-      {failed && <Problem>The crew does not answer. This is the last known state.</Problem>}
-      <RunView run={run} />
-    </Page>
-  );
+  return <RunView run={run} failed={failed} />;
 }
 
-function RunView({ run }: Readonly<{ run: Run }>) {
+function RunView({ run, failed }: Readonly<{ run: Run; failed: boolean }>) {
   const { segments, events, settings } = run.details;
   const { startedAt, endedAt } = run.summary;
-  const end = useNow(endedAt);
+  const time = useNow(endedAt) - startedAt;
+  const about =
+    endedAt === null
+      ? `Running for ${duration(time)}`
+      : `Ran for ${duration(time)}, until ${clock(endedAt)}`;
 
   useEffect(() => {
     // Not returned: in new browsers this gives a promise, and React would take it for a clean-up.
@@ -43,23 +43,53 @@ function RunView({ run }: Readonly<{ run: Run }>) {
   }, []);
 
   return (
-    <div className={styles.run}>
-      <Card>
-        <h2 className={styles.result}>{headline(run.summary, endedAt === null)}</h2>
-        <p className={styles.opening}>{opening(run)}</p>
+    <Page tab="runs" title={`${shortDay(startedAt)}, ${clock(startedAt)}`} about={about}>
+      {failed && <Problem>The crew does not answer. This is the last known state.</Problem>}
+      <div className={styles.run}>
+        <Card>
+          <h2 className={styles.result}>{headline(run.summary, endedAt === null)}</h2>
+          <p className={styles.opening}>{opening(run)}</p>
+        </Card>
+        <Numbers summary={run.summary} time={time} />
         <TimeSpent segments={segments} />
-      </Card>
-      <Night run={run} />
-      <Card>
-        <details>
-          <summary>Limits and settings</summary>
-          <RunLimits details={run.details} time={end - startedAt} />
-          <RunSettings text={settings} />
-        </details>
-      </Card>
-      <Card>
-        <EventLog events={events} />
-      </Card>
+        <Night run={run} />
+        <Card>
+          <details>
+            <summary>Limits and settings</summary>
+            <RunLimits details={run.details} time={time} />
+            <RunSettings text={settings} />
+          </details>
+        </Card>
+        <Card>
+          <EventLog events={events} />
+        </Card>
+      </div>
+    </Page>
+  );
+}
+
+function Numbers({ summary, time }: Readonly<{ summary: RunSummary; time: number }>) {
+  const { fixed, outcomes } = summary;
+  const each = timePerIssue(fixed, time);
+  const needsYou = needsYouCount(outcomes);
+  return (
+    <div className={styles.numbers}>
+      <BigNumber
+        title="Issues fixed"
+        value={String(fixed)}
+        foot={`In ${count(outcomes.length, "batch", "batches")} of work`}
+      />
+      <BigNumber
+        title="Average per issue"
+        value={each === null ? "–" : duration(each)}
+        foot={each === null ? "Nothing is fixed yet" : "The whole run, waiting included"}
+      />
+      <BigNumber
+        title="Needs you"
+        value={String(needsYou)}
+        alert={needsYou > 0}
+        foot={needsYou > 0 ? "Marked red below" : "Nothing to do for you"}
+      />
     </div>
   );
 }

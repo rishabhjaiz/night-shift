@@ -151,7 +151,7 @@ Two messages per night, so your channel stays quiet. Nothing is sent in between.
 | When | Message |
 |---|---|
 | Start | Repo, filters, number of issues and batches, limits |
-| End | **The status report** |
+| End | **The status report**, as a reply in the thread of the start message |
 
 The status report has: closed, ready and needs you, SonarQube's open issues before and after, the gate, time, cost, the fixes with links to their pull requests, what needs you, the best catch, what went wrong, restarts, and why merging or the night stopped. A long night is cut to fit, with "and N more in the report".
 
@@ -261,14 +261,14 @@ Code supplies every number. The Reporter writes only the words. A report with a 
 
 A Vite + React + TypeScript app in `apps/dashboard`. The crew serves the built app and its data, and `packages/contract` holds the types of that data. More ideas can be added without changing the crew, because the dashboard only reads: files, and the open issues from SonarQube.
 
-- Only shades of grey. State is shown by words, icons and how dark something is
+- Shades of grey, and red only for what needs a person or was refused. Words and icons say it too
 - A sidebar with four pages, **Dashboard**, **Issues**, **Runs** and **Morning brief**, and the latest runs below them. It also starts without any run
 - Dashboard: issues fixed, open issues and Omega cost of the newest run, open issues by rule, how many fixes passed on the first try, which agent worked when, and the latest jobs
 - Issues: what SonarQube finds with the filters in `tonight.yml`, grouped by rule in the order the crew takes them, with a search. An open rule shows its files, a link to SonarQube for each line and the crew's last result
 - Light or dark, like the rest of the computer
 - Morning brief: the Reporter's words, the counts, what needs you, what is ready and what was fixed
 - Runs: all saved runs, and the chosen run's settings, written as a `tonight.yml`
-- A run is told as a story: the result in one sentence, where the time went, then one entry for each job in the order the crew worked on them, with stops in between
+- A run is told as a story: how long it ran, the result in one sentence, the issues fixed, the average time per issue and what needs you, where the time went, then one entry for each job in the order the crew worked on them, with stops in between
 - An entry says what was wrong and how it ended. Opened, it shows the code change, Tirion's reasons, and what each agent said
 - Below the story: the limits and how much of them was used, the settings, and the full log
 - Runs next to the night on `localhost`, or later with `npm run dashboard`. Read only

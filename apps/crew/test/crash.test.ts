@@ -56,6 +56,10 @@ test("killed in the middle of an edit, the night goes on and repeats nothing", a
   assert.equal(world.prs.length, 2);
   // A restart is not worth a message of its own. The last one tells of it.
   assert.equal(world.posts.length, 2);
+  assert.deepEqual(
+    world.posts.map((post) => post.thread_ts),
+    [undefined, "ts-1"],
+  );
   assert.match(JSON.stringify(world.posts[1]?.blocks), /Restarted 1 time/);
   assert.ok(readEvents(join(runDir, "events.jsonl")).some((event) => event.type === "continue"));
 });

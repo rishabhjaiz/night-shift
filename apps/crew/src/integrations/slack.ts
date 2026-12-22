@@ -4,6 +4,8 @@ import { type Redact, redactDeep } from "../platform/redact.ts";
 
 interface Outbox {
   messages: (SlackMessage & { sent: boolean })[];
+  /** Slack's ID of the first message. The later ones are replies to it. */
+  thread?: string;
 }
 
 export class SlackError extends Error {}
@@ -41,20 +43,23 @@ export class SlackClient {
     this.baseUrl = baseUrl;
   }
 
-  async post({ text, blocks }: SlackMessage): Promise<void> {
-    await callSlack(
+  /** Gives Slack's ID of the message. With `thread`, it is a reply to that message. */
+  async post({ text, blocks }: SlackMessage, thread?: string): Promise<string | undefined> {
+    const { ts } = await callSlack(
       this.token,
       "chat.postMessage",
       JSON.stringify({
         channel: this.channel,
         text,
         ...(blocks.length > 0 ? { blocks } : {}),
+        ...(thread ? { thread_ts: thread } : {}),
         unfurl_links: false,
         unfurl_media: false,
       }),
       "application/json; charset=utf-8",
       this.baseUrl,
     );
+    return typeof ts === "string" ? ts : undefined;
   }
 }
 
@@ -106,12 +111,26 @@ export class SlackOutbox {
     return this.box.messages.filter((message) => !message.sent).length;
   }
 
+  /** If the first message was deleted, the report still has to arrive, so it goes to the channel. */
+  private async reply(client: SlackClient, message: SlackMessage): Promise<string | undefined> {
+    const { thread } = this.box;
+    try {
+      return await client.post(message, thread);
+    } catch (error) {
+      if (!thread || !(error instanceof SlackError) || !/thread|message/.test(error.message)) {
+        throw error;
+      }
+      return client.post(message);
+    }
+  }
+
   private async sendAll(): Promise<void> {
     if (!this.client) return;
     for (const message of this.box.messages) {
       if (message.sent) continue;
       try {
-        await this.client.post(message);
+        const id = await this.reply(this.client, message);
+        if (id && !this.box.messages.some(({ sent }) => sent)) this.box.thread = id;
         message.sent = true;
         this.save();
         this.lastProblem = "";

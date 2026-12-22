@@ -10,7 +10,17 @@
 }
 .opening {
   max-width: 68ch;
-  margin: 8px 0 26px;
+  margin-top: 8px;
   color: var(--soft);
   font-size: 15px;
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 720px) {
+  .numbers {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

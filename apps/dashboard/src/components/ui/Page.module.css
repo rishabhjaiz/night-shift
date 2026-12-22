@@ -60,9 +60,9 @@
 .problem {
   max-width: none;
   padding: 12px 18px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--red);
   border-radius: 14px;
-  color: var(--ink);
+  color: var(--red);
 }
 .note code {
   color: var(--ink);
