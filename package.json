@@ -15,6 +15,7 @@
     "slack:test": "npm run --silent crew -- --slack-test",
     "dashboard": "npm run --silent build && npm run --silent crew -- --dashboard",
     "dashboard:dev": "npm run --silent dev --workspace apps/dashboard",
+    "runs:add": "npm run --silent crew -- --add-runs",
     "build": "npm run --silent build --workspace apps/dashboard",
     "lint": "biome check --error-on-warnings",
     "typecheck": "npm run typecheck --workspaces",

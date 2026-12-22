@@ -43,6 +43,7 @@ For Slack, create an app with the bot permissions `chat:write` and `files:write`
 | `npm run crew` | **The night.** Opens pull requests, and merges them if `merge: when_green` is set |
 | `npm run crew -- --resume` | Goes on after a crash or a stop, from the last finished step |
 | `npm run dashboard` | Shows your saved runs and their settings in your browser |
+| `npm run runs:add` | Checks finished nights for keys and private paths, and stages them for a git commit |
 
 While the crew works, its dashboard is on `http://127.0.0.1:4310`. With a `screenshots` section in `tonight.yml`, a picture of it is saved at a fixed interval, if Chrome is installed.
 
@@ -58,6 +59,8 @@ Everything lands in `runs/<time>/`:
 | `jobs/<job>/try-1/reasoning.md` | How Tirion got there: its thinking, commands and edits |
 | `traces.json` | The trace of the Omega agents |
 | `state.json` | Where the night is, for `--resume` |
+
+`runs/` is ignored by git. `npm run runs:add` adds the log, report, changes, reasoning, traces and screenshots of finished nights, and leaves out the copies of the target's code. If one file has a key in it, nothing is added. Screenshots are not checked. Then commit and push as usual, and anyone who has the repo can look at those nights with `npm run dashboard`.
 
 ## How it stays safe
 
