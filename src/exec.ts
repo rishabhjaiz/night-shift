@@ -33,6 +33,19 @@ export function stopAll(): void {
   for (const pid of running) signalGroup(pid, "SIGKILL");
 }
 
+/** Stops a program that outlived a crash of the crew. `marker` must be unique, such as a session id. */
+export async function stopLeftover(run: Exec, marker: string): Promise<number> {
+  const options = { env: pickEnv(["PATH"]), timeoutMs: 10_000 };
+  const { stdout } = await run("ps", ["-axo", "pid=,command="], options);
+  const pids = stdout
+    .split("\n")
+    .filter((line) => line.includes(marker))
+    .map((line) => Number.parseInt(line, 10))
+    .filter((pid) => pid > 1 && pid !== process.pid);
+  for (const pid of pids) signalGroup(pid, "SIGKILL");
+  return pids.length;
+}
+
 /**
  * Runs a program without a shell, in its own process group. The group is stopped when the program ends
  * or takes too long, so nothing stays behind. A failing program doesn't throw: callers read the code.

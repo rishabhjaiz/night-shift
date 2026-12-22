@@ -94,6 +94,79 @@ export class SonarClient {
     return { issues: [...issues.values()], total };
   }
 
+  /** The gate of one pull request, and the commit it belongs to. Null while there is none. */
+  async pullRequestGate(
+    project: string,
+    number: number,
+  ): Promise<{ sha: string; status: string | null } | null> {
+    const { pullRequests } = (await this.get("api/project_pull_requests/list", { project })) as {
+      pullRequests: {
+        key: string;
+        commit?: { sha: string };
+        status?: { qualityGateStatus?: string };
+      }[];
+    };
+    const found = pullRequests.find((pr) => pr.key === String(number));
+    if (!found?.commit) return null;
+    return { sha: found.commit.sha, status: found.status?.qualityGateStatus ?? null };
+  }
+
+  async newIssues(project: string, number: number): Promise<Issue[]> {
+    const params = { componentKeys: project, pullRequest: String(number), issueStatuses: "OPEN" };
+    const answer = await this.get("api/issues/search", { ...params, ps: "20" });
+    return (answer as { issues: RawIssue[] }).issues.map(toIssue);
+  }
+
+  async failedConditions(project: string, number: number): Promise<string[]> {
+    const { projectStatus } = (await this.get("api/qualitygates/project_status", {
+      projectKey: project,
+      pullRequest: String(number),
+    })) as {
+      projectStatus: {
+        conditions: {
+          status: string;
+          metricKey: string;
+          actualValue?: string;
+          errorThreshold?: string;
+        }[];
+      };
+    };
+    const failed = projectStatus.conditions
+      .filter((condition) => condition.status === "ERROR")
+      .map(
+        (c) => `${c.metricKey} is ${c.actualValue ?? "?"}, the limit is ${c.errorThreshold ?? "?"}`,
+      );
+    return [`SonarQube's quality gate failed. ${failed.join(". ")}`.trim()];
+  }
+
+  /** What SonarQube knows about main. The gate is null until it was calculated. */
+  async mainState(project: string): Promise<{ sha: string | null; gate: string | null }> {
+    const { branches } = (await this.get("api/project_branches/list", { project })) as {
+      branches: {
+        isMain: boolean;
+        commit?: { sha: string };
+        status?: { qualityGateStatus?: string };
+      }[];
+    };
+    const main = branches.find((branch) => branch.isMain);
+    return { sha: main?.commit?.sha ?? null, gate: main?.status?.qualityGateStatus ?? null };
+  }
+
+  async openCount(project: string): Promise<number> {
+    const params = { componentKeys: project, issueStatuses: "OPEN", ps: "1" };
+    return ((await this.get("api/issues/search", params)) as { total: number }).total;
+  }
+
+  /** Which of these issues SonarQube has not closed. An issue it doesn't return counts as open. */
+  async notClosed(project: string, keys: string[]): Promise<string[]> {
+    const params = { componentKeys: project, issues: keys.join(","), ps: "100" };
+    const { issues } = (await this.get("api/issues/search", params)) as {
+      issues: { key: string; status: string }[];
+    };
+    const closed = new Set(issues.filter((i) => i.status === "CLOSED").map((i) => i.key));
+    return keys.filter((key) => !closed.has(key));
+  }
+
   async rules(project: string, keys: string[]): Promise<Map<string, Rule>> {
     const { component } = (await this.get("api/components/show", { component: project })) as {
       component: { organization: string };

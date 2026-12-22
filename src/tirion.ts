@@ -35,6 +35,8 @@ export interface TirionTask {
   dir: string;
   /** Called with the session's id before every start, so that limits and the log survive a crash. */
   beforeStart(sessionId: string): void;
+  /** Called when that start never reached the model, so it cost nothing. */
+  neverStarted?(): void;
 }
 
 export type Tirion = (task: TirionTask) => Promise<TirionRun>;
@@ -115,6 +117,7 @@ export function createTirion(run: Exec, pauses = PAUSES_MS): Tirion {
       });
       const result = parseResult(ran.stdout);
       if (neverStarted(ran, result)) {
+        task.neverStarted?.();
         const why = result?.error ?? ran.stderr.trim().slice(-500);
         if (pause === null) throw new TirionUnavailable(`Tirion could not work: ${why}`);
         await sleep(pause);

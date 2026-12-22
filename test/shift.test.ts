@@ -2,140 +2,133 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
-import type { ModelProvider } from "@future-agi/omega-core";
 import { readEvents } from "../src/events.ts";
-import { createRedactor } from "../src/redact.ts";
-import type { TestResult } from "../src/sandbox.ts";
-import { Shift } from "../src/shift.ts";
-import { SonarClient } from "../src/sonar.ts";
-import type { TirionRun } from "../src/tirion.ts";
-import { fakeServer, makeRepo, tempDir, testConfig } from "./helpers.ts";
+import { MAX_ANSWER_TOKENS } from "../src/models.ts";
+import { TirionUnavailable } from "../src/tirion.ts";
+import { makeRepo, tempDir } from "./helpers.ts";
+import {
+  type Answers,
+  answerLimits,
+  fakeModels,
+  makeNight,
+  type NightOptions,
+  startWorld,
+} from "./world.ts";
 
-const issue = (key: string, path: string, rule: string) => ({
-  key,
-  rule: `javascript:${rule}`,
-  component: `me_app:${path}`,
-  line: 1,
-  message: "Fix this",
-  impacts: [{ severity: "HIGH" }],
-});
-
-type Answer = { job: string; action: string };
-
-interface Options {
-  /** Picks the Planner's answer from the job ids it was shown. */
-  plan?: (ids: string[], call: number) => Answer | string;
-  tests?: (command: string, filesDir: string | null) => TestResult;
-  work?: (copy: string, call: number) => Partial<TirionRun>;
-  tirionRuns?: number;
-}
+type Options = Partial<NightOptions> & { answers?: Answers };
 
 async function setUp(t: TestContext, options: Options = {}) {
   const root = tempDir(t);
-  const baseUrl = await fakeServer(t, (url, _request, response) => {
-    const answers: Record<string, unknown> = {
-      "/api/issues/search": {
-        total: 3,
-        issues: [
-          issue("k1", "package.json", "S9"),
-          issue("k2", "src/a.js", "S1"),
-          issue("k3", "src/a.js", "S2"),
-        ],
-      },
-      "/api/components/show": { component: { organization: "me" } },
-      "/api/rules/show": { rule: { name: "Rule", htmlDesc: "<p>Why</p>" } },
-    };
-    response.end(JSON.stringify(answers[url.pathname]));
-  });
-  let planCalls = 0;
-  const provider: ModelProvider = {
-    id: "fake:planner",
-    supports: ["text"],
-    async generate(request) {
-      const seen = JSON.stringify(request.messages);
-      const ids = [...new Set(seen.match(/s\d-[0-9a-f]{8}/g) ?? [])];
-      const pick = options.plan ?? (([job = ""]) => ({ job, action: "fix" }));
-      const answer = pick(ids, ++planCalls);
-      if (typeof answer === "string") return { content: answer };
-      const rest = { why: "It helps", change: "Change it", must_stay_the_same: "All" };
-      return { content: JSON.stringify({ ...answer, ...rest }) };
-    },
-  };
-  const tasks: string[] = [];
-  const config = testConfig();
-  if (options.tirionRuns) config.budget.tirionRuns = options.tirionRuns;
+  const { world, baseUrl } = await startWorld(t);
   const runDir = join(root, "run");
-  const shift = new Shift({
-    config,
-    runDir,
-    provider,
-    sonar: new SonarClient("token", { baseUrl }),
-    redact: createRedactor({}, "/nowhere"),
-    cloneUrl: `file://${makeRepo(root)}`,
-    sandbox: {
-      test: async (command, filesDir) =>
-        options.tests?.(command, filesDir) ?? { ok: true, output: "" },
-    },
-    tirion: async (task) => {
-      task.beforeStart("0123456789abcdef");
-      tasks.push(readFileSync(task.taskFile, "utf8"));
-      const work =
-        options.work ??
-        ((copy: string, call: number) => {
-          writeFileSync(join(copy, "src/a.js"), `one\nfixed ${call}\n`);
-          return {};
-        });
-      const base = { ok: true, problem: "", decision: null, usage: null, session: '{"events":[]}' };
-      return { ...base, ...work(task.copy, tasks.length) };
-    },
-  });
+  const tasks: string[] = [];
+  const calls: string[] = [];
+  const models = fakeModels(options.answers, calls);
+  const all = { baseUrl, runDir, origin: makeRepo(root), tasks, models, ...options };
   const events = () => readEvents(join(runDir, "events.jsonl"));
-  return { shift, runDir, tasks, events, planCalls: () => planCalls };
+  return {
+    night: makeNight(all),
+    again: () => makeNight(all),
+    world,
+    runDir,
+    tasks,
+    calls,
+    events,
+  };
 }
 
-test("a job goes from plan to a checked fix, and everything is saved", async (t) => {
-  const { shift, runDir, events } = await setUp(t);
-  const result = await shift.runOne();
-  assert.equal(result?.result, "fixed");
-  assert.equal(result.tries, 1);
-  const dir = join(runDir, "jobs", result.job, "try-1");
-  assert.match(readFileSync(join(dir, "change.diff"), "utf8"), /\+fixed 1/);
-  assert.equal(readFileSync(join(dir, "files/src/a.js"), "utf8"), "one\nfixed 1\n");
-  for (const file of ["task.md", "decision.json", "reasoning.json", "reasoning.md"]) {
+const outcomes = (state: { jobs: { outcome: string | null }[] }) =>
+  state.jobs.map((j) => j.outcome);
+
+test("a whole night: fixed, merged, confirmed by SonarQube, and reported", async (t) => {
+  const { night, world, runDir } = await setUp(t);
+  const state = await night.work();
+  assert.deepEqual(outcomes(state), ["needs-you", "closed", "closed"]);
+  assert.equal(state.stopReason, "no matching issues are left");
+  assert.deepEqual([state.before.open, state.after?.open], [3, 1]);
+  assert.ok(world.prs.every((pr) => pr.mergeSha && pr.draft));
+  assert.match(world.prs[0]?.body ?? "", /In scope/);
+
+  const [first, ...rest] = world.posts;
+  assert.match(first?.text ?? "", /has started/);
+  assert.equal(first?.thread_ts, undefined);
+  assert.ok(rest.slice(0, -1).every((post) => post.thread_ts === "ts-1"));
+  assert.match(world.posts.at(-1)?.text ?? "", /Closed 2 {3}Ready for you 0 {3}Needs you 1/);
+  assert.equal(world.posts.at(-1)?.thread_ts, undefined);
+
+  const report = readFileSync(join(runDir, "report.md"), "utf8");
+  assert.ok(report.indexOf("## Needs you") < report.indexOf("## Closed"));
+  assert.match(report, /3 to 1 open issues, gate passed/);
+  const dir = join(runDir, "jobs", state.jobs[1]?.id ?? "", "try-1");
+  for (const file of ["task.md", "change.diff", "decision.json", "reasoning.md", "pr.json"]) {
     assert.ok(existsSync(join(dir, file)), file);
   }
-  assert.ok(existsSync(join(runDir, "turns/1/checkpoint.json")));
-  assert.match(readFileSync(join(runDir, "turns/1/traces.json"), "utf8"), /planner/);
-  assert.deepEqual(
-    events().map((event) => event.type),
-    ["queue", "code", "needs-you", "baseline", "plan", "start", "change", "checks", "fixed"],
-  );
+  assert.match(readFileSync(join(runDir, "traces.json"), "utf8"), /skeptic/);
 });
 
-test("a failing test goes back to Tirion, and the next try can pass", async (t) => {
-  const { shift, tasks } = await setUp(t, {
-    tests: (command, filesDir) => {
-      const first = filesDir?.includes("try-1") && command === "npm test";
-      return first ? { ok: false, output: "expected 1, got 2" } : { ok: true, output: "" };
+test("with merge: never, green pull requests wait and nothing is merged", async (t) => {
+  const { night, world } = await setUp(t, {
+    config: (config) => {
+      config.merge = "never";
     },
   });
-  const result = await shift.runOne();
-  assert.deepEqual([result?.result, result?.tries], ["fixed", 2]);
-  assert.doesNotMatch(tasks[0] ?? "", /refused/);
-  assert.match(tasks[1] ?? "", /expected 1, got 2/);
+  assert.deepEqual(outcomes(await night.work()), ["needs-you", "ready", "ready"]);
+  assert.ok(!world.requests.some((what) => what.endsWith("/merge")));
 });
 
-test("after 2 repair tries a person is needed", async (t) => {
-  const { shift, tasks } = await setUp(t, { work: () => ({}) });
-  const result = await shift.runOne();
+test("--one stays on this computer", async (t) => {
+  const { night, world } = await setUp(t, { local: true });
+  assert.deepEqual(outcomes(await night.work(true)), ["needs-you", "fixed"]);
+  assert.ok(!world.requests.some((what) => /repos|chat|graphql/.test(what)));
+});
+
+test("each check that says no sends its reason back to Tirion", async (t) => {
+  const { night, world, tasks } = await setUp(t, {
+    config: (config) => {
+      config.maxRepairTries = 4;
+    },
+    answers: {
+      review: (call) => ({ approve: call > 1, reason: "Renames too much" }),
+      skeptic: (call) =>
+        call === 1 ? "VERDICT: WRONG\nFLAW: Empty input now throws" : "VERDICT: CORRECT",
+    },
+    tests: (command, dir) =>
+      dir?.includes("try-1") && command === "npm test"
+        ? { ok: false, output: "expected 1, got 2" }
+        : { ok: true, output: "" },
+  });
+  const seen: string[] = [];
+  world.gate = (_pr, sha) => {
+    if (!seen.includes(sha)) seen.push(sha);
+    return seen.indexOf(sha) === 0 ? "ERROR" : "OK";
+  };
+  const state = await night.work(true);
+  const job = state.jobs[1];
+  assert.deepEqual([job?.outcome, job?.tries], ["closed", 5]);
+  assert.deepEqual(
+    job?.refusals.map((refusal) => refusal.by),
+    ["checks", "reviewer", "skeptic", "sonar"],
+  );
+  assert.match(tasks[1] ?? "", /expected 1, got 2/);
+  assert.match(tasks[2] ?? "", /Renames too much/);
+  assert.match(tasks[3] ?? "", /Empty input now throws/);
+  assert.match(tasks[4] ?? "", /new_bugs is 1, the limit is 0/);
+  assert.equal(world.prs.length, 1);
+});
+
+test("a failing gate is never merged, and after 2 repair tries a person is needed", async (t) => {
+  const { night, world, tasks } = await setUp(t);
+  world.gate = () => "ERROR";
+  const state = await night.work(true);
+  assert.equal(state.jobs[1]?.outcome, "needs-you");
+  assert.match(state.jobs[1]?.why ?? "", /^Not fixed after 3 tries/);
   assert.equal(tasks.length, 3);
-  assert.equal(result?.result, "needs-you");
-  assert.match(result.why, /after 3 tries: Nothing was changed/);
+  assert.ok(world.prs.every((pr) => pr.mergeSha === null));
 });
 
 test("a failed Tirion run is a try, and its change is not tested", async (t) => {
   let tested = 0;
-  const { shift } = await setUp(t, {
+  const { night } = await setUp(t, {
     work: (copy, call) => {
       writeFileSync(join(copy, "src/a.js"), `half ${call}\n`);
       return { ok: call === 2, problem: "stopped" };
@@ -145,36 +138,180 @@ test("a failed Tirion run is a try, and its change is not tested", async (t) => 
       return { ok: true, output: "" };
     },
   });
-  assert.deepEqual((await shift.runOne())?.tries, 2);
+  assert.equal((await night.work(true)).jobs[1]?.tries, 2);
   assert.equal(tested, 2);
 });
 
 test("a job the Planner leaves alone is reported, and the next one is taken", async (t) => {
-  const { shift, events } = await setUp(t, {
-    plan: ([job = ""], call) => ({ job, action: call === 1 ? "leave" : "fix" }),
+  const { night, tasks } = await setUp(t, {
+    answers: { plan: ([job = ""], call) => ({ job, action: call === 1 ? "leave" : "fix" }) },
   });
-  assert.equal((await shift.runOne())?.result, "fixed");
-  const left = events().filter((event) => event.type === "needs-you");
-  assert.equal(left.length, 2);
-  assert.notEqual(left[1]?.job, events().at(-1)?.job);
+  assert.deepEqual(outcomes(await night.work()), ["needs-you", "needs-you", "closed"]);
+  assert.equal(tasks.length, 1);
 });
 
 test("an answer with an unknown job is asked again, at most 3 times", async (t) => {
-  const { shift, planCalls } = await setUp(t, {
-    plan: ([job = ""], call) => ({ job: call < 3 ? "s9-unknown" : job, action: "fix" }),
+  const { night, calls } = await setUp(t, {
+    answers: { plan: ([job = ""], call) => ({ job: call < 3 ? "s9-x" : job, action: "fix" }) },
   });
-  assert.equal((await shift.runOne())?.result, "fixed");
-  assert.equal(planCalls(), 3);
+  assert.equal((await night.work(true)).jobs[1]?.outcome, "closed");
+  assert.equal(calls.filter((name) => name === "planner").length, 3);
+});
+
+test("a Planner that gave no usable answer is asked again from the start", async (t) => {
+  const { night, calls } = await setUp(t, {
+    answers: { plan: ([job = ""], call) => (call <= 3 ? '{"job": "' : { job, action: "fix" }) },
+  });
+  assert.equal((await night.work(true)).jobs[1]?.outcome, "closed");
+  assert.equal(calls.filter((name) => name === "planner").length, 4);
+  assert.ok(answerLimits.length > 0 && answerLimits.every((n) => n === MAX_ANSWER_TOKENS));
+});
+
+test("a Reviewer without a usable answer is never a yes", async (t) => {
+  const { night, world } = await setUp(t, { answers: { review: () => "looks fine!" } });
+  const state = await night.work(true);
+  assert.notEqual(state.jobs[1]?.outcome, "closed");
+  assert.equal(world.prs.length, 0);
+});
+
+test("a Skeptic that can't be reached is asked again and never counts as a yes", async (t) => {
+  const { night, world } = await setUp(t, {
+    answers: {
+      skeptic: () => {
+        throw new Error("overloaded");
+      },
+    },
+  });
+  const state = await night.work();
+  assert.deepEqual(outcomes(state), ["needs-you", "error", "error"]);
+  assert.equal(world.prs.length, 0);
+});
+
+test("a Skeptic that names no case, or only repeats the question, is no judgement", async (t) => {
+  for (const answer of [
+    "VERDICT: UNCERTAIN",
+    "VERDICT: CORRECT  |  VERDICT: WRONG  |  VERDICT: UNCERTAIN",
+    "Fine!",
+  ]) {
+    const { night, world } = await setUp(t, { answers: { skeptic: () => answer } });
+    assert.equal((await night.work(true)).jobs[1]?.outcome, "error", answer);
+    assert.equal(world.prs.length, 0);
+  }
+});
+
+test("when Tirion is down for a while, the job waits and nothing is counted", async (t) => {
+  let calls = 0;
+  const { night } = await setUp(t, {
+    tirion: async (task) => {
+      task.beforeStart("0123456789abcdef");
+      if (++calls === 1) {
+        task.neverStarted?.();
+        throw new TirionUnavailable("Tirion could not work: no connection");
+      }
+      writeFileSync(join(task.copy, "src/a.js"), "one\nfixed\n");
+      return { ok: true, problem: "", decision: null, usage: null, session: null };
+    },
+  });
+  const state = await night.work(true);
+  assert.equal(state.jobs[1]?.outcome, "closed");
+  assert.deepEqual([state.tirionRuns, state.tirionUnknown], [1, 1]);
 });
 
 test("nothing starts when the tests already fail", async (t) => {
-  const { shift, tasks } = await setUp(t, { tests: () => ({ ok: false, output: "broken" }) });
-  await assert.rejects(shift.runOne(), /already fails before any change:\nbroken/);
+  const { night, tasks } = await setUp(t, { tests: () => ({ ok: false, output: "broken" }) });
+  await assert.rejects(night.work(), /already fails before any change:\nbroken/);
   assert.equal(tasks.length, 0);
 });
 
-test("the limit on Tirion runs is hard", async (t) => {
-  const { shift, tasks } = await setUp(t, { work: () => ({}), tirionRuns: 2 });
-  await assert.rejects(shift.runOne(), /limit of 2 Tirion runs/);
+test("the limit on Tirion runs is hard, also in the middle of a job", async (t) => {
+  const { night, tasks, world } = await setUp(t, {
+    work: () => ({}),
+    config: (config) => {
+      config.budget.tirionRuns = 2;
+    },
+  });
+  const state = await night.work();
   assert.equal(tasks.length, 2);
+  assert.match(state.stopReason ?? "", /limit of 2 Tirion runs/);
+  assert.ok(world.posts.some((post) => /Limit reached/.test(post.text) && post.reply_broadcast));
+});
+
+test("the Omega budget is hard, and the night still ends with a plain report", async (t) => {
+  const { night, runDir, calls } = await setUp(t, {
+    config: (config) => {
+      config.budget.omegaUsd = 0.0001;
+    },
+  });
+  const state = await night.work();
+  assert.match(state.stopReason ?? "", /Omega budget/);
+  assert.deepEqual(calls, []);
+  assert.ok(existsSync(join(runDir, "report.md")));
+});
+
+test("no new job starts after the time is up", async (t) => {
+  const { night, calls } = await setUp(t, {
+    config: (config) => {
+      config.stopAfterMs = 0;
+    },
+  });
+  const state = await night.work();
+  assert.equal(state.stopReason, "the time is up");
+  assert.ok(!calls.includes("planner"));
+});
+
+test("when main breaks after a merge, the crew stops merging and says so", async (t) => {
+  const { night, world } = await setUp(t);
+  world.ci = (sha) => (sha.startsWith("merge") ? "failure" : "success");
+  const state = await night.work();
+  assert.deepEqual(outcomes(state), ["needs-you", "closed", "ready"]);
+  assert.match(state.mergingStopped ?? "", /CI failed on main/);
+  assert.ok(world.posts.some((post) => /No more merges/.test(post.text) && post.reply_broadcast));
+});
+
+test("when an answer gets lost, no second pull request or merge is made", async (t) => {
+  for (const lost of [/^POST .*\/pulls$/, /^PUT .*\/merge$/, /^POST .*\/git\/refs$/]) {
+    const { night, world } = await setUp(t);
+    world.loseAnswerTo = lost;
+    const state = await night.work(true);
+    assert.deepEqual(outcomes(state), ["needs-you", "closed"], String(lost));
+    assert.equal(world.prs.length, 1);
+    assert.equal(world.requests.filter((what) => what.endsWith("/merge")).length, 1);
+    assert.equal(state.tirionRuns, 1);
+  }
+});
+
+test("an issue that stays open after the merge is not called closed", async (t) => {
+  const { night, world } = await setUp(t);
+  world.closesIssues = false;
+  assert.equal((await night.work(true)).jobs[1]?.outcome, "needs-you");
+});
+
+test("Slack being down never stops the night, and the messages stay in order", async (t) => {
+  const { night, world, runDir } = await setUp(t);
+  world.slackDown = true;
+  const state = await night.work();
+  assert.deepEqual(outcomes(state), ["needs-you", "closed", "closed"]);
+  const box = JSON.parse(readFileSync(join(runDir, "slack.json"), "utf8"));
+  assert.match(box.messages[0].text, /has started/);
+  assert.match(box.messages.at(-1).text, /Night shift done/);
+});
+
+test("a second night leaves issues alone that have an open pull request", async (t) => {
+  const { night, world, tasks } = await setUp(t);
+  world.branches.set("x", "x");
+  const old = { title: "", body: "", draft: true, mergeSha: null, number: 9 };
+  const { makeJobs } = await import("../src/jobs.ts");
+  const ids = makeJobs(
+    world.issues.slice(1).map((issue) => ({
+      ...issue,
+      rule: `javascript:${issue.rule}`,
+      line: 1,
+      message: "",
+      severity: "HIGH" as const,
+    })),
+  ).map((job) => job.id);
+  world.prs.push({ ...old, branch: `debt-crew/${ids[0]}-2026` });
+  const state = await night.work();
+  assert.equal(tasks.length, 1);
+  assert.match(state.jobs[1]?.why ?? "", /open already/);
 });

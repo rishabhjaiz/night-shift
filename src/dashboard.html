@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt Crew</title>
+<style nonce="NONCE">
+:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--ink:#191919;--soft:#5f5f5f;--line:#e2e2de;--accent:#257de0;--track:#e4e9ef;--good:#0aac23;--warn:#fbb315;--bad:#dc3c3d;--idle:#9a9a9a}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#191919;--ink:#efefef;--soft:#a5a5a5;--line:#303030;--accent:#338ced;--track:#2b3138}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1360px;margin:0 auto;padding:24px;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px}
+.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.big{font-size:28px;font-weight:600;line-height:1.2}
+.meter{height:6px;border-radius:4px;background:var(--track);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.steps li{padding:4px 10px;border:1px solid var(--line);border-radius:6px;color:var(--soft)}
+.steps li.now{border-color:var(--accent);color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow:auto;max-height:520px}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--card);text-align:left;color:var(--soft);font-weight:500}
+th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+code,.log{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+td code{overflow-wrap:anywhere}
+.state{white-space:nowrap}.state b{display:inline-block;width:1.3em;font-weight:700}
+.closed b,.ready b,.fixed b{color:var(--good)}.needs-you b{color:var(--warn)}.error b{color:var(--bad)}
+button.link{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+a{color:inherit}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.log div{display:grid;grid-template-columns:62px 74px minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.log span:last-child{overflow-wrap:anywhere}
+dialog{width:min(860px,calc(100vw - 32px));max-height:86vh;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:20px}
+dialog::backdrop{background:#0008}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 14px;font-size:12.5px;background:var(--bg);padding:10px;border-radius:6px}
+button.link:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Debt Crew</h1><div class="soft" id="status"></div></header>
+<section class="tiles" id="tiles" aria-label="Totals"></section>
+<section class="card"><h2 id="now">Now</h2><ul class="steps" id="steps"></ul></section>
+<div class="cols">
+<section class="card"><h2>Issues picked</h2><div class="scroll"><table><thead><tr><th>Result</th><th>File and rule</th><th>Pull request</th><th class="num">Tries</th><th class="num">Omega</th></tr></thead><tbody id="jobs"></tbody></table></div></section>
+<section class="card"><div class="head"><h2>Agent log</h2><select id="agent" aria-label="Agent"></select></div><div class="scroll log" id="log"></div></section>
+</div>
+</main>
+<dialog id="story" aria-labelledby="story-title"><div class="head"><h2 id="story-title">Tirion</h2><button type="button" id="close">Close</button></div><div id="story-body"></div></dialog>
+<script type="application/json" id="data">"DATA"</script>
+<script nonce="NONCE">
+const $ = (id) => document.getElementById(id);
+// Everything on this page comes from other programs, so it is only ever set as text.
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const usd = (n) => `$${n.toFixed(2)}`;
+const time = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+const LABELS = { closed: ["✓", "Closed"], merged: ["…", "Merged"], ready: ["✓", "Ready"], fixed: ["✓", "Fixed here"], "needs-you": ["!", "Needs you"], error: ["✕", "Error"] };
+const STEPS = [["planner", "Planner"], ["tirion", "Tirion"], ["checks", "Checks"], ["reviewer", "Reviewer"], ["skeptic", "Skeptic"], ["gate", "CI and SonarQube"], ["merge", "Merge and rescan"]];
+const AT = { planned: "tirion", tirion: "tirion", checks: "checks", skeptic: "skeptic", "pull request": "gate", "waiting for CI and SonarQube": "gate", "waiting for SonarQube to scan main": "merge" };
+
+function tile(name, value, note, share) {
+  const box = el("div", { className: "card" }, el("div", { className: "soft", textContent: name }), el("div", { className: "big", textContent: value }), el("div", { className: "soft", textContent: note }));
+  if (share !== undefined) {
+    const bar = el("i");
+    bar.style.width = `${Math.min(100, share * 100)}%`;
+    box.append(el("div", { className: "meter" }, bar));
+  }
+  return box;
+}
+
+function currentStep(state, events) {
+  const job = state.jobs.findLast((j) => j.outcome === null);
+  if (state.endedAt) return [null, null];
+  if (!job) return ["planner", null];
+  // The checks have passed and the Reviewer hasn't answered yet.
+  const last = events.at(-1);
+  if (job.step === "checks" && last?.agent === "checks" && last.type === "checks") return ["reviewer", job];
+  return [AT[job.step] ?? "planner", job];
+}
+
+let filter = "";
+function render({ state, limits, events, now }) {
+  const count = (...names) => state.jobs.filter((j) => names.includes(j.outcome)).length;
+  const end = state.endedAt ?? now;
+  $("status").textContent = state.endedAt
+    ? `${state.repo} · ${time(state.startedAt)} to ${time(end)} · stopped: ${state.stopReason}`
+    : `${state.repo} · working since ${time(state.startedAt)}, stops at ${time(state.stopAt)}`;
+  const open = state.after?.open;
+  const fixes = state.local ? count("fixed") : count("closed", "merged");
+  $("tiles").replaceChildren(
+    tile(state.local ? "Fixed here" : "Closed or merged", fixes, `${count("ready")} ready for you`),
+    tile("Needs you", count("needs-you", "error"), `${state.jobs.reduce((n, j) => n + j.refusals.length, 0)} changes were refused`),
+    tile("SonarQube issues", open === undefined ? state.before.open : `${state.before.open} → ${open}`, open === undefined ? "open at the start" : `gate: ${state.after.gate ?? "no result"}`),
+    tile("Omega spend", usd(state.spend.usd), `of ${usd(limits.omegaUsd)}`, state.spend.usd / limits.omegaUsd),
+    tile("Tirion runs", state.tirionRuns, `of ${limits.tirionRuns}`, state.tirionRuns / limits.tirionRuns),
+  );
+  const [step, job] = currentStep(state, events);
+  $("now").textContent = state.endedAt ? "The night is over" : job ? `Working on ${job.path}` : "Choosing the next job";
+  $("steps").replaceChildren(...STEPS.map(([id, name]) => {
+    const item = el("li", { textContent: name, className: id === step ? "now" : "" });
+    if (id === step) item.setAttribute("aria-current", "step");
+    return item;
+  }));
+
+  const rows = state.jobs.toReversed().map((j) => {
+    const [icon, label] = LABELS[j.outcome] ?? ["▸", "Working"];
+    const rule = j.rule.slice(j.rule.indexOf(":") + 1);
+    const cell = el("td", {}, el("code", { textContent: j.path }), ` ${rule}`, el("div", { className: "soft", textContent: j.why.length > 180 ? `${j.why.slice(0, 180)}…` : j.why }));
+    if (j.tries > 0) cell.append(el("button", { className: "link", textContent: "How Tirion worked on it", onclick: () => story(j) }));
+    const pr = j.pr && /^https:\/\//.test(j.pr.url) ? el("a", { href: j.pr.url, target: "_blank", rel: "noreferrer", textContent: `#${j.pr.number}` }) : "";
+    return el("tr", {}, el("td", { className: `state ${j.outcome ?? ""}` }, el("b", { textContent: icon }), label), cell, el("td", {}, pr), el("td", { className: "num", textContent: j.tries }), el("td", { className: "num", textContent: usd(j.omegaUsd) }));
+  });
+  $("jobs").replaceChildren(...(rows.length ? rows : [el("tr", {}, el("td", { colSpan: 5, className: "soft", textContent: "Nothing picked yet" }))]));
+
+  const agents = ["", ...new Set(events.map((e) => e.agent))];
+  if ($("agent").options.length !== agents.length) $("agent").replaceChildren(...agents.map((a) => el("option", { value: a, textContent: a || "All agents", selected: a === filter })));
+  $("log").replaceChildren(...events.filter((e) => !filter || e.agent === filter).toReversed().map((e) =>
+    el("div", {}, el("span", { className: "soft", textContent: new Date(e.time).toLocaleTimeString([], { hour12: false }) }), el("span", { textContent: e.agent }), el("span", { textContent: `${e.subject ? `${e.subject}  ` : ""}${e.message}` }))));
+}
+
+async function story(job) {
+  $("story-title").textContent = `${job.path}, try ${job.tries}`;
+  $("story-body").replaceChildren("Loading…");
+  $("story").showModal();
+  try {
+    const answer = await fetch(`/api/reasoning?${new URLSearchParams({ job: job.id, try: job.tries })}`);
+    if (!answer.ok) throw new Error();
+    const { decision, steps } = await answer.json();
+    const names = { changed: "Changed", why: "Why this way", considered: "Also considered", unsure: "Not sure about" };
+    const notes = Object.entries(names).filter(([key]) => decision?.[key]).flatMap(([key, name]) => [el("strong", { textContent: name }), el("p", { textContent: decision[key] })]);
+    const parts = (steps ?? []).flatMap((s) => [el("strong", { textContent: `${time(s.time)} ${s.kind}${s.tool ? ` (${s.tool})` : ""}` }), el("pre", { textContent: s.text })]);
+    $("story-body").replaceChildren(...notes, ...(parts.length ? parts : ["No steps were saved for this try yet."]));
+  } catch {
+    $("story-body").replaceChildren("This could not be loaded.");
+  }
+}
+
+$("close").onclick = () => $("story").close();
+let data = JSON.parse($("data").textContent);
+render(data);
+$("agent").onchange = (event) => { filter = event.target.value; render(data); };
+setInterval(async () => {
+  if (data.state.endedAt) return;
+  try {
+    data = await (await fetch("/api/night")).json();
+    render(data);
+  } catch {
+    $("status").textContent = "The crew does not answer. Showing the last known state.";
+  }
+}, 3000);
+</script>
+</body>
+</html>

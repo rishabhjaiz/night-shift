@@ -71,6 +71,11 @@ export class CodeBase {
     await this.git(["-C", copy, "remote", "remove", "origin"]);
   }
 
+  /** Puts an earlier try's change into a fresh copy, for a try that a crash cut off halfway. */
+  async applyDiff(copy: string, diffFile: string): Promise<void> {
+    await this.git(["-C", copy, "apply", "--whitespace=nowarn", diffFile]);
+  }
+
   /**
    * What differs between the copy and the starting commit, new files included. Only our own git folder is
    * used, so nothing Tirion does to the copy's git settings can hide a change. The changed files are also

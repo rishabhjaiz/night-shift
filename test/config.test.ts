@@ -31,6 +31,12 @@ test("slack is read when it is there", () => {
   assert.deepEqual(config.slack, { channel: "C0ABCDEF12", updates: "every_job" });
 });
 
+test("screenshots are read when they are there", () => {
+  const config = parseConfig(`${good}\nscreenshots:\n  every: 30m\n  to_slack: yes\n`);
+  assert.deepEqual(config.screenshots, { everyMs: 1_800_000, toSlack: true });
+  fails(`${good}\nscreenshots:\n  every: often\n`, /screenshots\.every: must look like/);
+});
+
 test("a mistake names the setting", () => {
   fails(example, /target\.repo: replace the example value/);
   fails(good.replace("me/app", "https://github.com/me/app"), /target\.repo: must look like/);

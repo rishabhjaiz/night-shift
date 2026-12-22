@@ -8,6 +8,8 @@
   },
   "scripts": {
     "crew": "node --env-file-if-exists=.env --disable-warning=OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT src/main.ts",
+    "slack:test": "npm run --silent crew -- --slack-test",
+    "dashboard": "npm run --silent crew -- --dashboard",
     "lint": "biome check --error-on-warnings",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",

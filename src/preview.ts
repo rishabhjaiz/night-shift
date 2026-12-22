@@ -10,10 +10,16 @@ export interface Queue {
   skipped: number;
 }
 
-export async function loadQueue(config: Config, sonar: SonarClient): Promise<Queue> {
+/** `done` holds the keys of issues that were handled already. */
+export async function loadQueue(
+  config: Config,
+  sonar: SonarClient,
+  done: ReadonlySet<string> = new Set(),
+): Promise<Queue> {
   const { issues, total } = await sonar.openIssues(config);
   const { kept, skipped } = skipPaths(issues, config.issues.skipPaths);
-  return { jobs: makeJobs(kept), total, read: issues.length, skipped };
+  const open = kept.filter((issue) => !done.has(issue.key));
+  return { jobs: makeJobs(open), total, read: issues.length, skipped };
 }
 
 export function previewText(config: Config, queue: Queue): string {

@@ -5,7 +5,6 @@ import type { Job } from "./jobs.ts";
 import { MAX_FILES, MAX_LINES } from "./rules.ts";
 import type { Rule } from "./sonar.ts";
 
-export const PLANNER_MODEL = "anthropic:claude-sonnet-5-6";
 export const MAX_CANDIDATES = 10;
 const AROUND = 5;
 const MAX_CODE = 3000;
@@ -46,7 +45,7 @@ Fill in:
 
 The fixer may change at most ${MAX_FILES} files and ${MAX_LINES} lines, no settings files, and no tests unless the job itself is in a test file. If that is not enough, choose "leave".`;
 
-export function createPlanner(model: string = PLANNER_MODEL) {
+export function createPlanner(model: string) {
   return agent({
     id: "planner",
     name: "Planner",

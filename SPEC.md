@@ -199,10 +199,11 @@ The Skeptic runs only when the Reviewer approves. It uses Omega's `createModelAd
 - Set `onError: "block"`. Omega's default accepts the change when the Skeptic itself fails.
 - A refusal must name one concrete case. It costs one repair try.
 - If the Skeptic can't be reached, the job waits and is tried again. It never counts as passed.
+- Omega accepts an answer that only repeats the question. The crew doesn't: it asks again, up to 3 times.
 
 ## Traces and log
 
-- Every Omega agent call goes to `traces.json` of its job, with Omega's `FileTraceSink`.
+- Every Omega agent call goes to the night's `traces.json`, with Omega's `FileTraceSink`.
 - Every step is one line in `events.jsonl`. The log, Slack, the report and the dashboard all read from it.
 - `night-shift.log` is the readable version (example lines):
 
@@ -227,7 +228,7 @@ Our Omega version has no built-in price for these two models, so pass them in. D
 
 Haiku 5.5 costs more for longer prompts, so refuse Haiku prompts over 100,000 tokens.
 
-**Tirion:** read `usage.session` from its result. It can be unknown: then show "unknown", never $0. Tirion uses your own AI plan, so its dollars are an estimate, not a bill. Always show it on a separate line.
+**Tirion:** read `usage.turn` from its result. It can be unknown: then show "unknown", never $0. Tirion uses your own AI plan, so its dollars are an estimate, not a bill. Always show it on a separate line.
 
 ## When a job is done
 
@@ -236,6 +237,8 @@ Haiku 5.5 costs more for longer prompts, so refuse Haiku prompts over 100,000 to
 | `closed` | Merged, and SonarQube shows the issues closed on `main` |
 | `ready` | PR open and green, waiting for you |
 | `needs-you` | Failed after 2 repair tries, left alone by the Planner, or still open after the merge |
+| `merged` | Merged, but SonarQube has not scanned `main` yet. Looked at again at the end of the night |
+| `fixed` | Only with `--one`: passed all local checks, nothing pushed |
 | `error` | The crew itself failed, with the reason |
 
 If `main` breaks after a merge (CI or gate red), the crew stops merging for the night, tells you on Slack, and only opens PRs.
@@ -246,6 +249,8 @@ If `main` breaks after a merge (CI or gate red), the crew stops merging for the 
 - `--resume` continues from the last finished step. Finished steps are not repeated.
 - Before it creates a branch, PR or merge, the code checks whether it already exists.
 - Money and tries are saved **before** the call, so a crash can't reset a limit.
+- A Tirion process that outlived the crash is found by its session ID and stopped. The half-finished edit is thrown away.
+- When a service is down, the job waits and goes on later, for up to about 3 hours. After 3 jobs in a row with an error, the night ends with a report.
 
 ## Morning report
 
@@ -260,17 +265,13 @@ If `main` breaks after a merge (CI or gate red), the crew stops merging for the 
 
 Code supplies every number. The Reporter writes only the words. A report with a number that isn't in the facts is rejected, and a plain version is sent instead.
 
-## Dashboard (last, waiting for your ideas)
+## Dashboard
 
-Agreed so far:
+A first version is built. More ideas can be added without changing the crew, because it only reads files.
 
-- A small dashboard: the agents' logs, the issues they picked and a few totals
-- A screenshot at a fixed interval, saved in `runs/<run>/screenshots/`
-- It reads `events.jsonl` and `reasoning.json`, and runs only on `localhost`
-
-Because every event is saved from the first stage, the dashboard can be added later without changing the crew.
-
-**Open:** the layout, the interval, and whether screenshots also go to the Slack thread.
+- Totals, the step the crew is on, the issues it picked, the agents' log, and Tirion's reasoning for each fix
+- Runs next to the night on `localhost`, or later with `npm run dashboard`. Read only
+- Optional `screenshots` section in `tonight.yml`: a picture every `every` minutes or hours in `runs/<run>/screenshots/`, and with `to_slack: yes` also in the night's thread
 
 ## Starting from scratch
 
@@ -353,7 +354,7 @@ If time runs short, cut in this order: the dashboard, the Planner (code picks th
 
 1. The target repo, on SonarQube Cloud
 2. A Slack app: its bot token in `.env`, the channel ID in `tonight.yml`, and the bot invited to the channel
-3. Your dashboard ideas, before stage 6
+3. Your dashboard ideas, whenever you have them
 
 ## Later
 

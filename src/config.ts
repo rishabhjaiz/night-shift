@@ -28,10 +28,14 @@ export interface Config {
   stopAfterMs: number;
   budget: { omegaUsd: number; tirionRuns: number };
   slack?: { channel: string; updates: "every_job" | "problems_only" | "summary_only" };
+  /** Pictures of the dashboard, taken while the night runs. */
+  screenshots?: { everyMs: number; toSlack: boolean };
 }
 
 export class ConfigError extends Error {}
 
+const DURATION = /^[1-9]\d{0,3}[hm]$/;
+const DURATION_HINT = "must look like 7h or 90m";
 const DEFAULT_IMAGE = "node:24-bookworm";
 const PLACEHOLDERS = new Set(["OWNER/REPO", "PROJECT_KEY", "C0123456789"]);
 
@@ -163,9 +167,7 @@ export function parseConfig(source: string): Config {
     },
     merge: root.choice("merge", ["never", "when_green"], "never"),
     maxRepairTries: root.number("max_repair_tries", { min: 0, max: 5, whole: true }),
-    stopAfterMs: durationMs(
-      root.text("stop_after", /^[1-9]\d{0,3}[hm]$/, "must look like 7h or 90m"),
-    ),
+    stopAfterMs: durationMs(root.text("stop_after", DURATION, DURATION_HINT)),
     budget: {
       omegaUsd: budget.number("omega_usd", { min: 0.01, max: 1000, whole: false }),
       tirionRuns: budget.number("tirion_runs", { min: 1, max: 1000, whole: true }),
@@ -178,6 +180,14 @@ export function parseConfig(source: string): Config {
       updates: slack.choice("updates", ["every_job", "problems_only", "summary_only"], "every_job"),
     };
     slack.end();
+  }
+  if (root.has("screenshots")) {
+    const shots = root.section("screenshots");
+    config.screenshots = {
+      everyMs: durationMs(shots.text("every", DURATION, DURATION_HINT)),
+      toSlack: shots.choice("to_slack", ["yes", "no"], "no") === "yes",
+    };
+    shots.end();
   }
   for (const section of [root, target, issues, budget]) section.end();
   return config;
