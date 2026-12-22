@@ -167,9 +167,10 @@ export class Runs {
       .slice(0, MAX_RUNS);
   }
 
-  /** Only a name that is really in the folder is used in a path. */
-  get(name: string): Run | null {
-    if (!this.names().includes(name)) return null;
+  /** The path is made with the name from the folder, never with the one that was asked for. */
+  get(asked: string): Run | null {
+    const name = this.names().find((item) => item === asked);
+    if (!name) return null;
     const known = this.ended.get(name);
     if (known) return known;
     const run = readRun(this.root, name);

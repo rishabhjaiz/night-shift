@@ -40,12 +40,13 @@ function answer(runs: Runs, current: string, request: IncomingMessage, response:
   } else if (url.pathname === "/api/reasoning") {
     // Only names from the saved run are used in a path.
     const job = run.details.jobs.find((item) => item.id === url.searchParams.get("job"));
-    const number = Number(url.searchParams.get("try"));
-    if (!job || !Number.isInteger(number) || number < 1 || number > job.tries) {
+    const tries = Array.from({ length: job?.tries ?? 0 }, (_, i) => `try-${i + 1}`);
+    const folder = tries.find((item) => item === `try-${url.searchParams.get("try")}`);
+    if (!job || !folder) {
       send(404, "text/plain", "Not found");
       return;
     }
-    const dir = join(runs.root, name, "jobs", job.id, `try-${number}`);
+    const dir = join(runs.root, run.summary.name, "jobs", job.id, folder);
     const decision = readJson(join(dir, "decision.json"));
     const steps = readJson(join(dir, "reasoning.json"));
     const diffFile = join(dir, "change.diff");

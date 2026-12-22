@@ -157,7 +157,11 @@ const lasted = (ms) => {
   if (minutes < 60) return `${minutes} min`;
   return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
 };
-const short = (text, length) => (text.length > length ? `${text.slice(0, length).replace(/\s+\S*$/, "")}…` : text);
+const short = (text, length) => {
+  if (text.length <= length) return text;
+  const space = text.lastIndexOf(" ", length);
+  return `${text.slice(0, space > 0 ? space : length)}…`;
+};
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const NAMES = { planner: "Planner", tirion: "Tirion", checks: "Checks", reviewer: "Reviewer", skeptic: "Skeptic", gate: "SonarQube" };
 const STATES = { closed: ["Closed", "good"], merged: ["Merged", "good"], ready: ["Ready to merge", "good"], fixed: ["Fixed", "good"], "needs-you": ["Needs you", "bad"], error: ["Error", "bad"] };
@@ -191,7 +195,7 @@ function result(outcomes, running) {
 /** The log's wording, without what stands beside it already. */
 function told(segment) {
   if (segment.lane === "planner") return "Picked this issue and wrote the task for Tirion";
-  const text = segment.message.replace(/ in \d+s$/, "");
+  const text = segment.message.replace(/ in \d{1,6}s$/, "");
   return short(text.charAt(0).toUpperCase() + text.slice(1), segment.refused ? 120 : 190);
 }
 
@@ -399,10 +403,12 @@ async function reasoning(job, box) {
 function drawSettings() {
   const ALL = new Set(["software_quality", "severity", "rules", "tags", "languages"]);
   const blocks = run.details.settings.trim().split("\n\n").map((block) => el("div", {}, ...block.split("\n").map((line) => {
-    const [, space, dash, key, value] = line.match(/^(\s*)(- )?(?:(\w+):)?\s*(.*)$/);
-    const row = el("p", {}, dash ?? "", ...(key ? [el("b", { textContent: `${key}:` }), " "] : []), value);
+    const text = line.trimStart();
+    const key = text.match(/^\w+(?=:)/)?.[0];
+    const value = key ? text.slice(key.length + 1).trim() : text;
+    const row = el("p", {}, ...(key ? [el("b", { textContent: `${key}:` }), " "] : []), value);
     if (value === "[]" && ALL.has(key)) row.append(el("i", { textContent: " # all" }));
-    row.style.setProperty("--in", space.length);
+    row.style.setProperty("--in", line.length - text.length);
     return row;
   })));
   $("yaml").replaceChildren(...blocks);
