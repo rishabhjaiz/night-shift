@@ -93,8 +93,11 @@ export class JobWork implements JobSteps {
 
   planned(plan: Plan): void {
     const job = this.job(plan);
-    this.deps.state.update(({ jobs }) => {
+    const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
+    this.deps.state.update(({ jobs, usdByAgent }) => {
       if (jobs.at(-1)?.id === job.id) return;
+      // The Planner was paid before the job was known.
+      const planning = sum(Object.values(usdByAgent)) - sum(jobs.map((item) => item.omegaUsd));
       jobs.push({
         id: job.id,
         path: job.path,
@@ -110,7 +113,7 @@ export class JobWork implements JobSteps {
         refusals: [],
         pr: null,
         mergeSha: null,
-        omegaUsd: 0,
+        omegaUsd: planning,
         startedAt: Date.now(),
         endedAt: null,
       });

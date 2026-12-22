@@ -49,6 +49,11 @@ test("a whole night: fixed, merged, confirmed by SonarQube, and reported", async
   assert.ok(world.prs.every((pr) => pr.mergeSha && pr.draft));
   assert.match(world.prs[0]?.body ?? "", /In scope/);
 
+  const { reporter = 0, ...others } = state.usdByAgent;
+  const byJob = state.jobs.reduce((sum, job) => sum + job.omegaUsd, 0);
+  const byAgent = Object.values(others).reduce((sum, usd) => sum + usd, 0);
+  assert.ok(reporter > 0 && byJob > 0 && Math.abs(byJob - byAgent) < 1e-9);
+
   const [first, ...rest] = world.posts;
   assert.match(first?.text ?? "", /has started/);
   assert.equal(first?.thread_ts, undefined);
