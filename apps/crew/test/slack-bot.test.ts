@@ -114,7 +114,7 @@ async function fakeSlack(t: TestContext) {
     for await (const chunk of request) body += chunk;
     if (request.url === "/apps.connections.open") {
       got.tokens.push(request.headers.authorization);
-      response.end(JSON.stringify({ ok: true, url: base.replace("http", "ws") }));
+      response.end(JSON.stringify({ ok: true, url: `${socketUrl}?ticket=a%26b&app_id=1` }));
     } else {
       got.answers.push(JSON.parse(body));
       response.end("ok");
@@ -130,6 +130,7 @@ async function fakeSlack(t: TestContext) {
     socket?.write(Buffer.concat([size, data]));
   };
   server.on("upgrade", (request, socket: Socket) => {
+    assert.equal(request.url, "/?ticket=a%26b&app_id=1");
     const key = `${request.headers["sec-websocket-key"]}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`;
     const accept = createHash("sha1").update(key).digest("base64");
     socket.write(
@@ -154,6 +155,7 @@ async function fakeSlack(t: TestContext) {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const socketUrl = `${base.replace("http", "ws")}/`;
   t.after(() => {
     for (const socket of sockets) socket.destroy();
     server.close();
@@ -164,7 +166,7 @@ async function fakeSlack(t: TestContext) {
     send(sockets.at(-1), { type: "slash_commands", envelope_id: id, payload });
     return answered;
   };
-  return { base, sockets, got, send, command, server };
+  return { base, socketUrl, sockets, got, send, command, server };
 }
 
 test("commands are confirmed and answered, also over a new connection", {
@@ -177,6 +179,7 @@ test("commands are confirmed and answered, also over a new connection", {
     appToken: "xapp",
     baseUrl: slack.base,
     answerUrl: slack.base,
+    socketUrls: [slack.socketUrl],
     answer: async ({ text, channel, user }) => ({ text: `${text} ${channel} ${user}` }),
     onProblem: (message) => problems.push(message),
     onReady: ready.resolve,
@@ -214,6 +217,7 @@ test("answers only go to Slack, and a wrong token ends the bot", { timeout: 20_0
     ...{ appToken: "xapp", baseUrl: slack.base, onReady: ready.resolve },
     answer: async () => ({ text: "x" }),
     onProblem: problem.resolve,
+    socketUrls: [slack.socketUrl],
   };
   const commands = new SlackCommands(options);
   const listening = commands.listen();
@@ -223,6 +227,15 @@ test("answers only go to Slack, and a wrong token ends the bot", { timeout: 20_0
   assert.deepEqual(slack.got.answers, []);
   commands.stop();
   await listening;
+
+  const { socketUrls: _, ...real } = options;
+  await assert.rejects(new SlackCommands(real).listen(), /connection is not Slack's/);
+  const lookalike = {
+    ...real,
+    socketUrls: [slack.socketUrl.replace("127.0.0.1", "127.0.0.1.evil")],
+  };
+  await assert.rejects(new SlackCommands(lookalike).listen(), /connection is not Slack's/);
+  assert.equal(slack.sockets.length, 1);
 
   const refused = createServer((_, response) =>
     response.end('{"ok":false,"error":"invalid_auth"}'),

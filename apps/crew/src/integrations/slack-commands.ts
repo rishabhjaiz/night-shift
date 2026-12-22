@@ -28,7 +28,22 @@ interface Options {
   /** For tests. */
   baseUrl?: string;
   answerUrl?: string;
+  socketUrls?: string[];
   renewMs?: number;
+}
+
+/** Whoever is on the other end can send commands, so it has to be Slack. */
+const SOCKET_URLS = ["wss://wss-primary.slack.com/link/", "wss://wss-backup.slack.com/link/"];
+
+/** Our own copy of the address. From Slack's answer it only takes the values after the `?`. */
+function trustedAddress(address: string, trusted: string[]): string {
+  const start = trusted.find((url) => address.startsWith(`${url}?`));
+  if (!start) throw new SlackError("the address of the connection is not Slack's");
+  const { searchParams } = new URL(address);
+  const values = [...searchParams].map(
+    ([name, value]) => `${encodeURIComponent(name)}=${encodeURIComponent(value)}`,
+  );
+  return `${start}?${values.join("&")}`;
 }
 
 const HELLO_MS = 15_000;
@@ -88,10 +103,10 @@ export class SlackCommands {
 
   /** The new connection is ready before the old one closes, so no command falls in between. */
   private async renew(): Promise<void> {
-    const { appToken, baseUrl } = this.options;
+    const { appToken, baseUrl, socketUrls = SOCKET_URLS } = this.options;
     const type = "application/x-www-form-urlencoded";
     const { url } = await callSlack(appToken, "apps.connections.open", "", type, baseUrl);
-    const socket = new WebSocket(String(url));
+    const socket = new WebSocket(trustedAddress(String(url), socketUrls));
     await new Promise<void>((resolve, reject) => {
       const fail = () => {
         socket.close();
