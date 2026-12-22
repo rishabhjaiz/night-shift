@@ -1,7 +1,10 @@
-.omega/*
-!.omega/first-run.json
-!.omega/first-run-evidence.json
-!.omega/framework/
 node_modules/
 dist/
 .env
+.env.*
+!.env.example
+
+# Local run data. The final night is added on purpose with git add -f, after a check for secrets.
+runs/
+
+.DS_Store
