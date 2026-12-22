@@ -309,7 +309,6 @@ test("a second night leaves issues alone that have an open pull request", async 
   const ids = makeJobs(
     world.issues.slice(1).map((issue) => ({
       ...issue,
-      rule: `javascript:${issue.rule}`,
       line: 1,
       message: "",
       severity: "HIGH" as const,

@@ -106,7 +106,7 @@ async function besideTheNight(config: Config, runDir: string, shift: Shift): Pro
     console.error(createRedactor()(`${what}: ${(error as Error).message}`));
   if (process.platform === "darwin") {
     // Ends together with this process.
-    spawn("caffeinate", ["-i", "-w", String(process.pid)], { stdio: "ignore" })
+    spawn("/usr/bin/caffeinate", ["-i", "-w", String(process.pid)], { stdio: "ignore" })
       .on("error", (error) => warn("This Mac may fall asleep", error))
       .unref();
   }

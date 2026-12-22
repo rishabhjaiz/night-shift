@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { resolve, sep } from "node:path";
 import { parse } from "yaml";
 
 export const QUALITIES = ["SECURITY", "RELIABILITY", "MAINTAINABILITY"] as const;
@@ -193,10 +194,16 @@ export function parseConfig(source: string): Config {
   return config;
 }
 
-export function loadConfig(file: string): Config {
+/** Reads the settings. The file must be inside `folder`, so an argument can't point anywhere else. */
+export function loadConfig(file: string, folder = process.cwd()): Config {
+  const root = resolve(folder);
+  const path = resolve(root, file);
+  if (!path.startsWith(root + sep)) {
+    throw new ConfigError("--config: must be a file inside this folder");
+  }
   let source: string;
   try {
-    source = readFileSync(file, "utf8");
+    source = readFileSync(path, "utf8");
   } catch {
     throw new ConfigError(`Can't read ${file}. Copy tonight.example.yml to tonight.yml first`);
   }

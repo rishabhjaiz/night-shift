@@ -56,6 +56,20 @@ test("SonarQube's 10,000 limit is respected and visible", async (t) => {
   assert.equal(list.total, 12_000);
 });
 
+test("a total that is no whole number is refused and not repeated", async (t) => {
+  const totals = ["1\nJobs 0", undefined, 1.5];
+  const baseUrl = await fakeServer(t, (_url, _request, response) => {
+    response.end(JSON.stringify({ total: totals.shift(), issues: [] }));
+  });
+  const sonar = new SonarClient(TOKEN, { baseUrl });
+  for (const _ of [...totals]) {
+    await assert.rejects(sonar.openIssues(testConfig()), {
+      message: "SonarQube gave an unreadable number of issues",
+    });
+  }
+  assert.equal(totals.length, 0);
+});
+
 test("a refused token fails at once with a clear message and without the token", async (t) => {
   let calls = 0;
   const baseUrl = await fakeServer(t, (_url, _request, response) => {

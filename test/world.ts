@@ -25,9 +25,9 @@ interface FakePr {
 /** A GitHub, a SonarQube and a Slack in one server. What the crew does to them can be read afterwards. */
 export class World {
   issues = [
-    { key: "k0", path: "package.json", rule: "S9" },
-    { key: "k1", path: "src/a.js", rule: "S1" },
-    { key: "k2", path: "src/a.js", rule: "S2" },
+    { key: "k0", path: "package.json", rule: "javascript:S9" },
+    { key: "k1", path: "src/a.js", rule: "javascript:S1" },
+    { key: "k2", path: "src/a.js", rule: "javascript:S2" },
   ];
   closed = new Set<string>();
   prs: FakePr[] = [];
@@ -76,7 +76,7 @@ export class World {
     const query = url.searchParams;
     const show = (issue: (typeof this.issues)[number]) => ({
       key: issue.key,
-      rule: `javascript:${issue.rule}`,
+      rule: issue.rule,
       component: `me_app:${issue.path}`,
       line: 1,
       message: "Fix this",
@@ -202,7 +202,9 @@ export class World {
       if (body.sha !== this.branches.get(pr.branch)) return null;
       pr.mergeSha = `merge${pr.number}`;
       this.mainSha = pr.mergeSha;
-      const fixed = this.issues.find((i) => pr.title === `fix: ${i.rule} in ${i.path}`);
+      const fixed = this.issues.find(
+        (i) => pr.title === `fix: ${i.rule.split(":")[1]} in ${i.path}`,
+      );
       if (fixed && this.closesIssues) this.closed.add(fixed.key);
       return { sha: pr.mergeSha };
     }
