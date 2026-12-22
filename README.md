@@ -52,7 +52,7 @@ To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack
 | `npm run dashboard` | Shows the open SonarQube issues, your saved runs and the morning briefs in your browser |
 | `npm run runs:add` | Checks finished nights for keys and private paths, and stages them for a git commit |
 
-The dashboard has three tabs: **Issues** lists what SonarQube finds with your filters and how the crew's last try went, **Runs** shows each night step by step, and **Morning brief** sums a night up. Issues and runs also work while a night is running.
+The dashboard has three pages: **Issues** lists what SonarQube finds with your filters and how the crew's last try went, **Runs** shows each night step by step, and **Morning brief** sums a night up. Issues and runs also work while a night is running.
 
 While the crew works, its dashboard is on `http://127.0.0.1:4310`. With a `screenshots` section in `tonight.yml`, a picture of it is saved at a fixed interval, if Chrome is installed.
 

@@ -1,12 +1,11 @@
 import type { RunEvent } from "@debt-crew/contract";
 import { clock } from "../../lib/format.ts";
-import { Card } from "../ui/Card.tsx";
 import styles from "./EventLog.module.css";
 
 /** Every step the crew wrote down, the newest first. */
 export function EventLog({ events }: Readonly<{ events: RunEvent[] }>) {
   return (
-    <Card className={styles.log}>
+    <section className={styles.log}>
       <details>
         <summary>Full log</summary>
         <ol>
@@ -22,6 +21,6 @@ export function EventLog({ events }: Readonly<{ events: RunEvent[] }>) {
             .reverse()}
         </ol>
       </details>
-    </Card>
+    </section>
   );
 }

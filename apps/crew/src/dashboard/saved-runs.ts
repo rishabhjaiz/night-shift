@@ -7,7 +7,7 @@ import type { NightState } from "../domain/night.ts";
 import { createRedactor } from "../platform/redact.ts";
 import { readJson } from "../storage/files.ts";
 import { readEvents } from "../storage/run-log.ts";
-import { colorStrip, jobsFromEvents, workSegments } from "./timeline.ts";
+import { jobsFromEvents, workSegments } from "./timeline.ts";
 
 const MAX_EVENTS = 300;
 const MAX_RUNS = 40;
@@ -66,7 +66,6 @@ function readRun(root: string, name: string): Run | null {
       endedAt,
       finished: Boolean(state?.endedAt),
       outcomes,
-      strip: colorStrip(segments, startedAt, endedAt ?? Date.now()),
     },
     details: {
       project: settings.target.sonarProject,

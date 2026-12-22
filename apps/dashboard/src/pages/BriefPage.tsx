@@ -1,30 +1,60 @@
-import type { Run, RunJob } from "@debt-crew/contract";
+import type { Run, RunJob, RunSummary } from "@debt-crew/contract";
 import { Stat } from "../components/header/Stat.tsx";
-import { Card } from "../components/ui/Card.tsx";
 import { LinkButton, LinkRow } from "../components/ui/LinkButton.tsx";
+import { Body, Note, Page, Problem } from "../components/ui/Page.tsx";
 import { useSavedRun } from "../hooks/useSavedRun.ts";
-import { clock, day, firstSentence, shorten, usd } from "../lib/format.ts";
+import { clock, day, firstSentence, shortDay, shorten, usd } from "../lib/format.ts";
 import { isWebAddress } from "../lib/links.ts";
 import { resultLine, stateOf } from "../lib/outcomes.ts";
 import { address } from "../lib/route.ts";
 import styles from "./BriefPage.module.css";
-import page from "./Page.module.css";
+
+type Props = Readonly<{ runs: RunSummary[] | null; item: string | null }>;
 
 /** What one night did, for the first coffee. The newest one, unless another was picked. */
-export function BriefPage({ name }: Readonly<{ name: string | null }>) {
-  const run = useSavedRun(name);
-  if (name === null) {
+export function BriefPage({ runs, item }: Props) {
+  const nights = runs?.filter((run) => run.finished) ?? [];
+  const name = item ?? nights[0]?.name;
+  if (name === undefined) {
     return (
-      <p className={page.empty}>
-        No night has finished yet. When one does, its morning brief appears here.
-      </p>
+      <Page tab="brief">
+        <Note>
+          {runs ? "No night has finished yet. When one does, its brief is here." : "Loading…"}
+        </Note>
+      </Page>
     );
   }
-  if (run === "loading") return <p className={page.empty}>Loading the brief…</p>;
-  if (run === "failed") {
-    return <p className={page.empty}>This brief could not be loaded. Pick another one.</p>;
-  }
-  return <Brief run={run} />;
+  const tools = nights.length > 1 && (
+    <select
+      aria-label="Night"
+      value={name}
+      onChange={({ target }) => {
+        location.hash = address("brief", target.value);
+      }}
+    >
+      {nights.map((run) => (
+        <option key={run.name} value={run.name}>
+          {`${shortDay(run.startedAt)}, ${clock(run.startedAt)}`}
+        </option>
+      ))}
+    </select>
+  );
+  return (
+    <Page tab="brief" tools={tools}>
+      <SavedBrief key={name} name={name} />
+    </Page>
+  );
+}
+
+function SavedBrief({ name }: Readonly<{ name: string }>) {
+  const run = useSavedRun(name);
+  if (run === "loading") return <Note>Loading…</Note>;
+  if (run === "failed") return <Problem>This brief could not be loaded.</Problem>;
+  return (
+    <Body>
+      <Brief run={run} />
+    </Body>
+  );
 }
 
 const needsYou = ({ outcome }: RunJob): boolean => outcome === "needs-you" || outcome === "error";
@@ -36,13 +66,16 @@ function Brief({ run }: Readonly<{ run: Run }>) {
   const { name, repo, startedAt, endedAt, outcomes } = run.summary;
   const { jobs, open, usd: spent, stopReason, brief } = run.details;
   const end = endedAt === null ? "" : ` to ${clock(endedAt)}`;
-  const stopped = stopReason ? ` Stopped because ${stopReason}.` : "";
+  const stopped = stopReason ? ` It stopped because ${stopReason}.` : "";
   return (
-    <main className={page.main}>
-      <h1 className={styles.headline}>{brief?.headline ?? resultLine(outcomes, false)}</h1>
-      <p className={page.about}>
-        {`${repo}, ${day(startedAt)}, ${clock(startedAt)}${end}.${stopped}`}
-      </p>
+    <article className={styles.brief}>
+      <h2 className={styles.headline}>{brief?.headline ?? resultLine(outcomes, false)}</h2>
+      <p
+        className={styles.soft}
+      >{`${repo}, ${day(startedAt)}, ${clock(startedAt)}${end}.${stopped}`}</p>
+      <LinkRow>
+        <LinkButton href={address("runs", name)}>Show the run</LinkButton>
+      </LinkRow>
       <dl className={styles.stats}>
         <Stat name="Fixed" value={jobs.filter(isDone).length} />
         <Stat name="Ready for you" value={jobs.filter(isReady).length} />
@@ -56,23 +89,22 @@ function Brief({ run }: Readonly<{ run: Run }>) {
         )}
         {spent !== null && <Stat name="Omega spend" value={usd(spent)} />}
       </dl>
-      <div className={styles.columns}>
-        <div className={styles.jobs}>
-          <Jobs title="Needs you" jobs={jobs.filter(needsYou)} empty="Nothing needs you." />
-          <Jobs title="Ready for you" jobs={jobs.filter(isReady)} />
-          <Jobs title="Fixed" jobs={jobs.filter(isDone)} empty="Nothing was fixed." />
-        </div>
-        <Card className={styles.words}>
-          <h2>Best catch</h2>
-          <p>{brief?.bestCatch ?? "Not saved for this night."}</p>
-          <h2>What went wrong</h2>
-          <p>{brief?.wentWrong ?? "Not saved for this night."}</p>
-          <LinkRow>
-            <LinkButton href={address("runs", name)}>Show the whole run</LinkButton>
-          </LinkRow>
-        </Card>
-      </div>
-    </main>
+      <Jobs title="Needs you" jobs={jobs.filter(needsYou)} empty="Nothing needs you." />
+      <Jobs title="Ready for you" jobs={jobs.filter(isReady)} />
+      <Jobs title="Fixed" jobs={jobs.filter(isDone)} empty="Nothing was fixed." />
+      {brief && (
+        <section className={styles.words}>
+          <div>
+            <h2>Best catch</h2>
+            <p>{brief.bestCatch}</p>
+          </div>
+          <div>
+            <h2>What went wrong</h2>
+            <p>{brief.wentWrong}</p>
+          </div>
+        </section>
+      )}
+    </article>
   );
 }
 
@@ -86,7 +118,7 @@ type JobsProps = Readonly<{
 function Jobs({ title, jobs, empty }: JobsProps) {
   if (jobs.length === 0 && !empty) return null;
   return (
-    <Card>
+    <section className={styles.jobs}>
       <h2>{title}</h2>
       {jobs.length === 0 && <p className={styles.soft}>{empty}</p>}
       <ul>
@@ -109,6 +141,6 @@ function Jobs({ title, jobs, empty }: JobsProps) {
           </li>
         ))}
       </ul>
-    </Card>
+    </section>
   );
 }

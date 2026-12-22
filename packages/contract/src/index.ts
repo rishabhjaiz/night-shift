@@ -5,7 +5,7 @@
 
 export type Outcome = "closed" | "merged" | "ready" | "fixed" | "needs-you" | "error";
 
-/** Who can be at work. One lane is one color. */
+/** Who can be at work. Each has its own row in the timeline. */
 export type Lane = "planner" | "tirion" | "checks" | "reviewer" | "skeptic" | "gate";
 
 /** One stretch of work by one agent on one job. Times are in milliseconds. */
@@ -43,8 +43,6 @@ export interface RunSummary {
   /** It came to its end and has a morning brief. A run that was cut off has none. */
   finished: boolean;
   outcomes: (Outcome | null)[];
-  /** The run as equal parts of time, each with the lane that worked most in it. */
-  strip: (Lane | null)[];
 }
 
 export interface RunEvent {

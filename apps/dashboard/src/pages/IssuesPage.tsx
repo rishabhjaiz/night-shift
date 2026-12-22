@@ -1,118 +1,87 @@
-import type { IssuesAnswer, OpenIssues, OpenJob } from "@debt-crew/contract";
-import { useEffect } from "react";
-import { Stat } from "../components/header/Stat.tsx";
-import { Card } from "../components/ui/Card.tsx";
-import { LinkButton, LinkRow } from "../components/ui/LinkButton.tsx";
+import type { IssuesAnswer, OpenJob } from "@debt-crew/contract";
+import { ListGroup, ListRow } from "../components/list/List.tsx";
+import { Note, Page, Problem } from "../components/ui/Page.tsx";
 import { capitalize, clock, count } from "../lib/format.ts";
-import { bySeverity, commonRules, shortRule, splitPath } from "../lib/issues.ts";
-import { isWebAddress, sonarIssue } from "../lib/links.ts";
+import { bySeverity, type Filter, findJobs, problemOf, splitPath } from "../lib/issues.ts";
 import { stateOf } from "../lib/outcomes.ts";
 import { address } from "../lib/route.ts";
-import styles from "./IssuesPage.module.css";
-import page from "./Page.module.css";
 
-const MOST_RULES = 10;
+type Props = Readonly<{
+  answer: IssuesAnswer | null;
+  filter: Filter;
+  onFilter: (filter: Filter) => void;
+}>;
 
-/** What SonarQube still finds: all of it, or the one that was picked in the sidebar. */
-export function IssuesPage({
-  answer,
-  item,
-}: Readonly<{ answer: IssuesAnswer | null; item: string | null }>) {
-  useEffect(() => {
-    if (item !== null) void scrollTo(0, 0);
-  }, [item]);
-
-  if (!answer) return <p className={page.empty}>Asking SonarQube…</p>;
+/** What SonarQube still finds with the filters in `tonight.yml`, the worst first. */
+export function IssuesPage({ answer, filter, onFilter }: Props) {
+  if (!answer?.list) {
+    return (
+      <Page tab="issues">
+        {answer ? (
+          <Problem>{`The issues could not be loaded. ${answer.problem}`}</Problem>
+        ) : (
+          <Note>Asking SonarQube…</Note>
+        )}
+      </Page>
+    );
+  }
   const { list, problem } = answer;
-  if (!list) return <p className={page.empty}>The issues could not be loaded. {problem}</p>;
-  const job = list.jobs.find(({ id }) => id === item);
-  return (
-    <main className={page.main}>
-      {job ? <OneJob job={job} project={list.project} /> : <Overview list={list} item={item} />}
-      {problem && (
-        <p className={page.problem} role="status">
-          {`${problem}. This is the list from ${clock(list.readAt)}.`}
-        </p>
-      )}
-    </main>
-  );
-}
-
-function Overview({ list, item }: Readonly<{ list: OpenIssues; item: string | null }>) {
-  const { project, total, skipped, readAt, jobs } = list;
+  const { jobs, readAt, skipped } = list;
+  const found = findJobs(jobs, filter);
   const left = skipped > 0 ? `, ${skipped} left out by skip_paths` : "";
-  return (
+  const tools = (
     <>
-      <h1 className={page.title}>{count(total, "open issue")}</h1>
-      <p className={page.about}>
-        {`${project}, read from SonarQube at ${clock(readAt)}. These match tonight.yml, in ${count(jobs.length, "job")}${left}.`}
-      </p>
-      {item !== null && (
-        <p className={page.problem}>That issue is not open anymore. It may be fixed.</p>
-      )}
-      <dl className={styles.stats}>
-        {bySeverity(jobs).map(({ severity, issues, jobs: found }) => (
-          <Stat
-            key={severity}
-            name={capitalize(severity.toLowerCase())}
-            value={issues}
-            note={`in ${count(found.length, "job")}`}
-          />
+      <input
+        type="search"
+        placeholder="Search"
+        aria-label="Search files and problems"
+        value={filter.text}
+        onChange={({ target }) => onFilter({ ...filter, text: target.value })}
+      />
+      <select
+        aria-label="Severity"
+        value={filter.severity ?? ""}
+        onChange={({ target }) => onFilter({ ...filter, severity: target.value || null })}
+      >
+        <option value="">All severities</option>
+        {bySeverity(jobs).map(({ severity }) => (
+          <option key={severity} value={severity}>
+            {capitalize(severity.toLowerCase())}
+          </option>
         ))}
-      </dl>
-      {jobs.length > 0 && (
-        <Card>
-          <h2>Most common</h2>
-          <ol className={styles.rows}>
-            {commonRules(jobs, MOST_RULES).map(({ rule, issues, example }) => (
-              <li key={rule}>
-                <b>{issues}</b>
-                <span>{example}</span>
-                <span className={styles.soft}>{shortRule(rule)}</span>
-              </li>
-            ))}
-          </ol>
-        </Card>
-      )}
+      </select>
     </>
+  );
+  return (
+    <Page tab="issues" tools={tools}>
+      {problem && <Problem>{`${problem}. This is the list from ${clock(readAt)}.`}</Problem>}
+      {bySeverity(found).map(({ severity, issues, jobs: own }) => (
+        <ListGroup key={severity} title={capitalize(severity.toLowerCase())} count={issues}>
+          {own.map((job) => (
+            <JobRow key={job.id} job={job} />
+          ))}
+        </ListGroup>
+      ))}
+      <Note>
+        {found.length === 0 && (jobs.length === 0 ? "No open issues. " : "Nothing found. ")}
+        {`Read from SonarQube at ${clock(readAt)} with the filters in tonight.yml${left}.`}
+      </Note>
+    </Page>
   );
 }
 
-function OneJob({ job, project }: Readonly<{ job: OpenJob; project: string }>) {
-  const { path, rule, severity, issues, last } = job;
-  const { folder, file } = splitPath(path);
-  const [first] = issues;
-  const pr = last?.pr && isWebAddress(last.pr.url) ? last.pr : null;
+function JobRow({ job }: Readonly<{ job: OpenJob }>) {
+  const { id, path, issues, last } = job;
+  const [state, tone] = last ? stateOf(last.outcome, last.running) : [];
+  const line = issues[0]?.line ?? null;
+  const where = line === null ? "" : `Line ${line}`;
   return (
-    <>
-      <h1 className={page.title}>{file}</h1>
-      <p className={page.about}>
-        {`${folder ? `${folder}, ` : ""}${shortRule(rule)}, ${severity.toLowerCase()}`}
-      </p>
-      <LinkRow>
-        {first && <LinkButton href={sonarIssue(project, first.key)}>Open in SonarQube</LinkButton>}
-        {pr && <LinkButton href={pr.url}>Open pull request {pr.number}</LinkButton>}
-        {last && <LinkButton href={address("runs", last.run)}>Show the run</LinkButton>}
-      </LinkRow>
-      <p className={styles.last}>
-        {last
-          ? `The crew worked on this. Result: ${stateOf(last.outcome, last.running)[0].toLowerCase()}.`
-          : "The crew has not worked on this yet."}
-      </p>
-      <Card>
-        <h2>{count(issues.length, "issue")}</h2>
-        <ol className={styles.rows}>
-          {issues.map(({ key, line, message }) => (
-            <li key={key}>
-              <span className={styles.soft}>{line === null ? "File" : `Line ${line}`}</span>
-              <span>{message}</span>
-              <a href={sonarIssue(project, key)} target="_blank" rel="noreferrer">
-                Open
-              </a>
-            </li>
-          ))}
-        </ol>
-      </Card>
-    </>
+    <ListRow
+      href={address("issues", id)}
+      title={problemOf(job)}
+      about={splitPath(path).file}
+      {...(state && tone ? { state, tone } : {})}
+      end={issues.length > 1 ? count(issues.length, "place") : where}
+    />
   );
 }

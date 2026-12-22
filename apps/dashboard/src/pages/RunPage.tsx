@@ -1,48 +1,38 @@
-import type { Run, RunsAnswer } from "@debt-crew/contract";
+import type { Run } from "@debt-crew/contract";
 import { useEffect, useState } from "react";
 import { RunHeader } from "../components/header/RunHeader.tsx";
 import { IssueList } from "../components/issues/IssueList.tsx";
 import { EventLog } from "../components/log/EventLog.tsx";
 import { RunSettings } from "../components/settings/RunSettings.tsx";
 import { Timeline } from "../components/timeline/Timeline.tsx";
+import { Body, Note, Page, Problem } from "../components/ui/Page.tsx";
 import { useNow } from "../hooks/useNow.ts";
-import styles from "./Page.module.css";
+import { clock, shortDay } from "../lib/format.ts";
+import styles from "./RunPage.module.css";
 
-const NO_ANSWER = "The crew does not answer. This is the last known state.";
-const NO_RUN = "This run could not be loaded. Pick another one.";
+type Props = Readonly<{ name: string; run: Run | null; failed: boolean }>;
 
-type Props = Readonly<{
-  answer: RunsAnswer | null;
-  failed: boolean;
-  /** The run in the address, if it names one. */
-  wanted: string | null;
-}>;
-
-export function RunPage({ answer, failed, wanted }: Props) {
-  if (!answer) {
+export function RunPage({ name, run, failed }: Props) {
+  // Until the asked run is here, the answer still holds the one before.
+  if (run?.summary.name !== name) {
     return (
-      <p className={styles.empty}>
-        {failed ? "The crew does not answer. Is the dashboard still running?" : "Loading the runs…"}
-      </p>
+      <Page tab="runs" title={name}>
+        {failed ? <Problem>This run could not be loaded.</Problem> : <Note>Loading…</Note>}
+      </Page>
     );
   }
-  const { run } = answer;
-  if (!run) {
-    return (
-      <p className={styles.empty}>
-        {failed && wanted !== null
-          ? NO_RUN
-          : "There is no run to show yet. Start one with npm run crew. It appears here once the untouched code has passed its tests."}
-      </p>
-    );
-  }
-  const { name } = run.summary;
-  const problem = wanted !== null && wanted !== name ? NO_RUN : NO_ANSWER;
-  // Another run starts fresh: nothing open, nothing left over from the one before.
-  return <RunView key={name} run={run} problem={failed ? problem : null} />;
+  const { startedAt } = run.summary;
+  return (
+    <Page tab="runs" title={`${shortDay(startedAt)}, ${clock(startedAt)}`}>
+      {failed && <Problem>The crew does not answer. This is the last known state.</Problem>}
+      <Body>
+        <RunView run={run} />
+      </Body>
+    </Page>
+  );
 }
 
-function RunView({ run, problem }: Readonly<{ run: Run; problem: string | null }>) {
+function RunView({ run }: Readonly<{ run: Run }>) {
   const { jobs, segments, restarts, events, settings } = run.details;
   const { startedAt, endedAt } = run.summary;
   const end = useNow(endedAt);
@@ -57,8 +47,8 @@ function RunView({ run, problem }: Readonly<{ run: Run; problem: string | null }
   }, []);
 
   return (
-    <main className={styles.main}>
-      <RunHeader run={run} end={end} problem={problem} />
+    <>
+      <RunHeader run={run} end={end} />
       {segments.length > 0 && (
         <Timeline
           segments={segments}
@@ -74,6 +64,6 @@ function RunView({ run, problem }: Readonly<{ run: Run; problem: string | null }
         <RunSettings text={settings} />
       </div>
       <EventLog events={events} />
-    </main>
+    </>
   );
 }

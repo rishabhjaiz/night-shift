@@ -1,60 +1,43 @@
-import type { RunSummary } from "@debt-crew/contract";
-import { OpenIssueList } from "./components/sidebar/OpenIssueList.tsx";
-import { RunList } from "./components/sidebar/RunList.tsx";
-import { type MenuItem, Sidebar } from "./components/sidebar/Sidebar.tsx";
+import { useState } from "react";
+import { Shell } from "./components/shell/Shell.tsx";
 import { useIssues } from "./hooks/useIssues.ts";
 import { useRoute } from "./hooks/useRoute.ts";
 import { useRuns } from "./hooks/useRuns.ts";
-import { clock, shortDay } from "./lib/format.ts";
-import { shortRule, splitPath } from "./lib/issues.ts";
-import { resultLine } from "./lib/outcomes.ts";
+import { type Filter, issueCount } from "./lib/issues.ts";
 import { BriefPage } from "./pages/BriefPage.tsx";
+import { IssuePage } from "./pages/IssuePage.tsx";
 import { IssuesPage } from "./pages/IssuesPage.tsx";
-import styles from "./pages/Page.module.css";
 import { RunPage } from "./pages/RunPage.tsx";
-
-const runMenu = (runs: RunSummary[]): MenuItem[] =>
-  runs.map(({ name, startedAt, endedAt, outcomes }) => ({
-    item: name,
-    label: `${shortDay(startedAt)} ${clock(startedAt)}, ${resultLine(outcomes, endedAt === null)}`,
-  }));
+import { RunsPage } from "./pages/RunsPage.tsx";
 
 export function App() {
   const { tab, item } = useRoute();
   const issues = useIssues();
-  const { answer, failed } = useRuns(tab === "runs" ? item : null);
+  const openRun = tab === "runs" ? item : null;
+  const { answer, failed } = useRuns(openRun);
+  // Kept here, so that the list is the same after a look at one issue.
+  const [filter, setFilter] = useState<Filter>({ text: "", severity: null });
 
-  if (tab === "issues") {
-    const jobs = issues?.list?.jobs ?? null;
-    const menu = (jobs ?? []).map(({ id, path, rule }) => ({
-      item: id,
-      label: `${splitPath(path).file}, ${shortRule(rule)}`,
-    }));
-    return (
-      <div className={styles.page}>
-        <Sidebar tab={tab} menu={menu} current={item}>
-          <OpenIssueList jobs={jobs} current={item} />
-        </Sidebar>
-        <IssuesPage answer={issues} item={item} />
-      </div>
-    );
-  }
+  const page = () => {
+    if (tab === "brief") return <BriefPage runs={answer?.runs ?? null} item={item} />;
+    if (tab === "runs") {
+      if (item === null) return <RunsPage runs={answer?.runs ?? null} failed={failed} />;
+      return <RunPage key={item} name={item} run={answer?.run ?? null} failed={failed} />;
+    }
+    if (item === null || !issues?.list) {
+      return <IssuesPage answer={issues} filter={filter} onFilter={setFilter} />;
+    }
+    return <IssuePage key={item} list={issues.list} id={item} />;
+  };
 
-  const all = answer?.runs ?? [];
-  const shown = tab === "brief" ? all.filter((run) => run.finished) : all;
-  // Without a choice, the server picks the run, and the newest brief is the one to read.
-  const usual = tab === "brief" ? shown[0]?.name : answer?.run?.summary.name;
-  const current = item ?? usual ?? null;
   return (
-    <div className={styles.page}>
-      <Sidebar tab={tab} menu={runMenu(shown)} current={current}>
-        <RunList runs={shown} current={current} tab={tab} />
-      </Sidebar>
-      {tab === "runs" ? (
-        <RunPage answer={answer} failed={failed} wanted={item} />
-      ) : (
-        <BriefPage key={current} name={current} />
-      )}
-    </div>
+    <Shell
+      tab={tab}
+      openRun={openRun}
+      runs={answer?.runs ?? []}
+      issues={issues?.list ? issueCount(issues.list.jobs) : null}
+    >
+      {page()}
+    </Shell>
   );
 }

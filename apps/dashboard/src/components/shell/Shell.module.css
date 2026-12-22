@@ -1,0 +1,78 @@
+.shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 0 8px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--side);
+}
+.brand {
+  display: block;
+  padding: 0 8px;
+  line-height: 48px;
+}
+.side a {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 30px;
+  margin-bottom: 1px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--soft);
+  text-decoration: none;
+}
+.side a:hover {
+  background: var(--hover);
+}
+.side a[aria-current] {
+  background: var(--current);
+  color: var(--ink);
+}
+.side span {
+  margin-left: auto;
+  color: var(--soft);
+}
+.recent {
+  margin-top: 22px;
+}
+.recent h2 {
+  padding: 0 8px 5px;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+@media (max-width: 720px) {
+  .shell {
+    display: block;
+  }
+  .side {
+    z-index: 2;
+    height: auto;
+    padding-bottom: 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    line-height: 40px;
+  }
+  .pages {
+    display: flex;
+    gap: 4px;
+  }
+  .side a {
+    min-height: 40px;
+  }
+  .side span {
+    margin-left: 0;
+  }
+  .recent {
+    display: none;
+  }
+}

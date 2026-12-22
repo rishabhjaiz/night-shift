@@ -4,11 +4,11 @@ import type { Lane, OpenJob, Segment } from "@debt-crew/contract";
 import { whatHappened } from "../src/lib/agents.ts";
 import { readDiff } from "../src/lib/diff.ts";
 import { count, duration, firstSentence, shorten } from "../src/lib/format.ts";
-import { bySeverity, commonRules, findJobs, splitPath } from "../src/lib/issues.ts";
+import { bySeverity, findJobs, problemOf, splitPath } from "../src/lib/issues.ts";
 import { resultLine } from "../src/lib/outcomes.ts";
 import { address, readRoute } from "../src/lib/route.ts";
 import { readSettings } from "../src/lib/settings.ts";
-import { stripPieces, ticks, timeByLane, timeScale } from "../src/lib/timeline.ts";
+import { ticks, timeByLane, timeScale } from "../src/lib/timeline.ts";
 
 const MINUTE = 60_000;
 const segment = (lane: Lane, from: number, to: number, message = ""): Segment => ({
@@ -55,11 +55,6 @@ test("the legend adds up each agent and leaves out who never worked", () => {
   assert.deepEqual(timeByLane(segments), [
     { lane: "planner", ms: 1 },
     { lane: "tirion", ms: 9 },
-  ]);
-  assert.deepEqual(stripPieces(["tirion", "tirion", null, "tirion"]), [
-    { lane: "tirion", parts: 2 },
-    { lane: null, parts: 1 },
-    { lane: "tirion", parts: 1 },
   ]);
 });
 
@@ -118,10 +113,11 @@ test("open issues are found by file, rule and message, and grouped with the wors
     open("src/b.ts", "ts:S2", "BLOCKER", ["Close it"]),
     open("lib/c.ts", "ts:S1", "MEDIUM", ["Remove it"]),
   ];
-  const paths = (text: string) => findJobs(jobs, text).map(({ path }) => path);
+  const paths = (text: string) => findJobs(jobs, { text, severity: null }).map(({ path }) => path);
   assert.deepEqual(paths("REMOVE src"), ["src/a.ts"]);
   assert.deepEqual(paths("s2"), ["src/b.ts"]);
   assert.equal(paths("  ").length, 3);
+  assert.deepEqual(findJobs(jobs, { text: "src", severity: "BLOCKER" }), [jobs[1]]);
   assert.deepEqual(
     bySeverity(jobs).map(({ severity, issues }) => [severity, issues]),
     [
@@ -129,6 +125,8 @@ test("open issues are found by file, rule and message, and grouped with the wors
       ["MEDIUM", 3],
     ],
   );
-  assert.deepEqual(commonRules(jobs, 1), [{ rule: "ts:S1", issues: 3, example: "Remove this" }]);
+  const linked = open("a.ts", "ts:S3", "LOW", ["Add it. (https://a.test/b#c)"]);
+  assert.equal(problemOf(linked), "Add it.");
+  assert.equal(problemOf({ ...linked, issues: [] }), "S3");
   assert.deepEqual(splitPath("a.ts"), { folder: "", file: "a.ts" });
 });

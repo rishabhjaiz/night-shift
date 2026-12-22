@@ -39,14 +39,3 @@ export function timeByLane(segments: Segment[]): { lane: Lane; ms: number }[] {
       .reduce((sum, { from, to }) => sum + to - from, 0),
   })).filter(({ ms }) => ms > 0);
 }
-
-/** Neighbours with the same color as one piece, with its share of the width. */
-export function stripPieces(strip: (Lane | null)[]): { lane: Lane | null; parts: number }[] {
-  const pieces: { lane: Lane | null; parts: number }[] = [];
-  for (const lane of strip) {
-    const last = pieces.at(-1);
-    if (last?.lane === lane) last.parts++;
-    else pieces.push({ lane, parts: 1 });
-  }
-  return pieces;
-}

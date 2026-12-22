@@ -1,11 +1,10 @@
 import type { RunDetails, RunJob, Segment } from "@debt-crew/contract";
 import { useState } from "react";
 import { useWidth } from "../../hooks/useWidth.ts";
-import { LANE_NAMES, laneColor, whatHappened } from "../../lib/agents.ts";
+import { LANE_NAMES, whatHappened } from "../../lib/agents.ts";
 import { clock, clockWithSeconds, duration } from "../../lib/format.ts";
-import { ticks, timeScale } from "../../lib/timeline.ts";
-import { Card } from "../ui/Card.tsx";
-import { Legend } from "./Legend.tsx";
+import { splitPath } from "../../lib/issues.ts";
+import { ticks, timeByLane, timeScale } from "../../lib/timeline.ts";
 import styles from "./Timeline.module.css";
 
 type Props = Readonly<{
@@ -17,15 +16,16 @@ type Props = Readonly<{
   onOpen: (job: string) => void;
 }>;
 
-/** From these widths on, a name fits into its block. */
-const NAME_FITS = 90;
-const STOPPED_FITS = 72;
-const TIP_WIDTH = 290;
+/** From this width on, the word fits into the gap. */
+const STOPPED_FITS = 64;
 const MINUTE = 60_000;
 
 const keyOf = ({ from, lane, job }: Segment): string => `${from} ${lane} ${job}`;
 
-/** Who worked when, as one ribbon. Each issue in the list below tells the same steps as text. */
+/**
+ * Who worked when: one row for each agent, so that every handover is a step down. The open issue is
+ * blue. The list below tells the same steps as text.
+ */
 export function Timeline({ segments, restarts, start, end, openJob, onOpen }: Props) {
   const [box, width] = useWidth<HTMLDivElement>();
   const [pointed, setPointed] = useState<Segment | null>(null);
@@ -34,52 +34,51 @@ export function Timeline({ segments, restarts, start, end, openJob, onOpen }: Pr
   const label = step < MINUTE ? clockWithSeconds : clock;
 
   return (
-    <Card aria-label="Who worked when">
+    <section className={styles.timeline} aria-label="Who worked when">
+      <div className={styles.names}>
+        {timeByLane(segments).map(({ lane, ms }) => (
+          <div key={lane}>
+            {LANE_NAMES[lane]} <span>{duration(ms)}</span>
+          </div>
+        ))}
+      </div>
       <div className={styles.night} ref={box}>
-        {openJob && <Bracket job={openJob} segments={segments} place={place} width={width} />}
-        <div className={styles.ribbon}>
-          {restarts.map(({ lastSeen, at }) => {
-            const left = place(Date.parse(lastSeen));
-            const size = Math.max(3, place(Date.parse(at)) - left);
-            return (
-              <div key={at} className={styles.stopped} style={{ left, width: size }}>
-                {size > STOPPED_FITS && "Stopped"}
-              </div>
-            );
-          })}
-          {segments.map((segment) => {
-            const left = place(segment.from);
-            const size = Math.max(2, place(segment.to) - left);
-            return (
-              <button
-                key={keyOf(segment)}
-                type="button"
-                // The list of issues is the way through with the keyboard.
-                tabIndex={-1}
-                className={styles.turn}
-                data-lane={segment.lane}
-                style={{
-                  left,
-                  width: size > 6 ? size - 2 : size,
-                  background: laneColor(segment.lane),
-                }}
-                aria-label={`${LANE_NAMES[segment.lane]}, ${clock(segment.from)}, ${segment.subject}`}
-                onPointerEnter={() => setPointed(segment)}
-                onPointerLeave={() => setPointed(null)}
-                onClick={() => onOpen(segment.job)}
-              >
-                {size > NAME_FITS && LANE_NAMES[segment.lane]}
-              </button>
-            );
-          })}
-        </div>
-        {segments
-          .filter((segment) => segment.refused)
-          .map((segment) => {
-            const middle = (place(segment.from) + place(segment.to)) / 2;
-            const left = Math.min(middle - 2, width - 4);
-            return <i key={keyOf(segment)} className={styles.refused} style={{ left }} />;
-          })}
+        {times.map((time) => (
+          <i key={time} className={styles.tick} style={{ left: place(time) }} />
+        ))}
+        {restarts.map(({ lastSeen, at }) => {
+          const left = place(Date.parse(lastSeen));
+          const size = Math.max(3, place(Date.parse(at)) - left);
+          return (
+            <div key={at} className={styles.stopped} style={{ left, width: size }}>
+              {size > STOPPED_FITS && "Stopped"}
+            </div>
+          );
+        })}
+        {timeByLane(segments).map(({ lane }) => (
+          <div key={lane} className={styles.lane}>
+            {segments
+              .filter((segment) => segment.lane === lane)
+              .map((segment) => (
+                <button
+                  key={keyOf(segment)}
+                  type="button"
+                  // The list of issues is the way through with the keyboard.
+                  tabIndex={-1}
+                  style={{
+                    left: place(segment.from),
+                    width: Math.max(3, place(segment.to) - place(segment.from) - 1),
+                  }}
+                  data-open={segment.job === openJob?.id}
+                  data-refused={segment.refused}
+                  aria-label={`${LANE_NAMES[lane]}, ${clock(segment.from)}, ${segment.subject}`}
+                  onPointerEnter={() => setPointed(segment)}
+                  onPointerLeave={() => setPointed(null)}
+                  onClick={() => onOpen(segment.job)}
+                />
+              ))}
+          </div>
+        ))}
         <div className={styles.axis}>
           {times.map((time) => (
             <span key={time} style={{ left: place(time) }}>
@@ -87,47 +86,40 @@ export function Timeline({ segments, restarts, start, end, openJob, onOpen }: Pr
             </span>
           ))}
         </div>
-        {pointed && (
-          <div
-            className={styles.tip}
-            style={{ left: Math.max(0, Math.min(place(pointed.from), width - TIP_WIDTH)) }}
-          >
-            {`${LANE_NAMES[pointed.lane]}, ${clock(pointed.from)}, ${duration(pointed.to - pointed.from)}. ${pointed.subject}: ${whatHappened(pointed)}`}
-          </div>
-        )}
       </div>
-      <Legend segments={segments} />
-    </Card>
+      <p className={styles.caption}>
+        {pointed ? <Pointed segment={pointed} /> : <Key segments={segments} openJob={openJob} />}
+      </p>
+    </section>
   );
 }
 
-type BracketProps = Readonly<{
-  job: RunJob;
-  segments: Segment[];
-  place: (time: number) => number;
-  width: number;
-}>;
-
-/** Marks the part of the night that belongs to the open issue. */
-function Bracket({ job, segments, place, width }: BracketProps) {
-  const own = segments.filter((segment) => segment.job === job.id);
-  const [first] = own;
-  const last = own.at(-1);
-  if (!first || !last) return null;
-  const left = place(first.from);
-  const size = Math.max(6, place(last.to) - left);
-  // The name grows towards the side with more room, and is cut where that ends.
-  const right = left + size;
-  const name =
-    width - left > right
-      ? { left, maxWidth: width - left }
-      : { right: width - right, maxWidth: right };
+function Pointed({ segment }: Readonly<{ segment: Segment }>) {
+  const { lane, from, to, subject } = segment;
   return (
     <>
-      <span className={styles.name} style={name}>
-        {job.path}
+      <b>{`${LANE_NAMES[lane]}, ${clock(from)}, ${duration(to - from)}`}</b>
+      {` ${subject}: ${whatHappened(segment)}`}
+    </>
+  );
+}
+
+function Key({ segments, openJob }: Readonly<{ segments: Segment[]; openJob: RunJob | null }>) {
+  return (
+    <>
+      {openJob && (
+        <span>
+          <i className={styles.open} /> {splitPath(openJob.path).file}
+        </span>
+      )}
+      <span>
+        <i /> {openJob ? "Other issues" : "At work"}
       </span>
-      <i className={styles.bracket} style={{ left, width: size }} />
+      {segments.some(({ refused }) => refused) && (
+        <span>
+          <i className={styles.refused} /> Sent back
+        </span>
+      )}
     </>
   );
 }

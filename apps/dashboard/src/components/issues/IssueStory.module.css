@@ -6,13 +6,13 @@
 }
 .story h3 {
   margin: 24px 0 8px;
-  font-size: 15px;
-  font-weight: 620;
+  font-size: 13px;
+  font-weight: 600;
 }
 .steps li {
   display: grid;
-  grid-template-columns: 11px 86px minmax(0, 1fr) auto;
-  gap: 0 11px;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 0 12px;
   align-items: baseline;
   padding: 6px 0;
 }
@@ -24,10 +24,10 @@
 }
 @media (max-width: 720px) {
   .steps li {
-    grid-template-columns: 11px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .steps p {
     grid-row: 2;
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
   }
 }

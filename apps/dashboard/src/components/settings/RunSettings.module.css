@@ -1,6 +1,6 @@
 .settings {
-  position: sticky;
-  top: 20px;
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
 }
 .settings > p {
   color: var(--soft);
@@ -19,7 +19,7 @@
   text-indent: -2ch;
 }
 .yaml b {
-  color: var(--gate);
+  color: var(--soft);
   font-weight: 400;
 }
 .yaml span {
@@ -27,8 +27,8 @@
 }
 @media (max-width: 1180px) {
   .settings {
-    position: static;
-    order: -1;
+    padding-left: 0;
+    border: 0;
   }
   .yaml {
     columns: 2;
@@ -36,9 +36,6 @@
   }
 }
 @media (max-width: 720px) {
-  .settings {
-    order: 1;
-  }
   .yaml {
     columns: 1;
   }

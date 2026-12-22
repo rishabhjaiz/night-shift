@@ -12,8 +12,6 @@ export const LANE_NAMES: Record<Lane, string> = {
 
 export const LANES = Object.keys(LANE_NAMES) as Lane[];
 
-export const laneColor = (lane: Lane): string => `var(--${lane})`;
-
 /** The log's wording, without what stands beside it already. */
 export function whatHappened({ lane, message, refused }: Segment): string {
   if (lane === "planner") return "Picked this issue and wrote the task for Tirion";

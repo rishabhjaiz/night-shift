@@ -1,34 +1,20 @@
+/* Neutral greys, and one blue for what is chosen. Light or dark, like the rest of the computer. */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
-  --page: #edf1f4;
-  --sheet: #fff;
-  --ink: #14222b;
-  --ink-hover: #29404e;
-  --soft: #546570;
-  --line: #dfe6ea;
-  --idle: #d3dce2;
-  --stop: #a9b8c1;
-  --red: #cf2f1c;
-  --green: #0b7350;
-  --diff-in: #d2ecdd;
-  --diff-out: #fadcd6;
+  --page: light-dark(#fff, #111112);
+  --side: light-dark(#f7f7f8, #0b0b0c);
+  --hover: light-dark(#f2f2f4, #1a1a1c);
+  --current: light-dark(#e9e9ec, #232326);
+  --line: light-dark(#e6e6e9, #252528);
+  --ink: light-dark(#1b1b1f, #ececef);
+  --soft: light-dark(#66666f, #9a9aa4);
+  --work: light-dark(#c3c3cb, #4a4a52);
+  --blue: light-dark(#3f62d6, #7c98f5);
+  --red: light-dark(#c4321c, #f2826d);
+  --green: light-dark(#1b7a4b, #6cc795);
+  --diff-in: light-dark(#e0f3e7, #16301f);
+  --diff-out: light-dark(#fae3df, #3a1d19);
 
-  --side: #14222b;
-  --side-field: #22363f;
-  --side-hover: #1f323d;
-  --side-current: #2c434f;
-  --side-idle: #41555f;
-  --side-soft: #9db0bb;
-  --side-soft-current: #cbd7dd;
-
-  /* One color for each lane, named like the lane. */
-  --planner: #4f93d2;
-  --tirion: #e8a60c;
-  --checks: #0b7350;
-  --reviewer: #f08a5a;
-  --skeptic: #8a3a6b;
-  --gate: #2f4fa8;
-
-  --code: 13px / 1.6 ui-monospace, Menlo, monospace;
+  --code: 12px / 1.65 ui-monospace, Menlo, monospace;
 }

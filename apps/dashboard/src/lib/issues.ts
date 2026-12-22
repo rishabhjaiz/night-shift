@@ -2,7 +2,7 @@ import type { OpenJob } from "@debt-crew/contract";
 
 const SEVERITIES = ["BLOCKER", "HIGH", "MEDIUM", "LOW", "INFO"];
 
-const issueCount = (jobs: OpenJob[]): number =>
+export const issueCount = (jobs: OpenJob[]): number =>
   jobs.reduce((sum, { issues }) => sum + issues.length, 0);
 
 export function splitPath(path: string): { folder: string; file: string } {
@@ -12,10 +12,22 @@ export function splitPath(path: string): { folder: string; file: string } {
 
 export const shortRule = (rule: string): string => rule.slice(rule.indexOf(":") + 1);
 
-/** Jobs that have every word somewhere in their file, rule or messages. */
-export function findJobs(jobs: OpenJob[], text: string): OpenJob[] {
+/** What is wrong, in SonarQube's words, without the web address some rules put behind them. */
+export const problemOf = ({ issues, rule }: OpenJob): string =>
+  issues[0]?.message.replace(/ ?\(https?:[^)]*\)/, "") ?? shortRule(rule);
+
+export interface Filter {
+  text: string;
+  /** Null for all of them. */
+  severity: string | null;
+}
+
+/** Jobs of that severity with every word somewhere in their file, rule or messages. */
+export function findJobs(jobs: OpenJob[], { text, severity }: Filter): OpenJob[] {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  return jobs.filter(({ path, rule, issues }) => {
+  return jobs.filter((job) => {
+    if (severity !== null && job.severity !== severity) return false;
+    const { path, rule, issues } = job;
     const all = [path, rule, ...issues.map(({ message }) => message)].join("\n").toLowerCase();
     return words.every((word) => all.includes(word));
   });
@@ -34,16 +46,4 @@ export function bySeverity(jobs: OpenJob[]): Group[] {
     const found = groups.get(severity);
     return found ? [{ severity, issues: issueCount(found), jobs: found }] : [];
   });
-}
-
-/** The rules with the most issues, each with one of its messages, since a rule's name says little. */
-export function commonRules(jobs: OpenJob[], most: number) {
-  return [...Map.groupBy(jobs, ({ rule }) => rule)]
-    .map(([rule, found]) => ({
-      rule,
-      issues: issueCount(found),
-      example: found[0]?.issues[0]?.message ?? "",
-    }))
-    .sort((a, b) => b.issues - a.issues || (a.rule < b.rule ? -1 : 1))
-    .slice(0, most);
 }

@@ -46,7 +46,7 @@ async function besideTheNight(config: Config, runDir: string, shift: Shift): Pro
     if (!browser) warn("No screenshots", new Error("no Chrome was found"));
     else {
       timer = setInterval(() => {
-        takePicture(exec, browser, `${dashboard.url}#runs`, runDir)
+        takePicture(exec, browser, `${dashboard.url}#runs/${options.current}`, runDir)
           .then((file) => toSlack && shift.sendPicture(file, "The dashboard right now"))
           .catch((error) => warn("No screenshot", error));
       }, everyMs);

@@ -8,12 +8,10 @@ type Props = Readonly<{
   run: Run;
   /** The end of the run, or now. */
   end: number;
-  /** Why this may be out of date. */
-  problem: string | null;
 }>;
 
 /** The answer first: what came out, when, and how much of each limit it took. */
-export function RunHeader({ run, end, problem }: Props) {
+export function RunHeader({ run, end }: Props) {
   const { summary, details } = run;
   const { repo, startedAt, endedAt, outcomes } = summary;
   const running = endedAt === null;
@@ -22,15 +20,10 @@ export function RunHeader({ run, end, problem }: Props) {
   const time = end - startedAt;
   return (
     <header>
-      <h1 className={styles.result}>{resultLine(outcomes, running)}</h1>
+      <h2 className={styles.result}>{resultLine(outcomes, running)}</h2>
       <p className={styles.when}>
         {`${repo}, ${day(startedAt)}, ${clock(startedAt)}${until}. ${whyItEnded(details, running)}`}
       </p>
-      {problem && (
-        <p className={styles.lost} role="status">
-          {problem}
-        </p>
-      )}
       <dl className={styles.stats}>
         <Stat
           name="Time"

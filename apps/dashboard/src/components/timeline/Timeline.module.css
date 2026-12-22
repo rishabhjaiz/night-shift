@@ -1,97 +1,117 @@
-.night {
-  --ribbon: 72px;
-  position: relative;
-  padding-top: 30px;
+.timeline {
+  --row: 26px;
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
 }
-.ribbon {
-  position: relative;
-  height: var(--ribbon);
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--idle);
-}
-.turn,
-.stopped {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  overflow: hidden;
-  font-size: 13px;
-  font-weight: 620;
-  line-height: var(--ribbon);
-  text-align: left;
+.names div {
+  display: flex;
+  justify-content: space-between;
+  height: var(--row);
+  padding-right: 18px;
+  font-weight: 400;
+  line-height: var(--row);
   white-space: nowrap;
 }
-.turn {
+.names span {
+  color: var(--soft);
+  font-weight: 400;
+}
+.night {
+  position: relative;
+}
+.lane {
+  position: relative;
+  height: var(--row);
+  border-top: 1px solid var(--line);
+}
+.lane button {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
   padding: 0;
   border: 0;
-  color: var(--ink);
+  border-radius: 3px;
+  background: var(--work);
   cursor: pointer;
-  text-indent: 12px;
 }
-.turn:hover {
+.lane button:hover {
+  background: var(--soft);
+}
+.lane [data-open="true"] {
+  background: var(--blue);
+}
+.lane [data-open="true"]:hover {
+  background: var(--blue);
   filter: brightness(1.12);
 }
-.turn[data-lane="checks"],
-.turn[data-lane="skeptic"],
-.turn[data-lane="gate"] {
-  color: #fff;
-}
-.stopped {
-  background: var(--stop);
-  text-indent: 10px;
-}
-.refused {
-  position: absolute;
-  top: calc(33px + var(--ribbon));
-  width: 4px;
-  height: 9px;
-  border-radius: 2px;
+.lane [data-refused="true"],
+.lane [data-refused="true"]:hover {
   background: var(--red);
 }
-.bracket {
-  position: absolute;
-  top: 23px;
-  height: 3px;
-  border-radius: 1.5px;
-  background: var(--ink);
-}
-.name {
+.tick {
   position: absolute;
   top: 0;
+  bottom: 28px;
+  width: 1px;
+  background: var(--line);
+}
+.stopped {
+  position: absolute;
+  top: 0;
+  bottom: 28px;
+  padding-top: 5px;
   overflow: hidden;
-  font-size: 13px;
-  font-weight: 620;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  background: var(--hover);
+  color: var(--soft);
+  font-size: 12px;
+  text-align: center;
 }
 .axis {
   position: relative;
-  height: 34px;
+  height: 28px;
+  border-top: 1px solid var(--line);
   color: var(--soft);
-  font-size: 13px;
+  font-size: 12px;
 }
 .axis span {
   position: absolute;
-  top: 14px;
+  top: 6px;
   transform: translateX(-50%);
 }
-.tip {
-  position: absolute;
-  z-index: 2;
-  top: calc(40px + var(--ribbon));
-  width: max-content;
-  max-width: 290px;
-  padding: 9px 13px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 14px;
-  line-height: 1.4;
-  pointer-events: none;
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: 2px 20px;
+  min-height: 42px;
+  margin-top: 8px;
+  color: var(--soft);
+}
+.caption b {
+  color: var(--ink);
+}
+.caption i {
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  margin-right: 4px;
+  border-radius: 2px;
+  background: var(--work);
+}
+.caption .open {
+  background: var(--blue);
+}
+.caption .refused {
+  background: var(--red);
 }
 @media (max-width: 720px) {
-  .night {
-    --ribbon: 60px;
+  .timeline {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+  .names span {
+    display: none;
+  }
+  .caption {
+    grid-column: 1 / -1;
   }
 }

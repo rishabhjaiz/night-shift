@@ -1,8 +1,7 @@
 import type { Run, RunJob } from "@debt-crew/contract";
-import { LANE_NAMES, laneColor, whatHappened } from "../../lib/agents.ts";
+import { LANE_NAMES, whatHappened } from "../../lib/agents.ts";
 import { duration, firstSentence } from "../../lib/format.ts";
 import { isWebAddress, sonarIssue } from "../../lib/links.ts";
-import { Dot } from "../ui/Dot.tsx";
 import { LinkButton, LinkRow } from "../ui/LinkButton.tsx";
 import styles from "./IssueStory.module.css";
 import { TirionNotes } from "./TirionNotes.tsx";
@@ -20,7 +19,6 @@ export function IssueStory({ run, job }: Readonly<{ run: Run; job: RunJob }>) {
           <ol className={styles.steps}>
             {own.map((segment) => (
               <li key={`${segment.from} ${segment.lane}`}>
-                <Dot color={laneColor(segment.lane)} />
                 <b>{LANE_NAMES[segment.lane]}</b>
                 <p data-refused={segment.refused}>{whatHappened(segment)}</p>
                 <time>{duration(segment.to - segment.from)}</time>

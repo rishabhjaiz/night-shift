@@ -1,8 +1,6 @@
 import type { Lane, RunJob, Segment } from "@debt-crew/contract";
 import type { CrewEvent } from "../storage/run-log.ts";
 
-const STRIP_PARTS = 60;
-
 const LANES: Record<string, Lane> = {
   planner: "planner",
   tirion: "tirion",
@@ -57,19 +55,4 @@ export function jobsFromEvents(events: CrewEvent[]): RunJob[] {
     jobs.set(id, job);
   }
   return [...jobs.values()];
-}
-
-/** The run as a few colors, for the list of runs. */
-export function colorStrip(segments: Segment[], from: number, to: number): (Lane | null)[] {
-  const size = Math.max(1, to - from) / STRIP_PARTS;
-  return Array.from({ length: STRIP_PARTS }, (_, i) => {
-    const start = from + i * size;
-    let best: Lane | null = null;
-    let most = 0;
-    for (const segment of segments) {
-      const time = Math.min(segment.to, start + size) - Math.max(segment.from, start);
-      if (time > most) [best, most] = [segment.lane, time];
-    }
-    return best;
-  });
 }
