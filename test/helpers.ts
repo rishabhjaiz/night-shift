@@ -38,7 +38,8 @@ export function makeRepo(root: string): string {
   writeFileSync(join(dir, "src/a.js"), "one\ntwo\n");
   writeFileSync(join(dir, "keep.js"), "keep\n");
   writeFileSync(join(dir, ".gitignore"), "node_modules/\n");
-  const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, env: gitEnv() });
+  const git = (...args: string[]) =>
+    execFileSync("/usr/bin/git", args, { cwd: dir, env: gitEnv() });
   git("init", "--quiet", "--initial-branch=main");
   git("add", ".");
   git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "-m", "start");

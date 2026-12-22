@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
-import { ConfigError, parseConfig } from "../src/config.ts";
+import { ConfigError, loadConfig, parseConfig } from "../src/config.ts";
+import { tempDir } from "./helpers.ts";
 
 const example = readFileSync(new URL("../tonight.example.yml", import.meta.url), "utf8");
 const good = example.replace("OWNER/REPO", "me/app").replace("PROJECT_KEY", "me_app");
@@ -35,6 +37,23 @@ test("screenshots are read when they are there", () => {
   const config = parseConfig(`${good}\nscreenshots:\n  every: 30m\n  to_slack: yes\n`);
   assert.deepEqual(config.screenshots, { everyMs: 1_800_000, toSlack: true });
   fails(`${good}\nscreenshots:\n  every: often\n`, /screenshots\.every: must look like/);
+});
+
+test("the settings file must be inside the folder", (t) => {
+  const root = tempDir(t);
+  const folder = join(root, "crew");
+  mkdirSync(join(folder, "nights"), { recursive: true });
+  mkdirSync(join(root, "crew-other"));
+  const inside = ["tonight.yml", "nights/a.yml", "..b.yml"];
+  const outside = ["../out.yml", "../crew-other/a.yml"];
+  for (const file of [...inside, ...outside]) writeFileSync(join(folder, file), good);
+  for (const file of [...inside, join(folder, "tonight.yml")]) {
+    assert.equal(loadConfig(file, folder).target.repo, "me/app");
+  }
+  for (const file of [...outside, join(root, "out.yml"), "."]) {
+    assert.throws(() => loadConfig(file, folder), /--config: must be a file inside/);
+  }
+  assert.throws(() => loadConfig("missing.yml", folder), /Can't read missing\.yml/);
 });
 
 test("a mistake names the setting", () => {

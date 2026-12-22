@@ -86,8 +86,11 @@ export class SonarClient {
         ...params,
         ps: String(PAGE_SIZE),
         p: String(page),
-      })) as { total: number; issues: RawIssue[] };
-      total = answer.total;
+      })) as { total: unknown; issues: RawIssue[] };
+      total = Number(answer.total);
+      if (!Number.isSafeInteger(total)) {
+        throw new SonarError("SonarQube gave an unreadable number of issues");
+      }
       for (const raw of answer.issues) issues.set(raw.key, toIssue(raw));
       if (answer.issues.length === 0 || page * PAGE_SIZE >= total) break;
     }
