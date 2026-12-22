@@ -33,12 +33,17 @@ interface Options {
 }
 
 /** Whoever is on the other end can send commands, so it has to be Slack. */
-const SOCKET_URLS = ["wss://wss-primary.slack.com/", "wss://wss-backup.slack.com/"];
+const SOCKET_URLS = ["wss://wss-primary.slack.com/link/", "wss://wss-backup.slack.com/link/"];
 
+/** Our own copy of the address. From Slack's answer it only takes the values after the `?`. */
 function trustedAddress(address: string, trusted: string[]): string {
-  const start = trusted.find((url) => address.startsWith(url));
+  const start = trusted.find((url) => address.startsWith(`${url}?`));
   if (!start) throw new SlackError("the address of the connection is not Slack's");
-  return start + address.slice(start.length);
+  const { searchParams } = new URL(address);
+  const values = [...searchParams].map(
+    ([name, value]) => `${encodeURIComponent(name)}=${encodeURIComponent(value)}`,
+  );
+  return `${start}?${values.join("&")}`;
 }
 
 const HELLO_MS = 15_000;

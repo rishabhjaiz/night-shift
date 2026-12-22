@@ -114,7 +114,7 @@ async function fakeSlack(t: TestContext) {
     for await (const chunk of request) body += chunk;
     if (request.url === "/apps.connections.open") {
       got.tokens.push(request.headers.authorization);
-      response.end(JSON.stringify({ ok: true, url: `${socketUrl}?ticket=1` }));
+      response.end(JSON.stringify({ ok: true, url: `${socketUrl}?ticket=a%26b&app_id=1` }));
     } else {
       got.answers.push(JSON.parse(body));
       response.end("ok");
@@ -130,6 +130,7 @@ async function fakeSlack(t: TestContext) {
     socket?.write(Buffer.concat([size, data]));
   };
   server.on("upgrade", (request, socket: Socket) => {
+    assert.equal(request.url, "/?ticket=a%26b&app_id=1");
     const key = `${request.headers["sec-websocket-key"]}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`;
     const accept = createHash("sha1").update(key).digest("base64");
     socket.write(
