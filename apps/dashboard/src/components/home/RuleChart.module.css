@@ -50,6 +50,7 @@
   min-width: 0;
 }
 .bars a {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -85,6 +86,36 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.tip {
+  position: absolute;
+  z-index: 2;
+  width: 250px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+  visibility: hidden;
+}
+.tip strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.bars a:hover .tip,
+.bars a:focus-visible .tip {
+  visibility: visible;
+}
+/* At both ends it stays inside the card. */
+.bars li:nth-child(-n + 3) .tip {
+  left: 0;
+}
+.bars li:nth-child(n + 8) .tip {
+  right: 0;
+}
 .average {
   position: absolute;
   right: 0;
@@ -104,6 +135,9 @@
 @media (max-width: 720px) {
   .bars {
     gap: 6px;
+  }
+  .bars li:nth-child(n + 4) .tip {
+    right: 0;
   }
   .bars li:nth-child(n + 7):not(.average) {
     display: none;

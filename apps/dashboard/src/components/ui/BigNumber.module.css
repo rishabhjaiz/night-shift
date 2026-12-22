@@ -9,6 +9,9 @@
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
+.value[data-alert="true"] {
+  color: var(--red);
+}
 .value span {
   color: var(--mid);
   font-size: 24px;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { onlyKnownNumbers, plainWords, writeWords } from "../src/agents/reporter.ts";
+import { plainWords, unknownNumbers, writeWords } from "../src/agents/reporter.ts";
 import type { JobRecord, NightState } from "../src/domain/night.ts";
 import { plainMarkdown } from "../src/reporting/format.ts";
 import { reportMarkdown } from "../src/reporting/report.ts";
@@ -56,13 +56,14 @@ const night = (change: Partial<NightState> = {}): NightState => ({
 
 test("the Reporter can't bring in numbers of its own", async () => {
   const words = (headline: string) => ({ headline, best_catch: "None", went_wrong: "None" });
-  assert.ok(onlyKnownNumbers(words("From 9 to 8."), '{"a":"9 to 8 open"}'));
-  assert.ok(!onlyKnownNumbers(words("Fixed 12 issues"), "1 and 2"));
-  assert.ok(!onlyKnownNumbers(words("Fixed twelve issues"), "12"));
+  assert.deepEqual(unknownNumbers(words("From 9 to 8."), '{"a":"9 to 8 open"}'), []);
+  assert.deepEqual(unknownNumbers(words("Fixed 12 issues"), "1 and 2"), ["12"]);
+  assert.deepEqual(unknownNumbers(words("Twelve are fixed"), "12 fixed"), []);
+  assert.deepEqual(unknownNumbers(words("Twelve are fixed"), "11 fixed"), ["Twelve"]);
 
   const lying = fakeModels({ report: () => JSON.stringify(words("Closed 500 issues")) });
   const result = await writeWords(night(), lying.fast);
-  assert.match(result.problem ?? "", /number that isn't in the facts/);
+  assert.match(result.problem ?? "", /number that isn't in the facts: 500/);
   assert.deepEqual(result.words, plainWords(night()));
   assert.match(result.words.best_catch, /skeptic stopped a change in src\/a\.js: Case 7/);
 });
@@ -108,4 +109,22 @@ test("the first Slack message says what the night will do", () => {
   const all = JSON.stringify(startMessage(testConfig(), 130, 46));
   assert.match(all, /130 issues in 46 batches/);
   assert.match(all, /Off, you merge/);
+});
+
+test("a batch counts all its issues, and the Reporter may say how many", async () => {
+  const batch = job({ issues: ["a", "b", "c", "d", "e"], paths: ["a.js", "b.js"] });
+  const state = night({ jobs: [batch, job({})], before: { open: 178, gate: "OK" } });
+  state.after = { open: 172, gate: "OK" };
+  assert.equal(
+    plainWords(state).headline,
+    "Closed 6 issues in 2 batches, Ready for you 0, Needs you 0.",
+  );
+  assert.match(reportMarkdown(state, plainWords(state)), /## Closed \(6 issues in 2 batches\)/);
+  assert.match(reportMarkdown(state, plainWords(state)), /- 1 try, /);
+  const words = { headline: "6 issues are gone.", best_catch: "None.", went_wrong: "Nothing." };
+  const { problem } = await writeWords(
+    state,
+    fakeModels({ report: () => JSON.stringify(words) }).fast,
+  );
+  assert.equal(problem, null);
 });

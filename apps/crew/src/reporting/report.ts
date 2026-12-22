@@ -7,7 +7,7 @@ import {
   type Words,
   withOutcome,
 } from "../domain/night.ts";
-import { clock, costLines, plainMarkdown, sonarLine, usd } from "./format.ts";
+import { amountOf, clock, costLines, count, plainMarkdown, sonarLine, usd } from "./format.ts";
 import { issueLink } from "./pull-request.ts";
 
 function jobLines(job: JobRecord, project: string): string[] {
@@ -30,7 +30,7 @@ function jobLines(job: JobRecord, project: string): string[] {
       ? [`- Files: ${job.paths.map((path) => plainMarkdown(path)).join(", ")}`]
       : []),
     `- ${links.join(" · ")}`,
-    `- ${job.tries} tries, ${usd(job.omegaUsd)} for Omega`,
+    `- ${count(job.tries, "try", "tries")}, ${usd(job.omegaUsd)} for Omega`,
     ...job.refusals.map((r) => `- Refused by ${r.by}: ${plainMarkdown(r.reason).slice(0, 400)}`),
     "",
   ];
@@ -40,7 +40,7 @@ export function reportMarkdown(state: NightState, words: Words): string {
   const section = (title: string, empty: string, ...outcomes: Outcome[]): string[] => {
     const jobs = withOutcome(state, ...outcomes);
     const body = jobs.flatMap((job) => jobLines(job, state.project));
-    return [`## ${title} (${jobs.length})`, "", ...(jobs.length > 0 ? body : [empty, ""])];
+    return [`## ${title} (${amountOf(jobs)})`, "", ...(jobs.length > 0 ? body : [empty, ""])];
   };
   const fixed = withOutcome(state, "closed", "merged", "ready", "fixed").length;
   const perFix = fixed > 0 ? [`- Omega, per finished fix: ${usd(state.spend.usd / fixed)}`] : [];

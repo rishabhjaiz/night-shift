@@ -10,7 +10,7 @@ import {
   withOutcome,
 } from "../domain/night.ts";
 import type { SlackMessage } from "../domain/slack-message.ts";
-import { clock, countsLine, usd } from "./format.ts";
+import { clock, count, countsLine, issuesIn, usd } from "./format.ts";
 import { escapeSlack, slackLink } from "./slack-markup.ts";
 
 type Block = SlackMessage["blocks"][number];
@@ -34,9 +34,6 @@ const facts = (...pairs: [string, string][]): Block => ({
   fields: pairs.map(([name, value]) => markdown(`*${name}*\n${value}`)),
 });
 
-const count = (amount: number, one: string, many = `${one}s`): string =>
-  `${amount} ${amount === 1 ? one : many}`;
-
 function duration(ms: number): string {
   const minutes = Math.round(ms / 60_000);
   const hours = Math.floor(minutes / 60);
@@ -50,8 +47,6 @@ const short = (text: string, length = 300): string => {
   return line.length > length ? `${line.slice(0, length)}…` : line;
 };
 const repoLink = (repo: string): string => slackLink(`https://github.com/${repo}`, repo);
-const issuesIn = (jobs: JobRecord[]): number =>
-  jobs.reduce((sum, job) => sum + job.issues.length, 0);
 
 export function startMessage(config: Config, issues: number, jobs: number): SlackMessage {
   const { target, budget } = config;
@@ -122,7 +117,7 @@ export function summaryMessage(state: NightState, words: Words): SlackMessage {
     `Tirion's own estimate: ${usd(tirionUsd)}${tirionUnknown > 0 ? `, ${count(tirionUnknown, "run")} unknown` : ""}. Part of your AI plan, not a bill`,
   ];
   return {
-    text: `Night shift finished. ${countsLine(state).replaceAll("   ", ", ")}`,
+    text: `Night shift finished. ${countsLine(state)}`,
     blocks: [
       header(`☀️  Night shift finished: ${count(fixed, "issue")} fixed`),
       section(

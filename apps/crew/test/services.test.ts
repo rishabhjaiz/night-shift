@@ -108,6 +108,25 @@ test("waiting Slack messages are sent later, once and in order", async (t) => {
   assert.equal(posts.length, 2);
 });
 
+test("the report still arrives when the message it replies to was deleted", async (t) => {
+  const threads: unknown[] = [];
+  const baseUrl = await fakeServer(t, async (_url, request, response) => {
+    let text = "";
+    for await (const part of request) text += part;
+    const { thread_ts } = JSON.parse(text);
+    threads.push(thread_ts);
+    const answer = thread_ts ? { ok: false, error: "thread_not_found" } : { ok: true, ts: "1.5" };
+    response.end(JSON.stringify(answer));
+  });
+  const client = new SlackClient("token", "C1", baseUrl);
+  const box = new SlackOutbox(join(tempDir(t), "slack.json"), client, (text) => text, assert.fail);
+  box.add({ text: "start", blocks: [] });
+  box.add({ text: "end", blocks: [] });
+  await box.flush();
+  assert.deepEqual(threads, [undefined, "1.5", undefined]);
+  assert.equal(box.waiting, 0);
+});
+
 test("a program that outlived a crash is found by its session and stopped", async () => {
   const marker = randomBytes(8).toString("hex");
   const args = ["-e", "setInterval(() => {}, 1000)", marker];

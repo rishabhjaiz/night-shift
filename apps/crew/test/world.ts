@@ -36,7 +36,7 @@ export class World {
   /** Files of every commit, by commit. */
   commits = new Map<string, unknown>();
   mainSha = "base";
-  posts: { text: string; blocks: object[] }[] = [];
+  posts: { text: string; blocks: object[]; thread_ts?: string }[] = [];
   requests: string[] = [];
   /** Changed by tests. */
   ci: (sha: string) => "success" | "failure" = () => "success";

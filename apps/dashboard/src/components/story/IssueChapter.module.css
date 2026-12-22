@@ -47,7 +47,7 @@
 }
 .steps [data-refused="true"] div {
   padding: 8px 12px;
-  border-left: 3px solid var(--ink);
+  border-left: 3px solid var(--red);
   border-radius: 0 10px 10px 0;
   background: var(--page);
 }

@@ -1,11 +1,8 @@
-.spent h2 {
-  font-size: 14px;
-}
 .bar {
   display: flex;
   gap: 3px;
   height: 14px;
-  margin: 12px 0 14px;
+  margin-bottom: 14px;
 }
 .bar i {
   flex-basis: 0;

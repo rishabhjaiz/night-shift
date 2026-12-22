@@ -1,9 +1,9 @@
 import type { IssuesAnswer, Run, RunsAnswer } from "@nocturnal-workers/contract";
 import { ActivityMap } from "../components/home/ActivityMap.tsx";
-import { BigNumber } from "../components/home/BigNumber.tsx";
 import { FirstTryGauge } from "../components/home/FirstTryGauge.tsx";
 import { LatestFixes } from "../components/home/LatestFixes.tsx";
 import { RuleChart } from "../components/home/RuleChart.tsx";
+import { BigNumber } from "../components/ui/BigNumber.tsx";
 import { Card } from "../components/ui/Card.tsx";
 import { LinkButton } from "../components/ui/LinkButton.tsx";
 import { Note, Page, Problem } from "../components/ui/Page.tsx";
@@ -71,8 +71,7 @@ function Numbers({ run }: Readonly<{ run: Run }>) {
           title="Issues fixed"
           value={String(fixed)}
           foot={`${shortDay(startedAt)}, ${clock(startedAt)} to ${end}`}
-          href={address("runs", name)}
-          label="Open the run"
+          link={{ href: address("runs", name), label: "Open the run" }}
         />
       </div>
       <div className={styles.number}>
@@ -83,8 +82,7 @@ function Numbers({ run }: Readonly<{ run: Run }>) {
           foot={
             open?.after == null ? "At the start of the run" : "After the run, with all severities"
           }
-          href={address("issues")}
-          label="Show the open issues"
+          link={{ href: address("issues"), label: "Show the open issues" }}
         />
       </div>
       <div className={styles.number}>
@@ -93,8 +91,7 @@ function Numbers({ run }: Readonly<{ run: Run }>) {
           value={usd === null ? "–" : `$${dollars}`}
           {...(usd === null ? {} : { small: `.${cents}` })}
           foot={`${count(tirionRuns, "Tirion run")} on top, from your own plan`}
-          href={address("runs", name)}
-          label="Open the run"
+          link={{ href: address("runs", name), label: "Open the run" }}
         />
       </div>
     </>

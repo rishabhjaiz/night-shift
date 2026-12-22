@@ -6,13 +6,15 @@ type Props = Readonly<{
   note?: string;
   /** How much of a limit is used, from 0 to 1. Without it there is no meter. */
   share?: number;
+  /** Red, because someone has to do something. */
+  alert?: boolean;
 }>;
 
-export function Stat({ name, value, note, share }: Props) {
+export function Stat({ name, value, note, share, alert = false }: Props) {
   return (
     <div className={styles.stat}>
       <dt>{name}</dt>
-      <dd>
+      <dd data-alert={alert}>
         {value} {note && <small>{note}</small>}
       </dd>
       {share !== undefined && (
