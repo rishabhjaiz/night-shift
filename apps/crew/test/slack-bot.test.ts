@@ -103,6 +103,8 @@ test("the status says whether the night runs, stopped or ended", async (t) => {
   assert.match(await status({ state, running: false }), /Stopped before it finished/);
   const ended = { ...state, endedAt: 5, stopReason: "the time is up" };
   assert.match(await status({ state: ended, running: false }), /is done.*the time is up/);
+  const { blocks } = await bot(t, { night: () => ({ state, running: true }) }).say("status");
+  assert.match(JSON.stringify(blocks), /Quality gate.*Passed/);
 });
 
 /** Slack's side of Socket Mode: just enough of a WebSocket server for short messages. */

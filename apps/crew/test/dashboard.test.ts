@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { IssuesAnswer, JobResult, Run } from "@debt-crew/contract";
+import type { IssuesAnswer, JobResult, Run } from "@nocturnal-workers/contract";
 import { IssueBoard, type LoadIssues } from "../src/dashboard/open-issues.ts";
+import { SavedRuns } from "../src/dashboard/saved-runs.ts";
 import { startDashboard } from "../src/dashboard/server.ts";
 import { jobsFromEvents, workSegments } from "../src/dashboard/timeline.ts";
 import { makeJobs } from "../src/domain/job.ts";
@@ -29,7 +30,7 @@ test("a run without a saved result still tells what its log knows", () => {
     at(4, "tirion", "start", "b"),
   ]);
   assert.deepEqual(
-    jobs.map(({ path, rule, outcome, tries }) => [path, rule, outcome, tries]),
+    jobs.map(({ paths, rule, outcome, tries }) => [paths[0], rule, outcome, tries]),
     [
       ["src/a.js", "S1", "needs-you", 0],
       ["src/b.js", "S1", null, 2],
@@ -77,7 +78,13 @@ test("the dashboard shows a night, only to this computer and only what belongs t
   const issues = async () => {
     asked += 1;
     const all = ["a", "b"].map((key) => ({ ...issue, key, path: `src/${key}.js`, rule: "js:S1" }));
-    return { project: "me_app", total: 3, skipped: 1, jobs: makeJobs(all) };
+    return {
+      project: "me_app",
+      total: 3,
+      skipped: 1,
+      jobs: makeJobs(all),
+      names: new Map([["js:S1", "Fix it"]]),
+    };
   };
   const { url, server } = await startDashboard({ root, current: "run", port: 0, issues, pageDir });
   t.after(() => server.close());
@@ -124,7 +131,11 @@ test("the dashboard shows a night, only to this computer and only what belongs t
   assert.equal(asked, 1);
   assert.equal(first.problem, null);
   assert.deepEqual(
-    first.list?.jobs.map(({ path, issues: found }) => [path, found]),
+    first.list?.rules.map(({ key, name, batches }) => [key, name, batches]),
+    [["js:S1", "Fix it", 1]],
+  );
+  assert.deepEqual(
+    first.list?.rules[0]?.files.map(({ path, issues: found }) => [path, found]),
     ["a", "b"].map((key) => [`src/${key}.js`, [{ key, line: 1, message: "Fix <me>" }]]),
   );
 
@@ -153,7 +164,7 @@ test("a dashboard that was never built says how to build it", async (t) => {
   await assert.rejects(
     startDashboard({
       ...{ root: tempDir(t), current: null, port: 0, pageDir: tempDir(t) },
-      issues: async () => ({ project: "", total: 0, skipped: 0, jobs: [] }),
+      issues: async () => ({ project: "", total: 0, skipped: 0, jobs: [], names: new Map() }),
     }),
     /npm run build/,
   );
@@ -162,14 +173,31 @@ test("a dashboard that was never built says how to build it", async (t) => {
 test("open issues show the crew's last result, and stay when SonarQube is away", async () => {
   const issue = { line: 1, message: "m", severity: "HIGH", path: "a.js", rule: "js:S1" } as const;
   const jobs = makeJobs([{ ...issue, key: "k" }]);
-  const list = { project: "p", total: 1, skipped: 0, jobs };
+  const list = { project: "p", total: 1, skipped: 0, jobs, names: new Map<string, string>() };
   const answers = [async () => list, async () => Promise.reject(new Error("SonarQube is away"))];
   const board = new IssueBoard(() => (answers.shift() as LoadIssues)(), 0);
   const last: JobResult = { run: "r", running: false, outcome: "ready", pr: null };
-  const results = new Map([[jobs[0]?.id ?? "", last]]);
-  assert.deepEqual((await board.read(results)).list?.jobs[0]?.last, last);
+  const results = new Map([["k", last]]);
+  assert.deepEqual((await board.read(results)).list?.rules[0]?.files[0]?.last, last);
   const away = await board.read(new Map());
   assert.equal(away.problem, "SonarQube is away");
-  assert.equal(away.list?.jobs.length, 1);
-  assert.equal(away.list?.jobs[0]?.last, null);
+  assert.equal(away.list?.rules.length, 1);
+  assert.equal(away.list?.rules[0]?.files[0]?.last, null);
+});
+
+test("a run from before batches still shows its file, and results are found by issue", async (t) => {
+  const root = tempDir(t);
+  const { baseUrl } = await startWorld(t);
+  const runDir = join(root, "run");
+  await makeNight({ baseUrl, runDir, origin: makeRepo(root) }).work();
+  const file = join(runDir, "state.json");
+  const state = JSON.parse(readFileSync(file, "utf8"));
+  for (const job of state.jobs) {
+    job.path = job.paths[0];
+    delete job.paths;
+  }
+  writeFileSync(file, JSON.stringify(state));
+  const runs = new SavedRuns(root);
+  assert.deepEqual(runs.get("run")?.details.jobs[1]?.paths, ["src/a.js"]);
+  assert.equal(runs.results().get("k1")?.outcome, "closed");
 });

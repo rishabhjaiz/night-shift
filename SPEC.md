@@ -1,12 +1,14 @@
-# Debt Crew: spec (version 2)
+# Nocturnal Workers: spec (version 2)
 
-Updated on Dec 22, 2026. Submissions close **Dec 23, 11:59 PM IST**.
+Updated on Dec 23, 2026. Submissions close **Dec 23, 11:59 PM IST**.
 
 **Changed from version 1:** built from scratch, no Sorter, SonarQube's own filters in the config, Slack added, Tirion's reasoning saved, evals and Vortex left for later, dashboard built last, new target repo (to be decided).
 
+**Changed on Dec 23:** jobs are batches of one rule, risky rules are never merged by the crew, Slack gets only two messages per night, the crew is called Nocturnal Workers.
+
 ## In one sentence
 
-Before bed, you choose which SonarQube issues matter. Tirion fixes them one by one while a team of Omega agents plans and checks the work, and Slack tells you what happened.
+Before bed, you choose which SonarQube issues matter. Tirion fixes them one rule at a time while a team of Omega agents plans and checks the work, and Slack tells you what happened.
 
 ## The flow
 
@@ -31,14 +33,12 @@ Before bed, you choose which SonarQube issues matter. Tirion fixes them one by o
 |     |
 |   RESCAN          SonarQube confirms the issue is closed
 |     |
-|   SLACK           short update in tonight's thread
-|     |
 +-----+             until no issues are left, time is up or the budget is spent
       |
-   REPORTER         morning report + Slack summary
+   REPORTER         morning report + Slack status report
 ```
 
-If Checks, Reviewer, Skeptic, CI or SonarQube says no, Tirion gets the reason and tries again. After 2 repair tries, the job becomes **Needs you** and the loop moves on.
+If Checks, Reviewer, Skeptic, CI or SonarQube says no, Tirion gets the reason and tries again. After 2 repair tries, a job with several files is **split** and each file is tried alone. A job with one file becomes **Needs you**. The loop moves on.
 
 ## The team
 
@@ -91,7 +91,6 @@ budget:
 
 slack:
   channel: "C0123456789"
-  updates: every_job                  # every_job | problems_only | summary_only
 ```
 
 | In `tonight.yml` | SonarQube API filter |
@@ -110,9 +109,14 @@ slack:
 
 ## Jobs
 
-One job = **one file and one SonarQube rule**, at most 10 issues. A bigger group becomes several jobs. Jobs run one at a time.
+One job = **one SonarQube rule in up to 5 files**, at most 10 issues. A bigger group becomes several jobs. Jobs run one at a time, and each one is one pull request.
 
-Order: highest severity first. The Planner chooses among the 10 best candidates.
+- **Why batches:** most of a job's time is tests, CI and scans. That takes as long for 5 files as for 1, and the same kind of fix repeated is easy to review.
+- **Order:** highest severity first. A rule is finished before the next one starts. The Planner chooses among the first 3 jobs of that rule.
+- **A failed batch is split.** Its pull request is closed and each file is tried alone, so one hard file can't hold back the others. The same happens when the Planner leaves a batch alone.
+- **A rule that keeps failing has to wait** for the other rules: when 3 or more of its jobs need you, and that is more than half of those tried.
+- **Risky rules:** for `S2871` (sorting) and `S9383` (promises), the tests can miss a wrong fix. They come last, one file at a time, and stay `ready` for you even with `merge: when_green`.
+- Issues that are named in an open pull request of the crew from an earlier night are left alone.
 
 ## Tirion's reasoning
 
@@ -142,39 +146,24 @@ For the Omega agents, the `why` field and the traces do the same job.
 
 ## Slack (very important)
 
-One Slack thread per night, so your channel stays clean.
+Two messages per night, so your channel stays quiet. Nothing is sent in between.
 
-| When | Message | Where |
-|---|---|---|
-| Start | Repo, filters, number of issues, limits | Channel. This starts the thread |
-| Job closed | File, rule, one line of why, PR link, cost | Thread |
-| Needs you | What failed and what you should look at | Thread |
-| Restart after a crash | When it stopped and which step it continues from | Thread |
-| Merging stopped, or budget reached | The reason | Thread and channel |
-| End | **The night's summary** | Channel |
+| When | Message |
+|---|---|
+| Start | Repo, filters, number of issues and batches, limits |
+| End | **The status report** |
 
-The summary at the end (example numbers):
+The status report has: closed, ready and needs you, SonarQube's open issues before and after, the gate, time, cost, the fixes with links to their pull requests, what needs you, the best catch, what went wrong, restarts, and why merging or the night stopped. A long night is cut to fit, with "and N more in the report".
 
-```
-Night shift done: 02:00 to 08:04
-
-Closed 14   Ready for you 2   Needs you 3
-SonarQube: 154 -> 121 open issues, gate passed
-Best catch: the Skeptic stopped a fix that broke empty input
-What went wrong: stopped at 03:12, continued from step 4
-Cost: $1.90 for Omega
-
-Needs you first:
- - src/sort.js  order could change  (PR link)
-```
+`/crew status` gives the state of a running night at any time.
 
 How it works:
 
-- A Slack app with a bot token. Permissions: `chat:write` for messages and `files:write` for the screenshots later.
+- A Slack app with a bot token. Permission: `chat:write`.
 - `SLACK_BOT_TOKEN` is in `.env`, never in `tonight.yml` or the log.
-- `npm run slack:test` sends one test message before the night.
+- `npm run slack:test` sends the report of the last night as a test message.
 - **Slack never stops the night.** If it is down, messages wait and are sent later.
-- The thread and every sent message are saved, so a restart doesn't start a second thread. If the crash happens while a message is being sent, that one message may appear twice.
+- Every sent message is saved, so a restart doesn't send it again. If the crash happens while a message is being sent, that one message may appear twice.
 - Messages go only to the channel in `tonight.yml`. Text from the code is escaped, so it can't tag people.
 - The night never reads from Slack. A program of its own, `npm run slack:bot`, answers `/crew status`, `/crew settings`, `/crew set` and `/crew issues`. It uses Socket Mode, so this computer needs no public address.
 - `/crew set` changes one setting in `tonight.yml` for the next night, after the same check as at the start of a night. The target and its commands can't be changed from Slack.
@@ -184,10 +173,9 @@ How it works:
 In Docker, without network or keys:
 
 - All existing tests and lint pass
-- At most 3 files and 100 changed lines
+- Every file of the job is changed, no other file, and at most 100 lines
 - No changes to `package.json`, lock files, `.github/`, lint or SonarQube settings
 - No new comment that switches a rule off (`NOSONAR`, `eslint-disable`)
-- For a job outside the tests: no test file is changed
 
 Before the first job, all tests must pass on the untouched code. If they don't, the night doesn't start.
 
@@ -237,12 +225,15 @@ Haiku 5.5 costs more for longer prompts, so refuse Haiku prompts over 100,000 to
 |---|---|
 | `closed` | Merged, and SonarQube shows the issues closed on `main` |
 | `ready` | PR open and green, waiting for you |
-| `needs-you` | Failed after 2 repair tries, left alone by the Planner, or still open after the merge |
+| `split` | Failed for several files together. Each file is tried alone |
+| `needs-you` | Failed after 2 repair tries with a single file, left alone by the Planner, or still open after the merge |
 | `merged` | Merged, but SonarQube has not scanned `main` yet. Looked at again at the end of the night |
 | `fixed` | Only with `--one`: passed all local checks, nothing pushed |
 | `error` | The crew itself failed, with the reason |
 
-If `main` breaks after a merge (CI or gate red), the crew stops merging for the night, tells you on Slack, and only opens PRs.
+If `main` breaks after a merge (CI or gate red), the crew stops merging for the night, tells you in the last Slack message, and only opens PRs.
+
+After a merge, the crew waits for SonarQube first. If no CI run starts on `main` within a minute, it doesn't wait for one.
 
 ## Surviving a crash
 
@@ -270,16 +261,18 @@ Code supplies every number. The Reporter writes only the words. A report with a 
 
 A Vite + React + TypeScript app in `apps/dashboard`. The crew serves the built app and its data, and `packages/contract` holds the types of that data. More ideas can be added without changing the crew, because the dashboard only reads: files, and the open issues from SonarQube.
 
-- A sidebar with three pages, **Issues**, **Runs** and **Morning brief**, and the latest runs below them. It also starts without any run
-- Issues: what SonarQube finds with the filters in `tonight.yml`, the worst first, with a search. Each one shows its messages, a link to SonarQube and the crew's last result
+- Only shades of grey. State is shown by words, icons and how dark something is
+- A sidebar with four pages, **Dashboard**, **Issues**, **Runs** and **Morning brief**, and the latest runs below them. It also starts without any run
+- Dashboard: issues fixed, open issues and Omega cost of the newest run, open issues by rule, how many fixes passed on the first try, which agent worked when, and the latest jobs
+- Issues: what SonarQube finds with the filters in `tonight.yml`, grouped by rule in the order the crew takes them, with a search. An open rule shows its files, a link to SonarQube for each line and the crew's last result
 - Light or dark, like the rest of the computer
 - Morning brief: the Reporter's words, the counts, what needs you, what is ready and what was fixed
 - Runs: all saved runs, and the chosen run's settings, written as a `tonight.yml`
-- Time, Tirion runs and Omega spend against their limits, and the open SonarQube issues
-- The run with one row for each agent: who worked when, refused fixes, stops. The open issue is blue
-- The issues picked. Each one opens its steps, the code change and Tirion's reasons. The full log is at the bottom
+- A run is told as a story: the result in one sentence, where the time went, then one entry for each job in the order the crew worked on them, with stops in between
+- An entry says what was wrong and how it ended. Opened, it shows the code change, Tirion's reasons, and what each agent said
+- Below the story: the limits and how much of them was used, the settings, and the full log
 - Runs next to the night on `localhost`, or later with `npm run dashboard`. Read only
-- Optional `screenshots` section in `tonight.yml`: a picture every `every` minutes or hours in `runs/<run>/screenshots/`, and with `to_slack: yes` also in the night's thread
+- Optional `screenshots` section in `tonight.yml`: a picture every `every` minutes or hours in `runs/<run>/screenshots/`
 
 ## Starting from scratch
 
@@ -300,7 +293,7 @@ A Vite + React + TypeScript app in `apps/dashboard`. The crew serves the built a
 - [ ] You own it, or it is your fork. The licence allows it
 - [ ] A language that SonarQube scans automatically, and that our Docker image can run
 - [ ] Tests finish in under 3 minutes, need no network and pass today
-- [ ] SonarQube finds **60 or more jobs** that match your filters. At about 6 minutes each, that fills 6 hours
+- [ ] SonarQube finds enough for 6 hours: about **25 jobs** at 16 minutes each
 - [ ] GitHub Actions and the SonarQube app are switched on
 
 ShellJS has 32 groups of issues, many of them likely false alarms. That is too few for one night.
@@ -313,7 +306,7 @@ ShellJS has 32 groups of issues, many of them likely false alarms. That is too f
 | **25** Omega | Clear roles that hand over work, nothing repeated after a restart, a long readable run | Four Omega roles, checkpoints, traces, spend ledger, log |
 | **20** Work together (tie-break) | "Best": every change goes to Tirion, nothing is merged until SonarQube passes it | Exactly this loop: SonarQube at the start, the gate and the end |
 | **20** Would a team leave it running? | A real chore, work that can be trusted | Your filters, Slack, Skeptic, limits, saved reasoning |
-| **10** Video | Clear, 3 minutes or less, both tools, pull the plug | Slack thread and dashboard |
+| **10** Video | Clear, 3 minutes or less, both tools, pull the plug | Slack report and dashboard |
 | **Bonus** Morning report | Clear, useful, honest, fun | A Slack message waiting when you wake up is one of the hackathon's own ideas |
 
 ## Must-haves to qualify
@@ -345,7 +338,7 @@ Every rule and limit has a test. Tests need no internet or keys, except the Dock
 
 The dashboard can also be built **during** the 6-hour run, in a separate copy of the project, because it only reads files. Screenshots of that run then start when it is ready.
 
-If time runs short, cut in this order: the dashboard, the Planner (code picks the first job), extra Slack updates. **Never cut:** the SonarQube gate, `--resume`, the log, the Slack summary or the 6-hour run.
+If time runs short, cut in this order: the dashboard, the Planner (code picks the first job). **Never cut:** the SonarQube gate, `--resume`, the log, the Slack summary or the 6-hour run.
 
 ## Timetable (Dec 23, IST)
 

@@ -21,7 +21,7 @@ export type Note = (
   agent: string,
   type: string,
   message: string,
-  job?: Pick<Job, "id" | "path" | "rule">,
+  job?: Pick<Job, "id" | "paths" | "rule">,
   data?: unknown,
 ) => void;
 

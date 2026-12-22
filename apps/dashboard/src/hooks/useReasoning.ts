@@ -1,4 +1,4 @@
-import type { ReasoningAnswer } from "@debt-crew/contract";
+import type { ReasoningAnswer } from "@nocturnal-workers/contract";
 import { useEffect, useState } from "react";
 import { fetchReasoning } from "../api/client.ts";
 

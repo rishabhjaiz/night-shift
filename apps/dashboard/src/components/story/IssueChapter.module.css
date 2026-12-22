@@ -1,0 +1,62 @@
+.title {
+  font-size: 16px;
+  line-height: 24px;
+}
+.title button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-weight: 500;
+  text-align: left;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+}
+.title button:hover .name {
+  text-decoration: underline;
+  text-decoration-color: var(--work);
+  text-underline-offset: 3px;
+}
+.title [aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.ending {
+  color: var(--soft);
+}
+.inside h4 {
+  margin: 24px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 6px 0;
+}
+.steps time,
+.took,
+.words {
+  color: var(--soft);
+}
+.steps [data-refused="true"] div {
+  padding: 8px 12px;
+  border-left: 3px solid var(--ink);
+  border-radius: 0 10px 10px 0;
+  background: var(--page);
+}
+.steps [data-refused="true"] time,
+.steps [data-refused="true"] .took {
+  padding-top: 8px;
+}
+.place {
+  margin-top: 16px;
+  color: var(--soft);
+  font-size: 13px;
+}

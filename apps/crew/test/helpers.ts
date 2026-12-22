@@ -15,7 +15,7 @@ export function testConfig(): Config {
 }
 
 export function tempDir(t: TestContext): string {
-  const dir = mkdtempSync(join(tmpdir(), "debt-crew-"));
+  const dir = mkdtempSync(join(tmpdir(), "nocturnal-workers-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }

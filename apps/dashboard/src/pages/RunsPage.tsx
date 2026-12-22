@@ -1,16 +1,22 @@
-import type { RunSummary } from "@debt-crew/contract";
-import { ListGroup, ListRow } from "../components/list/List.tsx";
+import type { RunSummary } from "@nocturnal-workers/contract";
+import { Moon } from "lucide-react";
+import { Card } from "../components/ui/Card.tsx";
+import { Arrow } from "../components/ui/LinkButton.tsx";
 import { Note, Page, Problem } from "../components/ui/Page.tsx";
-import { clock, day, duration } from "../lib/format.ts";
+import { clock, count, day, duration } from "../lib/format.ts";
 import { resultLine } from "../lib/outcomes.ts";
 import { address } from "../lib/route.ts";
+import styles from "./RunsPage.module.css";
 
 type Props = Readonly<{ runs: RunSummary[] | null; failed: boolean }>;
 
 /** All saved runs by day, the newest first. */
 export function RunsPage({ runs, failed }: Props) {
   return (
-    <Page tab="runs">
+    <Page
+      tab="runs"
+      about={runs ? `${count(runs.length, "saved run")}, the newest first` : undefined}
+    >
       {failed && <Problem>The dashboard does not answer. Is it still running?</Problem>}
       {runs?.length === 0 && (
         <Note>
@@ -19,17 +25,25 @@ export function RunsPage({ runs, failed }: Props) {
         </Note>
       )}
       {[...Map.groupBy(runs ?? [], (run) => day(run.startedAt))].map(([name, runsOfDay]) => (
-        <ListGroup key={name} title={name}>
-          {runsOfDay.map(({ name: run, repo, startedAt, endedAt, outcomes }) => (
-            <ListRow
-              key={run}
-              href={address("runs", run)}
-              title={`${clock(startedAt)}, ${resultLine(outcomes, endedAt === null)}`}
-              about={repo}
-              end={endedAt === null ? "Running" : duration(endedAt - startedAt)}
-            />
-          ))}
-        </ListGroup>
+        <Card key={name} title={name}>
+          <ul className={styles.runs}>
+            {runsOfDay.map((run) => (
+              <li key={run.name}>
+                <Moon size={18} strokeWidth={1.75} />
+                <div>
+                  <a href={address("runs", run.name)}>{resultLine(run, run.endedAt === null)}</a>
+                  <p>
+                    {`${run.repo}, ${clock(run.startedAt)}`}
+                    {run.endedAt === null
+                      ? ", still running"
+                      : ` to ${clock(run.endedAt)}, ${duration(run.endedAt - run.startedAt)}`}
+                  </p>
+                </div>
+                <Arrow href={address("runs", run.name)} label="Open the run" />
+              </li>
+            ))}
+          </ul>
+        </Card>
       ))}
     </Page>
   );

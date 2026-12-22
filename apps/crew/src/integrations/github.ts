@@ -77,7 +77,7 @@ export class GitHub {
           headers: {
             authorization: `Bearer ${this.token}`,
             accept: "application/vnd.github+json",
-            "user-agent": "debt-crew",
+            "user-agent": "nocturnal-workers",
             "x-github-api-version": "2022-11-28",
           },
           signal: AbortSignal.timeout(30_000),
@@ -145,13 +145,18 @@ export class GitHub {
     return found ? toPr(found) : null;
   }
 
-  /** The branches of all open pull requests, so that a second night doesn't repeat the first. */
-  async openBranches(): Promise<string[]> {
-    const open = await this.json<{ head: { ref: string } }[]>(
+  /** All open pull requests, so that a second night doesn't repeat the first. */
+  async openPrs(): Promise<{ number: number; branch: string; body: string }[]> {
+    const open = await this.json<{ number: number; body: string | null; head: { ref: string } }[]>(
       "GET",
       "/pulls?state=open&per_page=100",
     );
-    return open.map((pr) => pr.head.ref);
+    return open.map(({ number, body, head }) => ({ number, branch: head.ref, body: body ?? "" }));
+  }
+
+  /** The branch stays, so nothing is lost. */
+  async closePr(number: number): Promise<void> {
+    await this.json("PATCH", `/pulls/${number}`, { state: "closed" });
   }
 
   async openDraft(pr: {

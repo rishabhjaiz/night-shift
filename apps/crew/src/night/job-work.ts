@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { reviewPrompt } from "../agents/reviewer.ts";
+import { filesText } from "../agents/settings.ts";
 import { askSkeptic } from "../agents/skeptic.ts";
 import { changeProblems } from "../domain/change-rules.ts";
-import type { Job } from "../domain/job.ts";
+import { isRisky, type Job } from "../domain/job.ts";
 import { newRecord } from "../domain/night.ts";
 import type { Plan } from "../domain/plan.ts";
 import { readTargetFile } from "../storage/files.ts";
@@ -53,7 +54,7 @@ export class JobWork implements JobSteps {
     });
     const change = await code.readChange(copy, filesDir);
     await writeFile(diffFile, change.diff);
-    const problems = changeProblems(change, job.path);
+    const problems = changeProblems(change, job.paths);
     if (problems.length === 0) problems.push(...(await this.testAndLint(filesDir)));
     const ok = problems.length === 0;
     if (ok) note("checks", "checks", "tests, lint and limits passed", job, { try: number });
@@ -62,7 +63,7 @@ export class JobWork implements JobSteps {
       ok,
       by: "checks",
       problem: problems.join("\n"),
-      prompt: ok ? reviewPrompt(job, plan, change.diff, this.changedFile(job, filesDir)) : "",
+      prompt: ok ? reviewPrompt(job, plan, change.diff, this.changedFiles(job, filesDir)) : "",
     };
   }
 
@@ -75,8 +76,10 @@ export class JobWork implements JobSteps {
     return [];
   }
 
-  private changedFile(job: Job, filesDir: string): string {
-    return readTargetFile(filesDir, job.path) ?? "";
+  private changedFiles(job: Job, filesDir: string): string {
+    return filesText(
+      job.paths.map((path) => ({ path, content: readTargetFile(filesDir, path) ?? "" })),
+    );
   }
 
   approved(plan: Plan, reason: string): void {
@@ -95,7 +98,7 @@ export class JobWork implements JobSteps {
       job,
       plan,
       diff: readFileSync(diffFile, "utf8"),
-      file: this.changedFile(job, filesDir),
+      after: this.changedFiles(job, filesDir),
     };
     const broken = await askSkeptic(models.strong, input, trace);
     if (broken === null) note("skeptic", "approved", "found no case that breaks it", job);
@@ -135,20 +138,32 @@ export class JobWork implements JobSteps {
     );
   }
 
+  /** One bad file must not keep the others from being fixed, so a job with several is split. */
+  private async giveUp(job: Job, why: string, tries: number, pr: Pr | null): Promise<Ending> {
+    if (job.paths.length === 1) return { outcome: "needs-you", why, tries };
+    if (pr) await this.context.deps.github?.closePr(pr.number);
+    return { outcome: "split", why: `Each file is tried alone. ${why}`, tries };
+  }
+
   async finish(plan: Plan | null, verdict: Verdict | null, pr: Pr | null): Promise<Ending> {
     const tries = verdict?.tries ?? 0;
     if (!plan) throw new Error("The Planner gave no usable answer");
-    if (plan.action === "leave") return { outcome: "needs-you", why: plan.why, tries };
+    const job = this.context.job(plan);
+    if (plan.action === "leave") return this.giveUp(job, plan.why, tries, pr);
     if (!verdict?.passed) {
       const why = `Not fixed after ${tries} ${tries === 1 ? "try" : "tries"}. ${verdict?.feedback ?? ""}`;
-      return { outcome: "needs-you", why, tries };
+      return this.giveUp(job, why, tries, pr);
     }
     const { github, config, state, ...deps } = this.context.deps;
     if (!github || !pr) return { outcome: "fixed", why: plan.why, tries };
     if (config.merge === "never" || state.value.mergingStopped !== null) {
       return { outcome: "ready", why: plan.why, tries };
     }
+    if (isRisky(job.rule)) {
+      const why = `${plan.why} The crew never merges fixes for this rule, because the tests can't tell a wrong one.`;
+      return { outcome: "ready", why, tries };
+    }
     const merger = new Merger({ ...deps, github, config, state });
-    return { ...(await merger.merge(this.context.job(plan), plan, pr)), tries };
+    return { ...(await merger.merge(job, plan, pr)), tries };
   }
 }

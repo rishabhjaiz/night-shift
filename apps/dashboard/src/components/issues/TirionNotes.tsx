@@ -1,4 +1,4 @@
-import type { ReasoningStep } from "@debt-crew/contract";
+import type { ReasoningStep } from "@nocturnal-workers/contract";
 import { useReasoning } from "../../hooks/useReasoning.ts";
 import { readDiff } from "../../lib/diff.ts";
 import { clock, count } from "../../lib/format.ts";
@@ -23,13 +23,13 @@ export function TirionNotes({ run, job, number, version }: Props) {
       {diff && <Change diff={diff} />}
       {decision?.why && (
         <>
-          <h3>Why Tirion did it this way</h3>
+          <h4>Why Tirion did it this way</h4>
           <p>{decision.why}</p>
         </>
       )}
       {decision?.unsure && (
         <>
-          <h3>What Tirion wasn't sure about</h3>
+          <h4>What Tirion wasn't sure about</h4>
           <p>{decision.unsure}</p>
         </>
       )}
@@ -41,7 +41,7 @@ export function TirionNotes({ run, job, number, version }: Props) {
 function Change({ diff }: Readonly<{ diff: string }>) {
   return (
     <>
-      <h3>The change</h3>
+      <h4>What changed</h4>
       <div className={styles.diff}>
         {readDiff(diff).map(({ id, kind, text }) => (
           <div key={id} data-kind={kind}>

@@ -1,26 +1,28 @@
 .brief {
-  max-width: 760px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 980px;
 }
 .headline {
   margin-bottom: 6px;
-  font-size: 20px;
-  line-height: 1.35;
+  font-size: 24px;
+  letter-spacing: -0.02em;
 }
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px 48px;
-  margin: 26px 0 30px;
-}
-.jobs {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
-  gap: 4px 24px;
-  padding: 18px 0;
+  gap: 18px 52px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
-.jobs li + li {
-  margin-top: 16px;
+.jobs li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.jobs li:last-child {
+  padding-bottom: 0;
 }
 .line {
   display: flex;
@@ -33,16 +35,10 @@
 }
 .words {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px 48px;
-  padding: 22px 0;
-  border-top: 1px solid var(--line);
-}
-.words p {
-  margin-top: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
 @media (max-width: 720px) {
-  .jobs,
   .words {
     grid-template-columns: minmax(0, 1fr);
   }

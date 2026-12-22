@@ -43,7 +43,7 @@ test("killed in the middle of an edit, the night goes on and repeats nothing", a
   // The interrupted job was planned before the crash, so only the second job needs the Planner.
   assert.equal(calls.filter((name) => name === "planner").length, 1);
   assert.deepEqual(
-    state.jobs.map((job) => [job.path, job.outcome, job.tries]),
+    state.jobs.map((job) => [job.paths[0], job.outcome, job.tries]),
     [
       ["package.json", "needs-you", 0],
       ["src/a.js", "closed", 2],
@@ -54,8 +54,8 @@ test("killed in the middle of an edit, the night goes on and repeats nothing", a
   assert.equal(state.restarts.length, 1);
   assert.ok(state.spend.usd > before.spend.usd);
   assert.equal(world.prs.length, 2);
-  const threads = world.posts.filter((post) => post.text.includes("has started"));
-  assert.equal(threads.length, 1);
-  assert.ok(world.posts.some((post) => post.text.includes("Back after a stop") && post.thread_ts));
+  // A restart is not worth a message of its own. The last one tells of it.
+  assert.equal(world.posts.length, 2);
+  assert.match(JSON.stringify(world.posts[1]?.blocks), /Restarted 1 time/);
   assert.ok(readEvents(join(runDir, "events.jsonl")).some((event) => event.type === "continue"));
 });

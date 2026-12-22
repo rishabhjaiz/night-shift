@@ -1,5 +1,5 @@
 {
-  "name": "@debt-crew/dashboard",
+  "name": "@nocturnal-workers/dashboard",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -9,11 +9,14 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "lucide-react": "^1.95.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@debt-crew/contract": "*",
+    "@nocturnal-workers/contract": "*",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

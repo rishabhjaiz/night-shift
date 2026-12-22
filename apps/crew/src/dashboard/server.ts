@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import type { IssuesAnswer, ReasoningAnswer, RunsAnswer } from "@debt-crew/contract";
+import type { IssuesAnswer, ReasoningAnswer, RunsAnswer } from "@nocturnal-workers/contract";
 import { IssueBoard, type LoadIssues } from "./open-issues.ts";
 import { Page } from "./page.ts";
 import { SavedRuns } from "./saved-runs.ts";
@@ -10,7 +10,7 @@ const BUILT_PAGE = join(import.meta.dirname, "../../../dashboard/dist");
 
 /** The page may only load what this server sends, and talk to nobody else. */
 const POLICY =
-  "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 
 interface Answer {
   status: number;

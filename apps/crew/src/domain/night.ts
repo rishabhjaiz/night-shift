@@ -1,6 +1,7 @@
 import type { Job } from "./job.ts";
 
-export type Outcome = "closed" | "merged" | "ready" | "fixed" | "needs-you" | "error";
+/** `split`: a job with several files failed, and each file gets a job of its own. */
+export type Outcome = "closed" | "merged" | "ready" | "fixed" | "needs-you" | "split" | "error";
 
 export interface Refusal {
   by: string;
@@ -9,7 +10,7 @@ export interface Refusal {
 
 export interface JobRecord {
   id: string;
-  path: string;
+  paths: string[];
   rule: string;
   severity: string;
   issues: string[];
@@ -102,7 +103,7 @@ export const newNight = (start: NightStart): NightState => ({
 
 export const newRecord = (job: Job, known: Partial<JobRecord>): JobRecord => ({
   id: job.id,
-  path: job.path,
+  paths: job.paths,
   rule: job.rule,
   severity: job.severity,
   issues: job.issues.map((issue) => issue.key),

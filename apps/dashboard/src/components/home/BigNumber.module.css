@@ -1,0 +1,38 @@
+.top {
+  display: flex;
+  justify-content: space-between;
+}
+.value {
+  margin-top: 6px;
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.value span {
+  color: var(--mid);
+  font-size: 24px;
+  font-weight: 500;
+}
+.foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 13px;
+}
+@media (min-width: 721px) and (max-width: 1080px) {
+  .top h2 {
+    font-size: 14px;
+  }
+  .top a {
+    width: 30px;
+    height: 30px;
+  }
+  .value {
+    font-size: 30px;
+  }
+  .value span {
+    font-size: 17px;
+  }
+}

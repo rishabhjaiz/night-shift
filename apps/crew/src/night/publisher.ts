@@ -8,6 +8,9 @@ import { readJson } from "../storage/files.ts";
 import type { JobContext } from "./job-context.ts";
 import type { Pr } from "./workflow.ts";
 
+/** What every branch of the crew starts with. */
+export const BRANCHES = "nocturnal-workers/";
+
 /** Turns a checked change into a draft pull request. */
 export class Publisher {
   private readonly context: JobContext;
@@ -28,7 +31,7 @@ export class Publisher {
     this.context.record((record) => {
       record.step = "pull request";
     });
-    const branch = `debt-crew/${job.id}-${this.context.deps.runName}`;
+    const branch = `${BRANCHES}${job.id}-${this.context.deps.runName}`;
     const title = redact(prTitle(job));
     const review = state.value.jobs.at(-1)?.review ?? "";
     const decision = readJson<Decision>(join(tryDir, "decision.json"));
@@ -41,7 +44,7 @@ export class Publisher {
         project: config.target.sonarProject,
       }),
     );
-    const message = `${title}\n\nMade by Debt Crew. Tirion wrote the change.`;
+    const message = `${title}\n\nMade by Nocturnal Workers. Tirion wrote the change.`;
     const sha = await github.commit(code.commit, await newFiles(filesDir), message);
     await github.setBranch(branch, sha);
     const existing = await github.findPr(branch);

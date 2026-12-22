@@ -5,13 +5,14 @@ import { startDashboard } from "../dashboard/server.ts";
 import { loadQueue } from "../night/queue.ts";
 import { exec, stopAll } from "../platform/exec.ts";
 import { createRedactor } from "../platform/redact.ts";
+import { summaryMessage } from "../reporting/slack-messages.ts";
 import { addRuns } from "./add-runs.ts";
 import { readArgs } from "./args.ts";
 import { slackClient, sonarClient } from "./credentials.ts";
 import { runNight } from "./night.ts";
 import { openIssues } from "./open-issues.ts";
 import { previewText } from "./preview.ts";
-import { findRun, lastRun, RUNS } from "./run-folders.ts";
+import { findRun, lastRun, newestNight, RUNS } from "./run-folders.ts";
 import { runSlackBot } from "./slack-bot.ts";
 
 /** Another port than a running night uses, so both can be open. */
@@ -28,7 +29,10 @@ async function main(): Promise<void> {
   } else if (mode === "slack-test") {
     const slack = slackClient(loadConfig(configFile));
     if (!slack) throw new ConfigError(`There is no slack section in ${configFile}`);
-    await slack.post("Debt Crew can write here. This is a test.", null);
+    const last = newestNight()?.state;
+    const hello = { text: "Nocturnal Workers can write here. This is a test.", blocks: [] };
+    // The report of the last night shows how it will look.
+    await slack.post(last?.words ? summaryMessage(last, last.words) : hello);
     console.log("Sent. Look at your channel.");
   } else if (mode === "slack-bot") await runSlackBot(configFile);
   else if (mode === "dashboard") {

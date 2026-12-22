@@ -15,6 +15,7 @@ export const OUTCOMES: Record<Outcome, string> = {
   ready: "Ready for you",
   fixed: "Fixed on this computer",
   "needs-you": "Needs you",
+  split: "Split up, each file is tried alone",
   error: "Error",
 };
 

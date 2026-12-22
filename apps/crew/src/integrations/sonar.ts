@@ -161,15 +161,14 @@ export class SonarClient {
     const { component } = (await this.get("api/components/show", { component: project })) as {
       component: { organization: string };
     };
-    const rules = new Map<string, Rule>();
-    for (const key of new Set(keys)) {
+    const rules = [...new Set(keys)].map(async (key): Promise<[string, Rule]> => {
       const params = { key, organization: component.organization };
       const { rule } = (await this.get("api/rules/show", params)) as {
         rule: { name: string; htmlDesc?: string };
       };
-      rules.set(key, { name: rule.name, text: htmlToText(rule.htmlDesc ?? "") });
-    }
-    return rules;
+      return [key, { name: rule.name, text: htmlToText(rule.htmlDesc ?? "") }];
+    });
+    return new Map(await Promise.all(rules));
   }
 }
 

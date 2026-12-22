@@ -1,19 +1,9 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { basename } from "node:path";
-import type { Redact } from "../platform/redact.ts";
-
-interface Message {
-  text: string;
-  /** "channel" starts or leaves the thread, "both" also shows a thread reply in the channel. */
-  place: "channel" | "thread" | "both";
-  /** An image to upload into the thread. */
-  file?: string;
-  sent: boolean;
-}
+import type { SlackMessage } from "../domain/slack-message.ts";
+import { type Redact, redactDeep } from "../platform/redact.ts";
 
 interface Outbox {
-  thread: string | null;
-  messages: Message[];
+  messages: (SlackMessage & { sent: boolean })[];
 }
 
 export class SlackError extends Error {}
@@ -51,54 +41,25 @@ export class SlackClient {
     this.baseUrl = baseUrl;
   }
 
-  private call(method: string, body: BodyInit, type: string): Promise<Record<string, unknown>> {
-    return callSlack(this.token, method, body, type, this.baseUrl);
-  }
-
-  /** Returns the message's id, which is also the name of its thread. */
-  async post(text: string, thread: string | null, alsoInChannel = false): Promise<string> {
-    const answer = await this.call(
+  async post({ text, blocks }: SlackMessage): Promise<void> {
+    await callSlack(
+      this.token,
       "chat.postMessage",
       JSON.stringify({
         channel: this.channel,
         text,
+        ...(blocks.length > 0 ? { blocks } : {}),
         unfurl_links: false,
         unfurl_media: false,
-        ...(thread ? { thread_ts: thread, reply_broadcast: alsoInChannel } : {}),
       }),
       "application/json; charset=utf-8",
-    );
-    return String(answer.ts);
-  }
-
-  async upload(file: string, title: string, thread: string | null): Promise<void> {
-    const form = "application/x-www-form-urlencoded";
-    const bytes = readFileSync(file);
-    const size = { filename: basename(file), length: String(bytes.length) };
-    const place = await this.call("files.getUploadURLExternal", new URLSearchParams(size), form);
-    const response = await fetch(String(place.upload_url), {
-      method: "POST",
-      body: new Uint8Array(bytes),
-      signal: AbortSignal.timeout(60_000),
-    });
-    if (!response.ok) throw new SlackError(`Slack refused the file: status ${response.status}`);
-    await this.call(
-      "files.completeUploadExternal",
-      new URLSearchParams({
-        files: JSON.stringify([{ id: place.file_id, title }]),
-        channel_id: this.channel,
-        ...(thread ? { thread_ts: thread } : {}),
-      }),
-      form,
+      this.baseUrl,
     );
   }
 }
 
-/**
- * Keeps every message in a file until Slack has it. Slack being down never stops the night, and a
- * restart goes on in the same thread.
- */
-export class SlackThread {
+/** Keeps every message in a file until Slack has it. Slack being down never stops the night. */
+export class SlackOutbox {
   private readonly box: Outbox;
   private readonly file: string;
   private readonly client: SlackClient | null;
@@ -119,7 +80,7 @@ export class SlackThread {
     this.onProblem = onProblem;
     this.box = existsSync(file)
       ? (JSON.parse(readFileSync(file, "utf8")) as Outbox)
-      : { thread: null, messages: [] };
+      : { messages: [] };
   }
 
   private save(): void {
@@ -127,15 +88,10 @@ export class SlackThread {
     renameSync(`${this.file}.tmp`, this.file);
   }
 
-  /** `text` is Slack markup. Anything from outside must have gone through `escapeSlack`. */
-  add(text: string, place: Message["place"], file?: string): void {
+  /** Anything from outside in the message must have gone through `escapeSlack`. */
+  add(message: SlackMessage): void {
     if (!this.client) return;
-    this.box.messages.push({
-      text: this.redact(text),
-      place,
-      sent: false,
-      ...(file ? { file } : {}),
-    });
+    this.box.messages.push({ ...(redactDeep(message, this.redact) as SlackMessage), sent: false });
     this.save();
     void this.flush();
   }
@@ -155,8 +111,7 @@ export class SlackThread {
     for (const message of this.box.messages) {
       if (message.sent) continue;
       try {
-        if (message.file) await this.client.upload(message.file, message.text, this.box.thread);
-        else await this.send(this.client, message);
+        await this.client.post(message);
         message.sent = true;
         this.save();
         this.lastProblem = "";
@@ -164,25 +119,8 @@ export class SlackThread {
         const problem = (error as Error).message;
         if (problem !== this.lastProblem) this.onProblem(problem);
         this.lastProblem = problem;
-        // A lost picture must not hold back the messages after it.
-        if (message.file) {
-          message.sent = true;
-          this.save();
-          continue;
-        }
         return;
       }
     }
-  }
-
-  private async send(client: SlackClient, message: Message): Promise<void> {
-    const { thread } = this.box;
-    const id = await client.post(
-      message.text,
-      message.place === "channel" ? null : thread,
-      message.place === "both",
-    );
-    // The first message of the night starts the thread.
-    if (thread === null) this.box.thread = id;
   }
 }

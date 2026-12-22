@@ -1,11 +1,15 @@
 import { ruleName } from "../domain/issue.ts";
-import type { Job } from "../domain/job.ts";
+import { type Job, placeOf } from "../domain/job.ts";
 import type { Decision, Plan } from "../domain/plan.ts";
 import { oneLine } from "../platform/redact.ts";
 import { plainMarkdown } from "./format.ts";
 
+/** The link to one issue. Also how a later night sees that a pull request takes care of it. */
+export const issueLink = (project: string, key: string): string =>
+  `https://sonarcloud.io/project/issues?id=${encodeURIComponent(project)}&open=${encodeURIComponent(key)}`;
+
 export const prTitle = (job: Job): string =>
-  oneLine(`fix: ${ruleName(job.rule)} in ${job.path}`).slice(0, 200);
+  oneLine(`fix: ${ruleName(job.rule)} in ${placeOf(job.paths)}`).slice(0, 200);
 
 export function prBody(input: {
   job: Job;
@@ -15,8 +19,6 @@ export function prBody(input: {
   project: string;
 }): string {
   const { job, plan, decision, review, project } = input;
-  const link = (key: string) =>
-    `https://sonarcloud.io/project/issues?id=${encodeURIComponent(project)}&open=${encodeURIComponent(key)}`;
   const note = decision
     ? [
         `- **Changed:** ${plainMarkdown(decision.changed)}`,
@@ -31,7 +33,8 @@ export function prBody(input: {
     "## SonarQube issues",
     "",
     ...job.issues.map(
-      (i) => `- [line ${i.line ?? 1}](${link(i.key)}): ${plainMarkdown(i.message)}`,
+      (i) =>
+        `- [${plainMarkdown(i.path)}, line ${i.line ?? 1}](${issueLink(project, i.key)}): ${plainMarkdown(i.message)}`,
     ),
     "",
     "## Tirion's note",
@@ -44,7 +47,7 @@ export function prBody(input: {
     `- Reviewer: ${plainMarkdown(review)}`,
     "- Skeptic: found no case that breaks it.",
     "",
-    "Made by Debt Crew. Tirion wrote the change.",
+    "Made by Nocturnal Workers. Tirion wrote the change.",
     "",
   ].join("\n");
 }

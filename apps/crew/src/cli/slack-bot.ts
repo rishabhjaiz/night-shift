@@ -8,7 +8,7 @@ import {
   SlackCommands,
 } from "../integrations/slack-commands.ts";
 import { loadQueue, type Queue } from "../night/queue.ts";
-import { createRedactor, oneLine, type Redact } from "../platform/redact.ts";
+import { createRedactor, oneLine, type Redact, redactDeep } from "../platform/redact.ts";
 import {
   changedAnswer,
   helpAnswer,
@@ -37,8 +37,7 @@ export async function answerCommand(command: SlackCommand, deps: BotDeps): Promi
     return { text: "I only listen in the crew's own channel." };
   }
   try {
-    const { text, forAll } = await answer(command, deps);
-    return { text: deps.redact(text), ...(forAll ? { forAll } : {}) };
+    return redactDeep(await answer(command, deps), deps.redact) as SlackAnswer;
   } catch (error) {
     return { text: `That didn't work. ${escapeSlack(deps.redact((error as Error).message))}` };
   }
@@ -49,7 +48,7 @@ async function answer({ text, user }: SlackCommand, deps: BotDeps): Promise<Slac
   const [what = "", name = "", ...rest] = text.trim().split(/\s+/);
   if (what === "status") {
     const night = deps.night();
-    return { text: statusAnswer(night?.state ?? null, night?.running === true) };
+    return statusAnswer(night?.state ?? null, night?.running === true);
   }
   if (what === "settings") {
     return { text: settingsAnswer(file, readSettings(file, folder).source) };

@@ -51,7 +51,7 @@ export async function createSandbox(
   // Docker reads this one instead of the target's own .dockerignore, which could leave files out.
   await writeFile(`${file}.dockerignore`, ".git\n");
   const hash = createHash("sha256").update(`${target.repo}\n${code.commit}\n${dockerfile}`);
-  const image = `debt-crew:${hash.digest("hex").slice(0, 16)}`;
+  const image = `nocturnal-workers:${hash.digest("hex").slice(0, 16)}`;
   const build = await run("docker", ["build", "--file", file, "--tag", image, code.dir], {
     env: dockerEnv(),
     timeoutMs: INSTALL_MS,
@@ -62,7 +62,7 @@ export async function createSandbox(
 
   return {
     async test(command, filesDir) {
-      const name = `debt-crew-${randomUUID()}`;
+      const name = `nocturnal-workers-${randomUUID()}`;
       const ran = await run("docker", runArgs(name, image, command, filesDir), {
         env: dockerEnv(),
         timeoutMs: TEST_MS,

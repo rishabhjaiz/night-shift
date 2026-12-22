@@ -1,0 +1,30 @@
+.none {
+  color: var(--soft);
+}
+.night {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.night > li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  padding: 18px 22px;
+  border-radius: var(--round);
+  background: var(--card);
+}
+.night > li[data-kind="break"] {
+  border: 1px dashed var(--work);
+  background: none;
+}
+.night > li > time,
+.break {
+  color: var(--soft);
+  line-height: 24px;
+}
+@media (max-width: 720px) {
+  .night > li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}

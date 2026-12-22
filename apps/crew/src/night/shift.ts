@@ -12,7 +12,7 @@ import { budgetModels, type Models, realModels, type Trouble } from "../agents/m
 import { writeWords } from "../agents/reporter.ts";
 import type { Config } from "../config/config.ts";
 import { ruleName } from "../domain/issue.ts";
-import type { Job } from "../domain/job.ts";
+import { type Job, placeOf } from "../domain/job.ts";
 import {
   type JobRecord,
   type NightState,
@@ -24,18 +24,13 @@ import {
 } from "../domain/night.ts";
 import type { Sandbox } from "../integrations/docker.ts";
 import type { GitHub } from "../integrations/github.ts";
-import { type SlackClient, SlackThread } from "../integrations/slack.ts";
+import { type SlackClient, SlackOutbox } from "../integrations/slack.ts";
 import type { SonarClient } from "../integrations/sonar.ts";
 import { createTirion, type Tirion } from "../integrations/tirion.ts";
 import { type Exec, exec, stopLeftover } from "../platform/exec.ts";
 import { type Redact, redactDeep } from "../platform/redact.ts";
 import { reportMarkdown } from "../reporting/report.ts";
-import {
-  jobMessage,
-  restartMessage,
-  startMessage,
-  summaryMessage,
-} from "../reporting/slack-messages.ts";
+import { startMessage, summaryMessage } from "../reporting/slack-messages.ts";
 import { readJson, SafeFiles } from "../storage/files.ts";
 import { RunLog, readEvents } from "../storage/run-log.ts";
 import { StateFile } from "../storage/state-file.ts";
@@ -78,7 +73,7 @@ export class Shift {
   private readonly target: Target;
   private readonly log: RunLog;
   private readonly files: SafeFiles;
-  private readonly slack: SlackThread;
+  private readonly slack: SlackOutbox;
   private readonly tirion: Tirion;
   private readonly gateTimes: GateTimes;
   private readonly pauses: Pauses;
@@ -93,7 +88,7 @@ export class Shift {
     this.run = deps.run ?? exec;
     this.log = new RunLog(deps.runDir, deps.redact);
     this.files = new SafeFiles(deps.redact);
-    this.slack = new SlackThread(
+    this.slack = new SlackOutbox(
       join(deps.runDir, "slack.json"),
       deps.slack,
       deps.redact,
@@ -115,7 +110,7 @@ export class Shift {
   }
 
   private readonly note: Note = (agent, type, message, job, data) => {
-    const subject = job ? `${job.path} ${ruleName(job.rule)}` : "";
+    const subject = job ? `${placeOf(job.paths)} ${ruleName(job.rule)}` : "";
     const about = job ? { job: job.id, subject } : {};
     this.log.add({ agent, type, message, ...about, ...(data === undefined ? {} : { data }) });
     this.deps.onLine?.(`${agent.padEnd(9)} ${subject ? `${subject}  ` : ""}${message}`);
@@ -123,11 +118,6 @@ export class Shift {
 
   private path(...parts: string[]): string {
     return join(this.deps.runDir, ...parts);
-  }
-
-  /** Adds a picture of the dashboard to tonight's thread. */
-  sendPicture(file: string, title: string): void {
-    this.slack.add(title, "thread", file);
   }
 
   /** Works until the night is over. With `once`, until one job was handed to Tirion. */
@@ -177,7 +167,6 @@ export class Shift {
       state.stopReason = reason;
     });
     this.note("crew", "stop", `Stopping: ${reason}`);
-    if (/budget|limit/.test(reason)) this.slack.add(`*Limit reached:* ${reason}`, "both");
   }
 
   private async start(stateFile: string): Promise<void> {
@@ -187,7 +176,11 @@ export class Shift {
       throw new Error(`Your GitHub login may not push to ${config.target.repo}`);
     }
     const queue = await loadQueue(config, sonar);
-    this.note("sonar", "queue", `${queue.total} open issues match, in ${queue.jobs.length} jobs`);
+    this.note(
+      "sonar",
+      "queue",
+      `${queue.total} open issues match, in ${queue.jobs.length} batches`,
+    );
     const { gate } = await sonar.mainState(project);
     const before = { open: await sonar.openCount(project), gate };
     await this.target.refresh();
@@ -205,7 +198,7 @@ export class Shift {
     });
     this.state = new StateFile(stateFile, night);
     this.useModels();
-    this.slack.add(startMessage(config, queue.total, queue.jobs.length), "channel");
+    this.slack.add(startMessage(config, queue.total, queue.jobs.length));
   }
 
   private async goOn(state: StateFile): Promise<void> {
@@ -226,9 +219,6 @@ export class Shift {
     const also = stopped > 0 ? ". Stopped the Tirion run that was left over" : "";
     this.note("crew", "restart", `Continued after a stop${also}`, undefined, restart);
     this.useModels();
-    if (this.deps.config.slack?.updates !== "summary_only") {
-      this.slack.add(restartMessage(restart), "thread");
-    }
   }
 
   private useModels(): void {
@@ -349,13 +339,10 @@ export class Shift {
       endedAt: Date.now(),
     });
     // An error before the Planner chose has no job to put it on.
-    const nobody: Job = { id: "", path: "", rule: "", severity: "INFO", issues: [] };
+    const nobody: Job = { id: "", paths: [], rule: "", severity: "INFO", issues: [] };
     const job = finished(open ?? newRecord(nobody, {}));
-    if (open) {
+    if (open)
       this.note("crew", outcome, `${outcome}: ${why.slice(0, 400)}`, job, { tries: job.tries });
-      // In the outbox before it is saved as done: a crash in between can repeat a message, not lose it.
-      this.tellAbout(job);
-    }
     this.state.update((state) => {
       state.turnActive = false;
       const at = state.jobs.findLastIndex((item) => item.outcome === null);
@@ -364,17 +351,6 @@ export class Shift {
     if (job.mergeSha) this.target.mainMoved();
     if (open) await rm(this.path("jobs", job.id, "copy"), { recursive: true, force: true });
     return job;
-  }
-
-  private tellAbout(job: JobRecord): void {
-    const updates = this.deps.config.slack?.updates;
-    const problem = job.outcome === "needs-you" || job.outcome === "error";
-    if (updates === "every_job" || (updates === "problems_only" && problem)) {
-      this.slack.add(jobMessage(job), "thread");
-    }
-    const { mergingStopped } = this.state.value;
-    if (mergingStopped && job.mergeSha)
-      this.slack.add(`*No more merges tonight:* ${mergingStopped}`, "both");
   }
 
   private async end(): Promise<void> {
@@ -398,7 +374,7 @@ export class Shift {
     });
     this.files.text(this.path("report.md"), reportMarkdown(this.state.value, words));
     this.note("reporter", "report", words.headline);
-    this.slack.add(summaryMessage(this.state.value, words), "channel");
+    this.slack.add(summaryMessage(this.state.value, words));
     await this.slack.flush();
     if (this.slack.waiting > 0) {
       this.note("slack", "warning", `${this.slack.waiting} messages could not be sent`);

@@ -1,13 +1,15 @@
-import type { Run } from "@debt-crew/contract";
-import { useEffect, useState } from "react";
-import { RunHeader } from "../components/header/RunHeader.tsx";
-import { IssueList } from "../components/issues/IssueList.tsx";
+import type { Run } from "@nocturnal-workers/contract";
+import { useEffect } from "react";
 import { EventLog } from "../components/log/EventLog.tsx";
+import { RunLimits } from "../components/settings/RunLimits.tsx";
 import { RunSettings } from "../components/settings/RunSettings.tsx";
-import { Timeline } from "../components/timeline/Timeline.tsx";
-import { Body, Note, Page, Problem } from "../components/ui/Page.tsx";
+import { Night } from "../components/story/Night.tsx";
+import { TimeSpent } from "../components/story/TimeSpent.tsx";
+import { Card } from "../components/ui/Card.tsx";
+import { Note, Page, Problem } from "../components/ui/Page.tsx";
 import { useNow } from "../hooks/useNow.ts";
 import { clock, shortDay } from "../lib/format.ts";
+import { headline, opening } from "../lib/story.ts";
 import styles from "./RunPage.module.css";
 
 type Props = Readonly<{ name: string; run: Run | null; failed: boolean }>;
@@ -25,21 +27,15 @@ export function RunPage({ name, run, failed }: Props) {
   return (
     <Page tab="runs" title={`${shortDay(startedAt)}, ${clock(startedAt)}`}>
       {failed && <Problem>The crew does not answer. This is the last known state.</Problem>}
-      <Body>
-        <RunView run={run} />
-      </Body>
+      <RunView run={run} />
     </Page>
   );
 }
 
 function RunView({ run }: Readonly<{ run: Run }>) {
-  const { jobs, segments, restarts, events, settings } = run.details;
+  const { segments, events, settings } = run.details;
   const { startedAt, endedAt } = run.summary;
   const end = useNow(endedAt);
-  /** Undefined until someone opens or closes an issue. Until then, the newest one is open. */
-  const [chosen, setChosen] = useState<string | null>();
-  const newest = jobs.findLast((job) => job.tries > 0)?.id;
-  const open = chosen === undefined ? newest : chosen;
 
   useEffect(() => {
     // Not returned: in new browsers this gives a promise, and React would take it for a clean-up.
@@ -47,23 +43,23 @@ function RunView({ run }: Readonly<{ run: Run }>) {
   }, []);
 
   return (
-    <>
-      <RunHeader run={run} end={end} />
-      {segments.length > 0 && (
-        <Timeline
-          segments={segments}
-          restarts={restarts}
-          start={startedAt}
-          end={end}
-          openJob={jobs.find((job) => job.id === open) ?? null}
-          onOpen={setChosen}
-        />
-      )}
-      <div className={styles.desk}>
-        <IssueList run={run} open={open ?? null} onOpen={setChosen} />
-        <RunSettings text={settings} />
-      </div>
-      <EventLog events={events} />
-    </>
+    <div className={styles.run}>
+      <Card>
+        <h2 className={styles.result}>{headline(run.summary, endedAt === null)}</h2>
+        <p className={styles.opening}>{opening(run)}</p>
+        <TimeSpent segments={segments} />
+      </Card>
+      <Night run={run} />
+      <Card>
+        <details>
+          <summary>Limits and settings</summary>
+          <RunLimits details={run.details} time={end - startedAt} />
+          <RunSettings text={settings} />
+        </details>
+      </Card>
+      <Card>
+        <EventLog events={events} />
+      </Card>
+    </div>
   );
 }

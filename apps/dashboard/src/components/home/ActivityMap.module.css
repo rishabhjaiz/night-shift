@@ -1,0 +1,31 @@
+.map {
+  width: 100%;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+.map th {
+  width: 74px;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+.map td {
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  background: var(--page);
+}
+.map i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--ink);
+}
+.times {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 4px 0 82px;
+  color: var(--soft);
+  font-size: 12px;
+}

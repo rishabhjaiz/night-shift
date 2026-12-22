@@ -1,12 +1,16 @@
-.desk {
+.run {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 40px;
-  align-items: start;
-  margin-top: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 980px;
 }
-@media (max-width: 1180px) {
-  .desk {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.result {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.opening {
+  max-width: 68ch;
+  margin: 8px 0 26px;
+  color: var(--soft);
+  font-size: 15px;
 }

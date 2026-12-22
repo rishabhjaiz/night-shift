@@ -20,6 +20,7 @@ interface FakePr {
   branch: string;
   draft: boolean;
   mergeSha: string | null;
+  closed?: boolean;
 }
 
 /** A GitHub, a SonarQube and a Slack in one server. What the crew does to them can be read afterwards. */
@@ -35,12 +36,13 @@ export class World {
   /** Files of every commit, by commit. */
   commits = new Map<string, unknown>();
   mainSha = "base";
-  posts: { text: string; thread_ts?: string; reply_broadcast?: boolean }[] = [];
+  posts: { text: string; blocks: object[] }[] = [];
   requests: string[] = [];
   /** Changed by tests. */
   ci: (sha: string) => "success" | "failure" = () => "success";
   gate: (prNumber: number, sha: string) => "OK" | "ERROR" = () => "OK";
   mainGate = "OK";
+  ciOnMain = true;
   closesIssues = true;
   slackDown = false;
   /** The next request like this does its work, but the answer gets lost. */
@@ -135,10 +137,11 @@ export class World {
   private show(pr: FakePr) {
     return {
       number: pr.number,
+      body: pr.body,
       html_url: `https://github.test/me/app/pull/${pr.number}`,
       node_id: `node-${pr.number}`,
       draft: pr.draft,
-      state: pr.mergeSha ? "closed" : "open",
+      state: pr.mergeSha || pr.closed ? "closed" : "open",
       merged_at: pr.mergeSha ? "2026-12-23T00:00:00Z" : null,
       merge_commit_sha: pr.mergeSha,
       head: { sha: this.branches.get(pr.branch), ref: pr.branch },
@@ -173,7 +176,10 @@ export class World {
       const head = url.searchParams.get("head")?.replace("me:", "");
       const open = url.searchParams.get("state") === "open";
       return this.prs
-        .filter((item) => (head ? item.branch === head : true) && !(open && item.mergeSha))
+        .filter(
+          (item) =>
+            (head ? item.branch === head : true) && !(open && (item.mergeSha || item.closed)),
+        )
         .map((item) => this.show(item));
     }
     if (path === "POST /pulls") {
@@ -192,20 +198,22 @@ export class World {
     if (what === "POST /graphql") return { data: {} };
     if (path.includes("/check-runs")) {
       const sha = path.split("/")[2] ?? "";
+      if (sha.startsWith("merge") && !this.ciOnMain) return { check_runs: [] };
       const run = { id: 7, name: "test", status: "completed", app: { slug: "github-actions" } };
       return { check_runs: [{ ...run, conclusion: this.ci(sha) }] };
     }
     if (path.startsWith("GET /compare/")) return { status: "behind" };
     if (!pr) return null;
-    if (path.startsWith("PATCH")) pr.body = body.body;
+    if (path.startsWith("PATCH")) {
+      if (body.state === "closed") pr.closed = true;
+      else pr.body = body.body;
+    }
     if (path.startsWith("PUT")) {
       if (body.sha !== this.branches.get(pr.branch)) return null;
       pr.mergeSha = `merge${pr.number}`;
       this.mainSha = pr.mergeSha;
-      const fixed = this.issues.find(
-        (i) => pr.title === `fix: ${i.rule.split(":")[1]} in ${i.path}`,
-      );
-      if (fixed && this.closesIssues) this.closed.add(fixed.key);
+      const fixed = this.issues.filter((i) => pr.body.includes(`open=${i.key})`));
+      for (const { key } of this.closesIssues ? fixed : []) this.closed.add(key);
       return { sha: pr.mergeSha };
     }
     return this.show(pr);
@@ -249,7 +257,7 @@ export function fakeModels(answers: Answers = {}, calls: string[] = []) {
         usage,
       });
       if (agentId === "planner") {
-        const ids = [...new Set(prompt.match(/s\d-[0-9a-f]{8}/g) ?? [])];
+        const ids = [...new Set(prompt.match(/s\d+-[0-9a-f]{8}/g) ?? [])];
         const pick = answers.plan ?? (([job = ""]) => ({ job, action: "fix" }));
         const plan = pick(ids, call);
         if (typeof plan === "string") return say(plan);
@@ -291,7 +299,7 @@ export function makeNight(options: NightOptions): Shift {
   const { baseUrl, runDir, origin, local = false, tasks = [] } = options;
   const config = testConfig();
   config.merge = "when_green";
-  config.slack = { channel: "C0123456780", updates: "every_job" };
+  config.slack = { channel: "C0123456780" };
   options.config?.(config);
   return new Shift({
     config,
@@ -302,7 +310,7 @@ export function makeNight(options: NightOptions): Shift {
     slack: local ? null : new SlackClient("token", config.slack?.channel ?? "", baseUrl),
     redact: createRedactor({}, "/nowhere"),
     cloneUrl: `file://${origin}`,
-    gateTimes: { pollMs: 1, startMs: 50, limitMs: 400 },
+    gateTimes: { pollMs: 1, startMs: 50, limitMs: 400, mainStartMs: 20 },
     pauses: { outage: [1, 1], error: [1] },
     sandbox: {
       test: async (command, filesDir) =>

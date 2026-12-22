@@ -13,10 +13,10 @@ const MAX_ASKS = 3;
 /** Tries to prove that an approved change is wrong. Returns the case that breaks it, or null. */
 export async function askSkeptic(
   provider: ModelProvider,
-  input: { job: Job; plan: Plan; diff: string; file: string },
+  input: { job: Job; plan: Plan; diff: string; after: string },
   trace?: TraceSink,
 ): Promise<string | null> {
-  const { job, plan, diff, file } = input;
+  const { job, plan, diff, after } = input;
   let reply = "";
   const verifier = createModelAdversarialVerifier({
     // Omega's default lets a change through when the Skeptic itself fails.
@@ -40,13 +40,13 @@ export async function askSkeptic(
   });
   const claim = {
     task: [
-      `Fix the SonarQube rule ${job.rule} in ${job.path} without changing behaviour.`,
+      `Fix the SonarQube rule ${job.rule} in ${job.paths.join(", ")} without changing behaviour.`,
       `Change: ${plan.change}`,
       `Must stay the same: ${plan.must_stay_the_same}`,
       "Refuse only for a real defect, and name one concrete input or call that now gives a wrong result, or an issue that is still there. Doubt without such a case is no reason to refuse.",
     ].join("\n"),
     claimedSolution: `The change:\n${cut(diff)}`,
-    evidence: `All existing tests and the lint pass with this change. The file after the change:\n${cut(file)}`,
+    evidence: `All existing tests and the lint pass with this change. After the change:\n${after}`,
   };
   for (let attempt = 0; attempt < MAX_ASKS; attempt++) {
     reply = "";

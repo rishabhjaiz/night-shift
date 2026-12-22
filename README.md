@@ -1,10 +1,12 @@
-# Debt Crew
+<img src="apps/dashboard/public/logo.svg" width="72" alt="An owl with a hard hat">
+
+# Nocturnal Workers
 
 A night shift for technical debt. You choose which SonarQube issues matter, and a team of agents fixes them while you sleep. In the morning, Slack tells you what happened.
 
 ## How it works
 
-1. **SonarQube** gives the issues that match your filters. One job is one file and one rule, with at most 10 issues.
+1. **SonarQube** gives the issues that match your filters. A job is a batch: one rule, in up to 5 files, with at most 10 issues. One pull request fixes the batch, and a rule is finished before the next one starts.
 2. The **Planner** picks the next job and writes a brief. It may leave a false alarm alone, and says why.
 3. **Tirion** changes the code in its own copy. Its reasoning is saved.
 4. **Checks** without AI: size, protected files, and your tests and lint in Docker.
@@ -14,7 +16,9 @@ A night shift for technical debt. You choose which SonarQube issues matter, and 
 8. If you allow it, the pull request is **merged**. Then SonarQube has to confirm that the issues are closed on `main`.
 9. The next job starts, until no issues are left, the time is up or a limit is reached. The **Reporter** then writes the words of the morning report.
 
-If any check says no, Tirion gets the reason and tries again, 2 more times by default. After that the job is marked **Needs you**. The Planner, Reviewer, Skeptic and Reporter are Omega agents. Plain code decides the order, the limits and what counts as passed.
+If any check says no, Tirion gets the reason and tries again, 2 more times by default. A batch that still fails is split, and each file is tried alone. A single file that still fails is marked **Needs you**. The Planner, Reviewer, Skeptic and Reporter are Omega agents. Plain code decides the order, the limits and what counts as passed.
+
+Two rules are risky, because the tests can miss a wrong fix: `S2871` (sorting) and `S9383` (promises). They come last, one file at a time, and the crew never merges them. You do.
 
 The full design is in [SPEC.md](SPEC.md).
 
@@ -31,7 +35,9 @@ cp tonight.example.yml tonight.yml
 
 `npm run build` builds the dashboard. Put your keys in `.env`, and your repo, filters and limits in `tonight.yml`. GitHub uses your `gh` login, or `GITHUB_TOKEN` if you set it.
 
-For Slack, create an app with the bot permissions `chat:write` and `files:write`, invite it to your channel, put its token in `.env` and the channel ID in `tonight.yml`.
+For Slack, create an app with the bot permission `chat:write`, invite it to your channel, put its token in `.env` and the channel ID in `tonight.yml`. For the app's picture, use [`assets/slack-icon.png`](assets/slack-icon.png).
+
+Slack gets two messages per night: one when the crew starts, and the full status report when it is done.
 
 To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack.com/apps):
 
@@ -45,14 +51,14 @@ To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack
 |---|---|
 | `npm run crew -- --preview` | Shows the matching issues and jobs. Changes nothing |
 | `npm run crew -- --one` | Fixes one job on this computer. Pushes nothing |
-| `npm run slack:test` | Sends one test message |
+| `npm run slack:test` | Sends the report of the last night as a test message |
 | `npm run slack:bot` | Answers `/crew` commands in Slack, until you stop it |
 | `npm run crew` | **The night.** Opens pull requests, and merges them if `merge: when_green` is set |
 | `npm run crew -- --resume` | Goes on after a crash or a stop, from the last finished step |
 | `npm run dashboard` | Shows the open SonarQube issues, your saved runs and the morning briefs in your browser |
 | `npm run runs:add` | Checks finished nights for keys and private paths, and stages them for a git commit |
 
-The dashboard has three pages: **Issues** lists what SonarQube finds with your filters and how the crew's last try went, **Runs** shows each night step by step, and **Morning brief** sums a night up. Issues and runs also work while a night is running.
+The dashboard has four pages: **Dashboard** shows the last night and the open issues at a glance, **Issues** groups what SonarQube finds by rule and says how the crew's last try went, **Runs** shows each night step by step, and **Morning brief** sums a night up. Issues and runs also work while a night is running.
 
 While the crew works, its dashboard is on `http://127.0.0.1:4310`. With a `screenshots` section in `tonight.yml`, a picture of it is saved at a fixed interval, if Chrome is installed.
 
@@ -82,13 +88,14 @@ Everything lands in `runs/<time>/`:
 
 ## How it stays safe
 
+- A pull request may only change the files of its batch, at most 100 lines.
 - Without `merge: when_green`, nothing is merged. With it, only after CI and SonarQube passed on exactly that commit.
 - If `main` breaks after a merge, the crew stops merging for the night.
 - Tirion works in a separate copy without a remote, and gets no keys and no GitHub login.
 - The target's own code runs only in Docker, without network after the install.
 - Changes to tests, settings, lock files and GitHub workflows are refused, and so are comments that switch a rule off.
 - The limits on time, Omega dollars and Tirion runs are saved before each call, so a crash can't reset them.
-- Slack can only change filters, merging, limits and messages, and only from the channel in `tonight.yml`. The target repo and its commands can only be changed in the file. Everyone in that channel can use `/crew`.
+- Slack can only change filters, merging, limits and how often pictures are taken, and only from the channel in `tonight.yml`. The target repo and its commands can only be changed in the file. Everyone in that channel can use `/crew`.
 - Known keys, token shapes and your home folder path are removed from the log, reasoning, traces, Slack messages and pull requests.
 
 ## How the code is built

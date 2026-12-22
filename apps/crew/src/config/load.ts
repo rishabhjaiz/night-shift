@@ -53,7 +53,6 @@ export function parseConfig(source: string): Config {
     const slack = root.section("slack");
     config.slack = {
       channel: slack.text("channel", /^[CGD][A-Z0-9]{8,}$/, "must be a channel ID such as C0…"),
-      updates: slack.choice("updates", ["every_job", "problems_only", "summary_only"], "every_job"),
     };
     slack.end();
   }
@@ -61,7 +60,6 @@ export function parseConfig(source: string): Config {
     const shots = root.section("screenshots");
     config.screenshots = {
       everyMs: durationMs(shots.text("every", DURATION, DURATION_HINT)),
-      toSlack: shots.choice("to_slack", ["yes", "no"], "no") === "yes",
     };
     shots.end();
   }

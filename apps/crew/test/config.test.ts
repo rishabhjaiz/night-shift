@@ -32,12 +32,12 @@ test("without a merge line the crew never merges", () => {
 
 test("slack is read when it is there", () => {
   const config = parseConfig(`${good}\nslack:\n  channel: C0ABCDEF12\n`);
-  assert.deepEqual(config.slack, { channel: "C0ABCDEF12", updates: "every_job" });
+  assert.deepEqual(config.slack, { channel: "C0ABCDEF12" });
 });
 
 test("screenshots are read when they are there", () => {
-  const config = parseConfig(`${good}\nscreenshots:\n  every: 30m\n  to_slack: yes\n`);
-  assert.deepEqual(config.screenshots, { everyMs: 1_800_000, toSlack: true });
+  const config = parseConfig(`${good}\nscreenshots:\n  every: 30m\n`);
+  assert.deepEqual(config.screenshots, { everyMs: 1_800_000 });
   fails(`${good}\nscreenshots:\n  every: often\n`, /screenshots\.every: must look like/);
 });
 
@@ -59,7 +59,7 @@ test("the settings file must be inside the folder", (t) => {
 });
 
 test("settings can be written as a tonight.yml again", () => {
-  const more = "\nslack:\n  channel: C0ABCDEF12\nscreenshots:\n  every: 90m\n  to_slack: yes\n";
+  const more = "\nslack:\n  channel: C0ABCDEF12\nscreenshots:\n  every: 90m\n";
   for (const source of [good, good + more]) {
     const config = parseConfig(source);
     assert.deepEqual(parseConfig(configText(config)), config);

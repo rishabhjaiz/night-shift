@@ -1,12 +1,10 @@
-.settings {
-  padding-left: 24px;
-  border-left: 1px solid var(--line);
-}
 .settings > p {
   color: var(--soft);
 }
 .yaml {
   margin-top: 12px;
+  columns: 2;
+  column-gap: 28px;
   font: var(--code);
 }
 .yaml div {
@@ -24,16 +22,6 @@
 }
 .yaml span {
   color: var(--soft);
-}
-@media (max-width: 1180px) {
-  .settings {
-    padding-left: 0;
-    border: 0;
-  }
-  .yaml {
-    columns: 2;
-    column-gap: 28px;
-  }
 }
 @media (max-width: 720px) {
   .yaml {

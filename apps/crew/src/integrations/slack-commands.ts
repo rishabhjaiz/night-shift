@@ -10,6 +10,8 @@ export interface SlackCommand {
 export interface SlackAnswer {
   /** Slack markup. Anything from outside must have gone through `escapeSlack`. */
   text: string;
+  /** Slack's Block Kit, for an answer that is more than text. */
+  blocks?: Record<string, unknown>[];
   /** Otherwise only the person who asked sees it. */
   forAll?: boolean;
 }
@@ -152,25 +154,25 @@ export class SlackCommands {
     socket.send(JSON.stringify({ envelope_id: id }));
     if (type !== "slash_commands") return;
     try {
-      const { text, forAll } = await this.options.answer({
+      const { forAll, ...message } = await this.options.answer({
         text: String(payload.text ?? ""),
         channel: String(payload.channel_id),
         user: String(payload.user_id),
       });
-      await this.reply(String(payload.response_url), text, forAll === true);
+      await this.reply(String(payload.response_url), message, forAll === true);
     } catch (error) {
       this.options.onProblem(`Slack: an answer was not sent: ${(error as Error).message}`);
     }
   }
 
-  private async reply(url: string, text: string, forAll: boolean): Promise<void> {
+  private async reply(url: string, message: SlackAnswer, forAll: boolean): Promise<void> {
     if (!url.startsWith(this.options.answerUrl ?? "https://hooks.slack.com/")) {
       throw new SlackError("the address for the answer is not Slack's");
     }
     const response = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json; charset=utf-8" },
-      body: JSON.stringify({ response_type: forAll ? "in_channel" : "ephemeral", text }),
+      body: JSON.stringify({ response_type: forAll ? "in_channel" : "ephemeral", ...message }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) throw new SlackError(`status ${response.status}`);

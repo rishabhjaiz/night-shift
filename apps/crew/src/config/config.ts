@@ -20,9 +20,9 @@ export interface Config {
   maxRepairTries: number;
   stopAfterMs: number;
   budget: { omegaUsd: number; tirionRuns: number };
-  slack?: { channel: string; updates: "every_job" | "problems_only" | "summary_only" };
+  slack?: { channel: string };
   /** Pictures of the dashboard, taken while the night runs. */
-  screenshots?: { everyMs: number; toSlack: boolean };
+  screenshots?: { everyMs: number };
 }
 
 export class ConfigError extends Error {}

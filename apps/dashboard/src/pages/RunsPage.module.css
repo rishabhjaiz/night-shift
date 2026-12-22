@@ -1,0 +1,21 @@
+.runs li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.runs a {
+  font-weight: 500;
+}
+.runs div > a {
+  text-decoration: none;
+}
+.runs div > a:hover {
+  text-decoration: underline;
+}
+.runs p {
+  color: var(--soft);
+  font-size: 13px;
+}

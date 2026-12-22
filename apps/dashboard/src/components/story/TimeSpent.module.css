@@ -1,0 +1,48 @@
+.spent h2 {
+  font-size: 14px;
+}
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  margin: 12px 0 14px;
+}
+.bar i {
+  flex-basis: 0;
+  min-width: 5px;
+  border-radius: 5px;
+}
+.spent [data-work] {
+  background: repeating-linear-gradient(-45deg, var(--stripe) 0 3px, var(--hover) 3px 7px);
+}
+.spent [data-work="Fixing"] {
+  background: var(--ink);
+}
+.spent [data-work="Testing on this computer"] {
+  background: var(--work);
+}
+.spent [data-work="Preparing and reviewing"] {
+  background: var(--mid);
+}
+.spent dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+.spent dl div {
+  display: flex;
+  gap: 8px;
+}
+.spent dt {
+  color: var(--soft);
+}
+.spent dt i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 3px;
+}
+.spent dd {
+  font-weight: 600;
+}

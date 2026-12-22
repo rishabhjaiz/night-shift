@@ -3,7 +3,8 @@
  * crew ends up in the browser. The server's answers are checked against these when it compiles.
  */
 
-export type Outcome = "closed" | "merged" | "ready" | "fixed" | "needs-you" | "error";
+/** `split`: a job with several files failed, and each file got a job of its own. */
+export type Outcome = "closed" | "merged" | "ready" | "fixed" | "needs-you" | "split" | "error";
 
 /** Who can be at work. Each has its own row in the timeline. */
 export type Lane = "planner" | "tirion" | "checks" | "reviewer" | "skeptic" | "gate";
@@ -21,7 +22,8 @@ export interface Segment {
 
 export interface RunJob {
   id: string;
-  path: string;
+  /** All with the same rule. Never empty. */
+  paths: string[];
   rule: string;
   severity: string;
   /** SonarQube's keys. */
@@ -43,6 +45,8 @@ export interface RunSummary {
   /** It came to its end and has a morning brief. A run that was cut off has none. */
   finished: boolean;
   outcomes: (Outcome | null)[];
+  /** How many issues were fixed. A job can have several. */
+  fixed: number;
 }
 
 export interface RunEvent {
@@ -83,7 +87,7 @@ export interface RunsAnswer {
   run: Run | null;
 }
 
-/** How the crew's latest work on a job ended. */
+/** How the crew's latest work on an issue ended. */
 export interface JobResult {
   run: string;
   running: boolean;
@@ -91,15 +95,26 @@ export interface JobResult {
   pr: { number: number; url: string } | null;
 }
 
-/** Issues with the same rule in the same file. The crew fixes them together. */
-export interface OpenJob {
-  id: string;
+/** The open issues of one rule in one file. */
+export interface OpenFile {
   path: string;
-  rule: string;
-  severity: string;
   issues: { key: string; line: number | null; message: string }[];
-  /** Null when the crew never worked on it. */
+  /** Null when the crew never worked on them. */
   last: JobResult | null;
+}
+
+/** One kind of mistake. The crew works on one rule at a time. */
+export interface OpenRule {
+  /** Such as `typescript:S7773`. */
+  key: string;
+  /** SonarQube's own title. Empty when it could not be read. */
+  name: string;
+  severity: string;
+  /** The crew never merges fixes for this rule by itself. */
+  risky: boolean;
+  /** How many jobs the crew makes of it. */
+  batches: number;
+  files: OpenFile[];
 }
 
 export interface OpenIssues {
@@ -111,7 +126,8 @@ export interface OpenIssues {
   skipped: number;
   /** When SonarQube was asked. */
   readAt: number;
-  jobs: OpenJob[];
+  /** In the order the crew works on them. */
+  rules: OpenRule[];
 }
 
 /** `GET /api/issues`. With a problem, the list is the last known one. */

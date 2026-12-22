@@ -1,20 +1,19 @@
-/* Neutral greys, and one blue for what is chosen. Light or dark, like the rest of the computer. */
+/* Only greys. What is important is darker, not coloured. Light or dark, like the rest of the computer. */
 :root {
   color-scheme: light dark;
 
-  --page: light-dark(#fff, #111112);
-  --side: light-dark(#f7f7f8, #0b0b0c);
-  --hover: light-dark(#f2f2f4, #1a1a1c);
-  --current: light-dark(#e9e9ec, #232326);
-  --line: light-dark(#e6e6e9, #252528);
-  --ink: light-dark(#1b1b1f, #ececef);
-  --soft: light-dark(#66666f, #9a9aa4);
-  --work: light-dark(#c3c3cb, #4a4a52);
-  --blue: light-dark(#3f62d6, #7c98f5);
-  --red: light-dark(#c4321c, #f2826d);
-  --green: light-dark(#1b7a4b, #6cc795);
-  --diff-in: light-dark(#e0f3e7, #16301f);
-  --diff-out: light-dark(#fae3df, #3a1d19);
+  --side: light-dark(#fff, #0c0c0d);
+  --page: light-dark(#f3f3f4, #161618);
+  --card: light-dark(#fff, #1e1e21);
+  --hover: light-dark(#f6f6f7, #27272a);
+  --line: light-dark(#e8e8ea, #2e2e32);
+  --ink: light-dark(#18181b, #f4f4f5);
+  --soft: light-dark(#65656d, #a1a1aa);
+  --work: light-dark(#c9c9ce, #52525b);
+  --mid: light-dark(#8b8b93, #85858f);
+  --stripe: light-dark(#dcdce0, #3a3a40);
+  --diff-in: light-dark(#e6e6e9, #35353a);
 
-  --code: 12px / 1.65 ui-monospace, Menlo, monospace;
+  --round: 18px;
+  --code: 12px / 1.7 "Geist Mono Variable", ui-monospace, monospace;
 }

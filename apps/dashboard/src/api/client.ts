@@ -1,4 +1,4 @@
-import type { IssuesAnswer, ReasoningAnswer, RunsAnswer } from "@debt-crew/contract";
+import type { IssuesAnswer, ReasoningAnswer, RunsAnswer } from "@nocturnal-workers/contract";
 
 async function get(path: string, params: Record<string, string>, signal: AbortSignal) {
   const answer = await fetch(`${path}?${new URLSearchParams(params)}`, { signal });

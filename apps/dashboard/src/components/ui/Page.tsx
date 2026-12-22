@@ -4,37 +4,34 @@ import styles from "./Page.module.css";
 
 type Props = Readonly<{
   tab: Tab;
-  /** What is open within the tab. Without it, this is the tab's own list. */
+  /** What is open within the tab. Without it, this is the tab's own page. */
   title?: string | undefined;
-  /** Stands at the right end of the bar. */
+  /** One quiet line below the title. */
+  about?: string | undefined;
+  /** Stands at the right end of the header. */
   tools?: ReactNode;
   children: ReactNode;
 }>;
 
-/** The bar that says where you are, and the content below it. */
-export function Page({ tab, title, tools, children }: Props) {
+/** The header that says where you are, and the content below it. */
+export function Page({ tab, title, about, tools, children }: Props) {
   return (
     <>
-      <header className={styles.bar}>
-        {title === undefined ? (
-          <h1>{TABS[tab]}</h1>
-        ) : (
-          <>
-            <a href={address(tab)}>{TABS[tab]}</a>
-            <span aria-hidden="true">/</span>
-            <h1>{title}</h1>
-          </>
-        )}
+      <header className={styles.header}>
+        <div>
+          {title !== undefined && (
+            <a className={styles.up} href={address(tab)}>
+              {TABS[tab]}
+            </a>
+          )}
+          <h1>{title ?? TABS[tab]}</h1>
+          {about && <p>{about}</p>}
+        </div>
         {tools && <div className={styles.tools}>{tools}</div>}
       </header>
-      {children}
+      <div className={styles.body}>{children}</div>
     </>
   );
-}
-
-/** Text and details, as opposed to a list that fills the page from side to side. */
-export function Body({ children }: Readonly<{ children: ReactNode }>) {
-  return <div className={styles.body}>{children}</div>;
 }
 
 export function Note({ children }: Readonly<{ children: ReactNode }>) {

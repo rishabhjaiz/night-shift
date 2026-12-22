@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { previewText } from "../src/cli/preview.ts";
 import type { Issue } from "../src/domain/issue.ts";
-import { makeJobs, skipPaths } from "../src/domain/job.ts";
+import { makeJobs, placeOf, skipPaths } from "../src/domain/job.ts";
 import { testConfig } from "./helpers.ts";
 
 function issue(key: string, change: Partial<Issue> = {}): Issue {
@@ -34,13 +34,60 @@ test("ids and order don't depend on the order SonarQube answers in", () => {
   const jobs = makeJobs(issues);
   assert.deepEqual(makeJobs(issues.toReversed()), jobs);
   assert.deepEqual(
-    jobs.map((job) => [job.severity, job.path, job.rule]),
+    jobs.map((job) => [job.severity, job.paths, job.rule]),
     [
-      ["HIGH", "src/b.js", "javascript:S1"],
-      ["MEDIUM", "src/a.js", "javascript:S1"],
-      ["LOW", "src/b.js", "javascript:S2"],
+      ["HIGH", ["src/a.js", "src/b.js"], "javascript:S1"],
+      ["LOW", ["src/b.js"], "javascript:S2"],
     ],
   );
+});
+
+const sizes = (issues: Issue[]) =>
+  makeJobs(issues).map((job) => [job.paths.length, job.issues.length]);
+const files = (amount: number, each: number, change: Partial<Issue> = {}) =>
+  Array.from({ length: amount * each }, (_, i) =>
+    issue(`${change.rule ?? ""}k${i}`, { path: `src/${i % amount}.js`, line: i, ...change }),
+  );
+
+test("a job has one rule in at most 5 files and at most 10 issues", () => {
+  assert.deepEqual(sizes(files(7, 1)), [
+    [5, 5],
+    [2, 2],
+  ]);
+  assert.deepEqual(sizes(files(5, 4)), [
+    [2, 8],
+    [2, 8],
+    [1, 4],
+  ]);
+  const two = [...files(2, 1), ...files(2, 1, { rule: "javascript:S2" })];
+  assert.deepEqual(
+    makeJobs(two).map((job) => job.rule),
+    ["javascript:S1", "javascript:S2"],
+  );
+});
+
+test("risky rules come last, one file at a time, however bad they are", () => {
+  const risky = files(3, 1, { rule: "typescript:S2871", severity: "BLOCKER" });
+  assert.deepEqual(sizes([...risky, ...files(2, 1)]), [
+    [2, 2],
+    [1, 1],
+    [1, 1],
+    [1, 1],
+  ]);
+});
+
+test("files that can't be changed, or have to be alone, don't keep the others back", () => {
+  const issues = [...files(3, 1), issue("p", { path: "package.json" })];
+  assert.deepEqual(
+    makeJobs(issues, ({ path }) => path === "src/1.js").map((job) => job.paths),
+    [["src/0.js", "src/2.js"], ["package.json"], ["src/1.js"]],
+  );
+});
+
+test("the files of a job are named in a few words", () => {
+  assert.equal(placeOf(["a.js"]), "a.js");
+  assert.equal(placeOf(["a.js", "b.js"]), "a.js and 1 more file");
+  assert.equal(placeOf(["a.js", "b.js", "c.js"]), "a.js and 2 more files");
 });
 
 test("skip_paths leaves issues out and counts them", () => {

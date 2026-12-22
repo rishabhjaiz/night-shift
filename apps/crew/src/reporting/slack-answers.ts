@@ -1,7 +1,9 @@
-import type { Job } from "../domain/job.ts";
+import { type Job, placeOf } from "../domain/job.ts";
 import type { NightState } from "../domain/night.ts";
-import { clock, costLines, countsLine, sonarLine } from "./format.ts";
+import type { SlackMessage } from "../domain/slack-message.ts";
+import { clock } from "./format.ts";
 import { codeBlock, escapeSlack } from "./slack-markup.ts";
+import { statusFacts } from "./slack-messages.ts";
 
 const SHOWN_JOBS = 10;
 
@@ -35,8 +37,11 @@ export function changedAnswer({ name, before, after, user, running }: Changed): 
   return `${who} changed *${name}* from \`${escapeSlack(before)}\` to \`${escapeSlack(after)}\`. It counts from the next night on.${next}`;
 }
 
-export function statusAnswer(state: NightState | null, running: boolean): string {
-  if (!state) return "There has been no night yet.";
+export function statusAnswer(
+  state: NightState | null,
+  running: boolean,
+): { text: string; blocks?: SlackMessage["blocks"] } {
+  if (!state) return { text: "There has been no night yet." };
   const { startedAt, endedAt, stopReason } = state;
   const current = running ? state.jobs.find((job) => job.outcome === null) : undefined;
   let title = `*Stopped before it finished*, started at ${clock(startedAt)}. Go on with \`npm run crew -- --resume\``;
@@ -45,25 +50,27 @@ export function statusAnswer(state: NightState | null, running: boolean): string
   } else if (running) {
     title = `*Working since ${clock(startedAt)}*, until ${clock(state.stopAt)} at the latest`;
   }
-  return [
-    title,
-    countsLine(state),
-    ...(current
-      ? [`Now: \`${escapeSlack(current.path)}\` ${escapeSlack(current.step || "planning")}`]
-      : []),
-    sonarLine(state),
-    ...costLines(state),
-  ].join("\n");
+  const now = current
+    ? `\nNow: \`${escapeSlack(placeOf(current.paths))}\` ${escapeSlack(current.step || "planning")}`
+    : "";
+  const text = `${title}${now}`;
+  return {
+    text,
+    blocks: [{ type: "section", text: { type: "mrkdwn", text } }, ...statusFacts(state)],
+  };
 }
 
 export function issuesAnswer(total: number, jobs: Job[]): string {
   const lines = jobs
     .slice(0, SHOWN_JOBS)
-    .map((job) => `• ${escapeSlack(`${job.severity} ${job.rule}`)}  \`${escapeSlack(job.path)}\``);
+    .map(
+      (job) =>
+        `• ${escapeSlack(`${job.severity} ${job.rule}`)}  \`${escapeSlack(placeOf(job.paths))}\``,
+    );
   const more = jobs.length - lines.length;
   return [
-    `*${total} open issues match your settings, in ${jobs.length} jobs*`,
+    `*${total} open issues match your settings, in ${jobs.length} batches*`,
     ...lines,
-    ...(more > 0 ? [`…and ${more} more jobs`] : []),
+    ...(more > 0 ? [`…and ${more} more batches`] : []),
   ].join("\n");
 }

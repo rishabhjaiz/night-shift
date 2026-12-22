@@ -1,0 +1,18 @@
+.card {
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: var(--round);
+  background: var(--card);
+}
+.head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+@media (max-width: 860px) {
+  .card {
+    padding: 16px;
+  }
+}

@@ -25,8 +25,6 @@ budget:
 
 # slack:
 #   channel: "C0123456789"
-#   updates: every_job # every_job | problems_only | summary_only
 
 # screenshots: # pictures of the dashboard, needs Chrome
 #   every: 30m
-#   to_slack: no # yes | no
