@@ -268,9 +268,12 @@ Code supplies every number. The Reporter writes only the words. A report with a 
 
 ## Dashboard
 
-A Vite + React + TypeScript app in `apps/dashboard`. The crew serves the built app and its data, and `packages/contract` holds the types of that data. More ideas can be added without changing the crew, because the dashboard only reads files.
+A Vite + React + TypeScript app in `apps/dashboard`. The crew serves the built app and its data, and `packages/contract` holds the types of that data. More ideas can be added without changing the crew, because the dashboard only reads: files, and the open issues from SonarQube.
 
-- A sidebar with all saved runs, and the chosen run's settings, written as a `tonight.yml`
+- Three tabs, each with its own list in the sidebar: **Issues**, **Runs** and **Morning brief**. It also starts without any run
+- Issues: what SonarQube finds with the filters in `tonight.yml`, the worst first, with a search. Each one shows its messages, a link to SonarQube and the crew's last result
+- Morning brief: the Reporter's words, the counts, what needs you, what is ready and what was fixed
+- Runs: all saved runs, and the chosen run's settings, written as a `tonight.yml`
 - Time, Tirion runs and Omega spend against their limits, and the open SonarQube issues
 - The run as one ribbon: who worked when, refused fixes, stops
 - The issues picked. Each one opens its steps, the code change and Tirion's reasons. The full log is at the bottom

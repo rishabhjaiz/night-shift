@@ -9,34 +9,6 @@
   font-size: 15px;
   font-weight: 620;
 }
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 14px;
-}
-.links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 7px 15px;
-  border-radius: 10px;
-  background: var(--page);
-  color: var(--ink);
-  font-weight: 590;
-  text-decoration: none;
-}
-.links a:hover {
-  background: var(--idle);
-}
-/* The first one is the way to go. */
-.links a:first-child {
-  background: var(--ink);
-  color: #fff;
-}
-.links a:first-child:hover {
-  background: var(--ink-hover);
-}
 .steps li {
   display: grid;
   grid-template-columns: 11px 86px minmax(0, 1fr) auto;

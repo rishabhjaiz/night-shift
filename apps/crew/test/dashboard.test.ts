@@ -3,9 +3,11 @@ import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { Run } from "@debt-crew/contract";
+import type { IssuesAnswer, JobResult, Run } from "@debt-crew/contract";
+import { IssueBoard, type LoadIssues } from "../src/dashboard/open-issues.ts";
 import { startDashboard } from "../src/dashboard/server.ts";
 import { jobsFromEvents, workSegments } from "../src/dashboard/timeline.ts";
+import { makeJobs } from "../src/domain/job.ts";
 import { makeRepo, tempDir } from "./helpers.ts";
 import { fakeModels, makeNight, startWorld } from "./world.ts";
 
@@ -70,9 +72,18 @@ test("the dashboard shows a night, only to this computer and only what belongs t
   writeFileSync(join(pageDir, "index.html"), "<body><!--data--></body>");
   writeFileSync(join(pageDir, "assets/app.js"), "run()");
   writeFileSync(join(pageDir, "notes.txt"), "not for the browser");
-  const { url, server } = await startDashboard(runDir, 0, pageDir);
+  let asked = 0;
+  const issue = { line: 1, message: "Fix <me>", severity: "HIGH" } as const;
+  const issues = async () => {
+    asked += 1;
+    const all = ["a", "b"].map((key) => ({ ...issue, key, path: `src/${key}.js`, rule: "js:S1" }));
+    return { project: "me_app", total: 3, skipped: 1, jobs: makeJobs(all) };
+  };
+  const { url, server } = await startDashboard({ root, current: "run", port: 0, issues, pageDir });
   t.after(() => server.close());
-  assert.equal((await fetch(url)).status, 503);
+  const before = await fetch(`${url}api/runs`);
+  assert.deepEqual(await before.json(), { runs: [], run: null });
+  assert.equal((await fetch(url)).status, 200);
   assert.equal(await (await fetch(`${url}assets/app.js`)).text(), "run()");
 
   const state = await makeNight({ baseUrl, runDir, origin: makeRepo(root), models }).work();
@@ -104,6 +115,19 @@ test("the dashboard shows a night, only to this computer and only what belongs t
   assert.equal(older.usd, null);
   assert.equal(older.jobs.length, state.jobs.length);
 
+  assert.equal(run.summary.finished, true);
+  assert.match(run.details.brief?.headline ?? "", /hi$/);
+
+  // Open issues are asked for once, however often the page asks.
+  const open = async () => (await (await fetch(`${url}api/issues`)).json()) as IssuesAnswer;
+  const [first] = await Promise.all([open(), open()]);
+  assert.equal(asked, 1);
+  assert.equal(first.problem, null);
+  assert.deepEqual(
+    first.list?.jobs.map(({ path, issues: found }) => [path, found]),
+    ["a", "b"].map((key) => [`src/${key}.js`, [{ key, line: 1, message: "Fix <me>" }]]),
+  );
+
   const status = async (path: string) => (await fetch(url + path)).status;
   const id = state.jobs[1]?.id;
   const fix = await fetch(`${url}api/reasoning?job=${id}&try=1`);
@@ -126,5 +150,26 @@ test("the dashboard shows a night, only to this computer and only what belongs t
 });
 
 test("a dashboard that was never built says how to build it", async (t) => {
-  await assert.rejects(startDashboard(tempDir(t), 0, tempDir(t)), /npm run build/);
+  await assert.rejects(
+    startDashboard({
+      ...{ root: tempDir(t), current: null, port: 0, pageDir: tempDir(t) },
+      issues: async () => ({ project: "", total: 0, skipped: 0, jobs: [] }),
+    }),
+    /npm run build/,
+  );
+});
+
+test("open issues show the crew's last result, and stay when SonarQube is away", async () => {
+  const issue = { line: 1, message: "m", severity: "HIGH", path: "a.js", rule: "js:S1" } as const;
+  const jobs = makeJobs([{ ...issue, key: "k" }]);
+  const list = { project: "p", total: 1, skipped: 0, jobs };
+  const answers = [async () => list, async () => Promise.reject(new Error("SonarQube is away"))];
+  const board = new IssueBoard(() => (answers.shift() as LoadIssues)(), 0);
+  const last: JobResult = { run: "r", running: false, outcome: "ready", pr: null };
+  const results = new Map([[jobs[0]?.id ?? "", last]]);
+  assert.deepEqual((await board.read(results)).list?.jobs[0]?.last, last);
+  const away = await board.read(new Map());
+  assert.equal(away.problem, "SonarQube is away");
+  assert.equal(away.list?.jobs.length, 1);
+  assert.equal(away.list?.jobs[0]?.last, null);
 });

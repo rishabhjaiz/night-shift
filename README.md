@@ -49,8 +49,10 @@ To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack
 | `npm run slack:bot` | Answers `/crew` commands in Slack, until you stop it |
 | `npm run crew` | **The night.** Opens pull requests, and merges them if `merge: when_green` is set |
 | `npm run crew -- --resume` | Goes on after a crash or a stop, from the last finished step |
-| `npm run dashboard` | Shows your saved runs and their settings in your browser |
+| `npm run dashboard` | Shows the open SonarQube issues, your saved runs and the morning briefs in your browser |
 | `npm run runs:add` | Checks finished nights for keys and private paths, and stages them for a git commit |
+
+The dashboard has three tabs: **Issues** lists what SonarQube finds with your filters and how the crew's last try went, **Runs** shows each night step by step, and **Morning brief** sums a night up. Issues and runs also work while a night is running.
 
 While the crew works, its dashboard is on `http://127.0.0.1:4310`. With a `screenshots` section in `tonight.yml`, a picture of it is saved at a fixed interval, if Chrome is installed.
 
@@ -97,7 +99,7 @@ apps/dashboard/      the dashboard, a Vite + React + TypeScript app
 packages/contract/   the types of the data between the two
 ```
 
-The crew only writes files. The dashboard only reads them, through a small server that the crew starts. So a problem in the dashboard can't stop a night, and it can show a night that ended long ago.
+The crew only writes files. The dashboard only reads them, through a small server that the crew starts. The server also asks SonarQube for the open issues, at most once a minute, so your token never reaches the browser. So a problem in the dashboard can't stop a night, and it can show a night that ended long ago.
 
 Inside `apps/crew/src`, every folder is a layer and only uses the layers below it. A test checks that.
 
@@ -105,7 +107,7 @@ Inside `apps/crew/src`, every folder is a layer and only uses the layers below i
 |---|---|
 | `cli` | The commands, your keys, and putting everything together |
 | `night` | The loop of the night, the steps of one job, merging and what to do in an outage |
-| `dashboard` | Reads saved runs, serves the dashboard and takes pictures of it |
+| `dashboard` | Reads saved runs, keeps the list of open issues, serves the dashboard and takes pictures of it |
 | `agents` | The Omega agents with their prompts, and the spending limit |
 | `reporting` | The words for Slack, pull requests and the morning report |
 | `integrations` | GitHub, SonarQube, Slack, Docker, git and Tirion |

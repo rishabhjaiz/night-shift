@@ -1,0 +1,27 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 15px;
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--ink);
+  font-weight: 590;
+  text-decoration: none;
+}
+.button:hover {
+  background: var(--idle);
+}
+.button:first-child {
+  background: var(--ink);
+  color: #fff;
+}
+.button:first-child:hover {
+  background: var(--ink-hover);
+}

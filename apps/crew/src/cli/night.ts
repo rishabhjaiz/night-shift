@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import type { Config } from "../config/config.ts";
 import { loadConfig } from "../config/load.ts";
 import { findBrowser, takePicture } from "../dashboard/screenshots.ts";
@@ -14,6 +14,7 @@ import { createRedactor, oneLine } from "../platform/redact.ts";
 import { countsLine } from "../reporting/format.ts";
 import { readJson } from "../storage/files.ts";
 import { gitHubToken, needEnv, slackClient, sonarClient } from "./credentials.ts";
+import { openIssues } from "./open-issues.ts";
 import { claim, lastRun, newRunFolder } from "./run-folders.ts";
 
 const DASHBOARD_PORT = 4310;
@@ -28,8 +29,13 @@ async function besideTheNight(config: Config, runDir: string, shift: Shift): Pro
       .on("error", (error) => warn("This Mac may fall asleep", error))
       .unref();
   }
-  const dashboard = await startDashboard(runDir, DASHBOARD_PORT)
-    .catch(() => startDashboard(runDir, 0))
+  const options = {
+    root: dirname(runDir),
+    current: basename(runDir),
+    issues: openIssues(() => config),
+  };
+  const dashboard = await startDashboard({ ...options, port: DASHBOARD_PORT })
+    .catch(() => startDashboard({ ...options, port: 0 }))
     .catch((error) => warn("No dashboard", error));
   if (!dashboard) return () => {};
   console.log(`Dashboard: ${dashboard.url}\n`);
@@ -40,7 +46,7 @@ async function besideTheNight(config: Config, runDir: string, shift: Shift): Pro
     if (!browser) warn("No screenshots", new Error("no Chrome was found"));
     else {
       timer = setInterval(() => {
-        takePicture(exec, browser, dashboard.url, runDir)
+        takePicture(exec, browser, `${dashboard.url}#runs`, runDir)
           .then((file) => toSlack && shift.sendPicture(file, "The dashboard right now"))
           .catch((error) => warn("No screenshot", error));
       }, everyMs);

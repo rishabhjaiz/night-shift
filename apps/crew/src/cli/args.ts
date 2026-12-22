@@ -7,7 +7,7 @@ const USAGE = `Usage: npm run crew -- [option] [--config tonight.yml]
   --resume       Go on with the last night after a crash or a stop.
   --preview      Show the issues and jobs that match your filters. Changes nothing.
   --one          Fix one job on this computer. Pushes nothing.
-  --dashboard    Show the last night in your browser.
+  --dashboard    Show open issues, saved nights and morning briefs in your browser.
   --add-runs     Check finished nights for secrets, and get them ready for a git commit.
   --slack-test   Send one test message to your Slack channel.
   --slack-bot    Answer /crew commands in your Slack channel, until you stop it.`;

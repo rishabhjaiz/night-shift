@@ -49,6 +49,7 @@ const night = (change: Partial<NightState> = {}): NightState => ({
   before: { open: 9, gate: "OK" },
   after: { open: 8, gate: null },
   restarts: [],
+  words: null,
   ...change,
 });
 

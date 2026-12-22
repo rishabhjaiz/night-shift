@@ -1,7 +1,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { basename, dirname, join } from "node:path";
-import type { ReasoningAnswer, RunsAnswer } from "@debt-crew/contract";
+import { join } from "node:path";
+import type { IssuesAnswer, ReasoningAnswer, RunsAnswer } from "@debt-crew/contract";
+import { IssueBoard, type LoadIssues } from "./open-issues.ts";
 import { Page } from "./page.ts";
 import { SavedRuns } from "./saved-runs.ts";
 
@@ -18,37 +19,42 @@ interface Answer {
 }
 
 const text = (status: number, body: string): Answer => ({ status, type: "text/plain", body });
-const json = (body: RunsAnswer | ReasoningAnswer): Answer => ({
+const json = (body: RunsAnswer | IssuesAnswer | ReasoningAnswer): Answer => ({
   status: 200,
   type: "application/json",
   body: JSON.stringify(body),
 });
 
-/** `current` is the run that is shown when the address names none. */
-function answer(runs: SavedRuns, page: Page, current: string, request: IncomingMessage): Answer {
+interface Sources {
+  page: Page;
+  runs: SavedRuns;
+  issues: IssueBoard;
+  /** The run that is shown when the address names none. */
+  current: string | null;
+}
+
+async function answer(sources: Sources, request: IncomingMessage): Promise<Answer> {
+  const { page, runs, issues, current } = sources;
   // Other websites could point their own name at this address. They can't fake this header.
   if (!/^(127\.0\.0\.1|localhost):\d+$/.test(request.headers.host ?? "")) {
     return text(403, "Only for this computer");
   }
   if (request.method !== "GET") return text(405, "Read only");
-  const url = new URL(request.url ?? "/", "http://localhost");
-  const asset = page.assets.get(url.pathname);
+  const { pathname, searchParams } = new URL(request.url ?? "/", "http://localhost");
+  const asset = page.assets.get(pathname);
   if (asset) return { status: 200, ...asset };
+  if (pathname === "/api/issues") return json(await issues.read(runs.results()));
 
-  const name = url.searchParams.get("run") ?? current;
-  const run = runs.get(name);
-  if (!run) {
-    return name === current
-      ? text(503, "The night has not started yet. Reload in a minute.")
-      : text(404, "Not found");
-  }
-  if (url.pathname === "/") {
+  const asked = searchParams.get("run");
+  const name = asked ?? current;
+  const run = name === null ? null : runs.get(name);
+  if (asked !== null && !run) return text(404, "Not found");
+  if (pathname === "/") {
     const body = page.render({ runs: runs.list(), run });
     return { status: 200, type: "text/html; charset=utf-8", body };
   }
-  if (url.pathname === "/api/runs") return json({ runs: runs.list(), run });
-  if (url.pathname === "/api/reasoning") {
-    const { searchParams } = url;
+  if (pathname === "/api/runs") return json({ runs: runs.list(), run });
+  if (pathname === "/api/reasoning" && run) {
     const found = runs.reasoning(run, searchParams.get("job"), searchParams.get("try"));
     if (found) return json(found);
   }
@@ -71,20 +77,30 @@ export interface Dashboard {
   server: Server;
 }
 
-/** Shows this run, and the others in its folder. It only reads files, and only this computer can reach it. */
-export async function startDashboard(
-  runDir: string,
-  port: number,
-  pageDir = BUILT_PAGE,
-): Promise<Dashboard> {
-  const page = new Page(pageDir);
-  const runs = new SavedRuns(dirname(runDir));
+export interface DashboardOptions {
+  /** The folder with all runs. */
+  root: string;
+  /** The run to show first. It may not have started yet. */
+  current: string | null;
+  port: number;
+  issues: LoadIssues;
+  /** For tests. */
+  pageDir?: string;
+}
+
+/** Shows the runs and the open issues. It changes nothing, and only this computer can reach it. */
+export async function startDashboard(options: DashboardOptions): Promise<Dashboard> {
+  const { root, current, port, issues, pageDir = BUILT_PAGE } = options;
+  const sources = {
+    page: new Page(pageDir),
+    runs: new SavedRuns(root),
+    issues: new IssueBoard(issues),
+    current,
+  };
   const server = createServer((request, response) => {
-    try {
-      send(response, answer(runs, page, basename(runDir), request));
-    } catch {
-      response.writeHead(500).end();
-    }
+    answer(sources, request)
+      .then((found) => send(response, found))
+      .catch(() => response.writeHead(500).end());
   });
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
