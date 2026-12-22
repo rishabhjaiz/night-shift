@@ -269,7 +269,10 @@ Code supplies every number. The Reporter writes only the words. A report with a 
 
 A first version is built. More ideas can be added without changing the crew, because it only reads files.
 
-- Totals, the step the crew is on, the issues it picked, the agents' log, and Tirion's reasoning for each fix
+- A sidebar with all saved runs, and the chosen run's settings, written as a `tonight.yml`
+- Time, Tirion runs and Omega spend against their limits, and the open SonarQube issues
+- The run as one ribbon: who worked when, refused fixes, stops
+- The issues picked. Each one opens its steps, the code change and Tirion's reasons. The full log is at the bottom
 - Runs next to the night on `localhost`, or later with `npm run dashboard`. Read only
 - Optional `screenshots` section in `tonight.yml`: a picture every `every` minutes or hours in `runs/<run>/screenshots/`, and with `to_slack: yes` also in the night's thread
 

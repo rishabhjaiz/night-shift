@@ -5,56 +5,133 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Debt Crew</title>
 <style nonce="NONCE">
-:root{color-scheme:light dark;--bg:#f6f6f4;--card:#fff;--ink:#191919;--soft:#5f5f5f;--line:#e2e2de;--accent:#257de0;--track:#e4e9ef;--good:#0aac23;--warn:#fbb315;--bad:#dc3c3d;--idle:#9a9a9a}
-@media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#191919;--ink:#efefef;--soft:#a5a5a5;--line:#303030;--accent:#338ced;--track:#2b3138}}
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url("/figtree.woff2") format("woff2")}
+:root{color-scheme:light;--page:#edf1f4;--sheet:#fff;--ink:#14222b;--soft:#546570;--line:#dfe6ea;--idle:#d3dce2;--stop:#a9b8c1;--side:#14222b;--side-soft:#9db0bb;--red:#cf2f1c;--green:#0b7350;--planner:#4f93d2;--tirion:#e8a60c;--checks:#0b7350;--reviewer:#f08a5a;--skeptic:#8a3a6b;--gate:#2f4fa8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
-main{max-width:1360px;margin:0 auto;padding:24px;display:grid;gap:16px}
-header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
-h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px}
-.soft{color:var(--soft)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
-.big{font-size:28px;font-weight:600;line-height:1.2}
-.meter{height:6px;border-radius:4px;background:var(--track);margin-top:10px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--accent);border-radius:4px}
-.steps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
-.steps li{padding:4px 10px;border:1px solid var(--line);border-radius:6px;color:var(--soft)}
-.steps li.now{border-color:var(--accent);color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
-.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
-@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
-.scroll{overflow:auto;max-height:520px}
-table{width:100%;border-collapse:collapse}
-th{position:sticky;top:0;background:var(--card);text-align:left;color:var(--soft);font-weight:500}
-th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-code,.log{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
-td code{overflow-wrap:anywhere}
-.state{white-space:nowrap}.state b{display:inline-block;width:1.3em;font-weight:700}
-.closed b,.ready b,.fixed b{color:var(--good)}.needs-you b{color:var(--warn)}.error b{color:var(--bad)}
-button.link{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-a{color:inherit}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
-.log div{display:grid;grid-template-columns:62px 74px minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
-.log span:last-child{overflow-wrap:anywhere}
-dialog{width:min(860px,calc(100vw - 32px));max-height:86vh;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:20px}
-dialog::backdrop{background:#0008}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 14px;font-size:12.5px;background:var(--bg);padding:10px;border-radius:6px}
-button.link:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.5 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+h1,h2,h3,p,ul,ol,dl,dd,pre{margin:0;padding:0}
+ul,ol{list-style:none}
+h2{font-size:17px;font-weight:620;line-height:1.3}
+button,select{font:inherit;color:inherit}
+.dot{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:8px;flex:none}
+.row b{font-weight:600}
+.story>p{max-width:70ch}
+.relay li{display:grid;grid-template-columns:11px 86px minmax(0,1fr) auto;gap:0 11px;padding:6px 0;align-items:baseline}
+.relay b{font-weight:600}
+.diff div{padding:0 16px;white-space:pre;width:max-content;min-width:100%}
+#log div{display:grid;grid-template-columns:48px 72px minmax(0,1fr);gap:12px;padding:4px 0}
+#log span{color:var(--soft)}
+#key span{color:var(--soft)}
+.soft{color:var(--soft)}.good{color:var(--green)}.bad{color:var(--red)}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3b505d transparent;background:var(--side);color:#fff;padding:24px 12px}
+.brand{font-size:19px;font-weight:680;padding:0 12px}
+#pick{display:none}
+#runs h2{font-size:14px;font-weight:480;color:var(--side-soft);padding:0 12px;margin:26px 0 6px}
+#runs a{display:block;padding:10px 12px 12px;border-radius:12px;color:inherit;text-decoration:none;line-height:1.35}
+#runs a+a{margin-top:2px}
+#runs a:hover{background:#1f323d}
+#runs a[aria-current]{background:#2c434f}
+.line{display:flex;justify-content:space-between;gap:10px}
+.line b{font-weight:620}
+#runs span{color:var(--side-soft);font-size:14px}
+#runs a[aria-current] span{color:#cbd7dd}
+.strip{display:flex;height:8px;margin-top:9px;border-radius:4px;overflow:hidden;background:#41555f}
+main{padding:28px 32px 48px;max-width:1400px;width:100%}
+h1{font-size:clamp(1.9rem,3.4vw,2.9rem);font-weight:580;line-height:1.08;text-wrap:balance}
+#when{margin-top:6px}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:24px 0 26px}
+#stats dt{color:var(--soft)}
+#stats dd{font-size:24px;font-weight:580;line-height:1.3}
+#stats small{font-size:15px;font-weight:400;color:var(--soft)}
+.meter{height:5px;margin-top:8px;border-radius:3px;background:var(--idle);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.card{background:var(--sheet);border-radius:16px;padding:20px 22px}
+#night{position:relative;margin-top:4px}
+#night svg{display:block;width:100%;overflow:visible}
+#night text{fill:var(--soft);font-size:13px}
+#night .name{fill:var(--ink);font-weight:620}
+#night .on{pointer-events:none}
+#night .checks,#night .skeptic,#night .gate{fill:#fff}
+#night .turn{cursor:pointer}
+#night .turn:hover{filter:brightness(1.12)}
+#tip{position:absolute;z-index:2;width:max-content;max-width:290px;padding:9px 13px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;line-height:1.4;pointer-events:none}
+#key{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px}
+#desk{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start;margin-top:20px}
+#side{position:sticky;top:20px}
+#yaml{margin-top:12px;font:13px/1.7 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+#yaml div{break-inside:avoid}
+#yaml div+div{margin-top:10px}
+#yaml p{padding-left:calc(var(--in)*1ch + 2ch);text-indent:-2ch}
+#yaml b{font-weight:400;color:var(--gate)}
+#yaml i{font-style:normal;color:var(--soft)}
+#jobs{margin:8px -10px -8px}
+#jobs>li+li{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:2px 14px;align-items:center;width:100%;padding:12px 10px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer}
+.row:hover{background:var(--page)}
+.row .state{font-weight:600}
+.row::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.row[aria-expanded=true]::after{transform:rotate(-135deg) translate(-3px,-3px)}
+.story{padding:2px 10px 24px}
+.story h3{font-size:15px;font-weight:620;margin:24px 0 8px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.button{display:inline-flex;align-items:center;min-height:40px;padding:7px 15px;border-radius:10px;background:var(--ink);color:#fff;font-weight:590;text-decoration:none}
+.button:hover{background:#29404e}
+.quiet{background:var(--page);color:var(--ink)}
+.quiet:hover{background:var(--idle)}
+.relay .dot{margin:0}
+.relay time{color:var(--soft)}
+.diff{border-radius:10px;background:var(--page);padding:12px 0;overflow-x:auto;font:13px/1.6 ui-monospace,Menlo,monospace;overflow-wrap:normal}
+.diff .in{background:#d2ecdd}.diff .out{background:#fadcd6}.diff .at{color:var(--soft)}
+summary{cursor:pointer;font-weight:600;width:max-content;padding:6px 0}
+.story details{margin-top:14px}
+.story pre{white-space:pre-wrap;margin:2px 0 14px;font:13px/1.55 ui-monospace,Menlo,monospace;color:var(--soft);max-height:260px;overflow:auto}
+#all{margin-top:20px}
+#log{margin-top:8px;max-height:420px;overflow:auto}
+:focus-visible{outline:3px solid var(--planner);outline-offset:2px}
+@media (max-width:1180px){
+body{grid-template-columns:216px minmax(0,1fr)}
+main{padding:24px 24px 40px}
+#desk{grid-template-columns:minmax(0,1fr)}
+#side{position:static;order:-1}
+#yaml{columns:2;column-gap:28px}
+#stats{gap:18px}#stats small{display:block}
+}
+@media (max-width:720px){
+body{display:block}
+aside{position:static;height:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px}
+.brand{padding:0;white-space:nowrap}
+#runs{display:none}
+#pick{display:block;min-width:0;min-height:44px;max-width:230px;padding:0 10px;border:0;border-radius:10px;background:#2c434f;color:#fff;font-size:16px}
+main{padding:22px 16px 32px}
+#stats{grid-template-columns:1fr 1fr;gap:18px 24px}
+.card{padding:18px 16px}
+#key{display:grid;grid-template-columns:1fr 1fr}
+#side{order:1}
+#yaml{columns:1}
+.row{grid-template-columns:minmax(0,1fr) 16px}
+.row .state{grid-column:1;grid-row:2}
+.relay li{grid-template-columns:11px minmax(0,1fr) auto}
+.relay p{grid-column:2/-1;grid-row:2}
+}
 </style>
 </head>
 <body>
+<aside>
+<div class="brand">Debt Crew</div>
+<select id="pick" aria-label="Run"></select>
+<nav id="runs" aria-label="Runs"></nav>
+</aside>
 <main>
-<header><h1>Debt Crew</h1><div class="soft" id="status"></div></header>
-<section class="tiles" id="tiles" aria-label="Totals"></section>
-<section class="card"><h2 id="now">Now</h2><ul class="steps" id="steps"></ul></section>
-<div class="cols">
-<section class="card"><h2>Issues picked</h2><div class="scroll"><table><thead><tr><th>Result</th><th>File and rule</th><th>Pull request</th><th class="num">Tries</th><th class="num">Omega</th></tr></thead><tbody id="jobs"></tbody></table></div></section>
-<section class="card"><div class="head"><h2>Agent log</h2><select id="agent" aria-label="Agent"></select></div><div class="scroll log" id="log"></div></section>
+<h1 id="result" tabindex="-1">The night</h1>
+<p id="when" class="soft"></p>
+<dl id="stats"></dl>
+<section class="card" id="turns" aria-label="Who worked when"><div id="night"><div id="tip" hidden></div></div><div id="key"></div></section>
+<div id="desk">
+<section class="card"><h2>Issues</h2><ul id="jobs"></ul></section>
+<section class="card" id="side"><h2>tonight.yml</h2><p class="soft">The settings this run used</p><div id="yaml"></div></section>
 </div>
+<details class="card" id="all"><summary>Full log</summary><div id="log"></div></details>
 </main>
-<dialog id="story" aria-labelledby="story-title"><div class="head"><h2 id="story-title">Tirion</h2><button type="button" id="close">Close</button></div><div id="story-body"></div></dialog>
 <script type="application/json" id="data">"DATA"</script>
 <script nonce="NONCE">
 const $ = (id) => document.getElementById(id);
@@ -64,101 +141,324 @@ const el = (tag, props = {}, ...children) => {
   node.append(...children);
   return node;
 };
+const svg = (tag, attributes = {}, text = "") => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.textContent = text;
+  return node;
+};
 const usd = (n) => `$${n.toFixed(2)}`;
-const time = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-const LABELS = { closed: ["✓", "Closed"], merged: ["…", "Merged"], ready: ["✓", "Ready"], fixed: ["✓", "Fixed here"], "needs-you": ["!", "Needs you"], error: ["✕", "Error"] };
-const STEPS = [["planner", "Planner"], ["tirion", "Tirion"], ["checks", "Checks"], ["reviewer", "Reviewer"], ["skeptic", "Skeptic"], ["gate", "CI and SonarQube"], ["merge", "Merge and rescan"]];
-const AT = { planned: "tirion", tirion: "tirion", checks: "checks", skeptic: "skeptic", "pull request": "gate", "waiting for CI and SonarQube": "gate", "waiting for SonarQube to scan main": "merge" };
+const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+const day = (t) => new Date(t).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+const MINUTE = 60_000;
+const lasted = (ms) => {
+  if (ms < MINUTE) return `${Math.max(1, Math.round(ms / 1000))} s`;
+  const minutes = Math.round(ms / MINUTE);
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
+};
+const short = (text, length) => {
+  if (text.length <= length) return text;
+  const space = text.lastIndexOf(" ", length);
+  return `${text.slice(0, space > 0 ? space : length)}…`;
+};
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const NAMES = { planner: "Planner", tirion: "Tirion", checks: "Checks", reviewer: "Reviewer", skeptic: "Skeptic", gate: "SonarQube" };
+const STATES = { closed: ["Closed", "good"], merged: ["Merged", "good"], ready: ["Ready to merge", "good"], fixed: ["Fixed", "good"], "needs-you": ["Needs you", "bad"], error: ["Error", "bad"] };
+const phone = matchMedia("(max-width: 720px)");
+const dot = (lane) => {
+  const mark = el("i", { className: "dot" });
+  mark.style.background = `var(--${lane})`;
+  return mark;
+};
+const button = (url, text, quiet) => el("a", { href: url, target: "_blank", rel: "noreferrer", textContent: text, className: quiet ? "button quiet" : "button" });
+const ruleOf = (job) => job.rule.slice(job.rule.indexOf(":") + 1);
 
-function tile(name, value, note, share) {
-  const box = el("div", { className: "card" }, el("div", { className: "soft", textContent: name }), el("div", { className: "big", textContent: value }), el("div", { className: "soft", textContent: note }));
-  if (share !== undefined) {
-    const bar = el("i");
-    bar.style.width = `${Math.min(100, share * 100)}%`;
-    box.append(el("div", { className: "meter" }, bar));
+let { runs, run } = JSON.parse($("data").textContent);
+/** The run in the address, or else the one this page was started for. */
+let picked = decodeURIComponent(location.hash.slice(1)) || null;
+/** The open issue. Undefined until someone opens or closes one. */
+let open;
+
+function result(outcomes, running) {
+  const count = (...names) => outcomes.filter((outcome) => names.includes(outcome)).length;
+  const parts = [
+    [count("fixed"), "fixed"],
+    [count("closed", "merged"), "closed"],
+    [count("ready"), "ready to merge"],
+    [count("needs-you", "error"), count("needs-you", "error") === 1 ? "needs you" : "need you"],
+    [count(null), running ? "in progress" : "unfinished"],
+  ].filter(([n]) => n > 0);
+  return parts.map(([n, text]) => `${n} ${text}`).join(", ") || "No issues picked yet";
+}
+
+/** The log's wording, without what stands beside it already. */
+function told(segment) {
+  if (segment.lane === "planner") return "Picked this issue and wrote the task for Tirion";
+  const text = segment.message.replace(/ in \d{1,6}s$/, "");
+  return short(text.charAt(0).toUpperCase() + text.slice(1), segment.refused ? 120 : 190);
+}
+
+function drawRuns() {
+  const current = run.summary.name;
+  const focused = document.activeElement?.closest?.("#runs a")?.hash;
+  const nodes = [];
+  let group = "";
+  for (const { name, repo, startedAt, endedAt, outcomes, strip } of runs) {
+    if (day(startedAt) !== group) {
+      group = day(startedAt);
+      nodes.push(el("h2", { textContent: group }));
+    }
+    const colors = [];
+    for (const [i, lane] of strip.entries()) {
+      if (i === 0 || lane !== strip[i - 1]) {
+        colors.push(el("i"));
+        if (lane) colors.at(-1).style.background = `var(--${lane})`;
+      }
+      const part = colors.at(-1).style;
+      part.flex = String(Number(part.flexGrow || 0) + 1);
+    }
+    const link = el(
+      "a",
+      { href: `#${encodeURIComponent(name)}` },
+      el("div", { className: "line" }, el("b", { textContent: clock(startedAt) }), el("span", { textContent: endedAt ? lasted(endedAt - startedAt) : "Running now" })),
+      el("div", { textContent: repo.slice(repo.indexOf("/") + 1) }),
+      el("span", { textContent: result(outcomes, !endedAt) }),
+      el("div", { className: "strip" }, ...colors),
+    );
+    if (name === current) link.setAttribute("aria-current", "page");
+    nodes.push(link);
   }
+  $("runs").replaceChildren(...nodes);
+  if (focused) [...$("runs").querySelectorAll("a")].find((a) => a.hash === focused)?.focus();
+  $("pick").replaceChildren(...runs.map((r) => el("option", { value: r.name, selected: r.name === current, textContent: `${new Date(r.startedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} ${clock(r.startedAt)}, ${result(r.outcomes, !r.endedAt)}` })));
+}
+
+function drawTop() {
+  const { summary, details } = run;
+  const { repo, startedAt, endedAt, outcomes } = summary;
+  $("result").textContent = result(outcomes, !endedAt);
+  const why = details.stopReason ? `Stopped because ${details.stopReason}.` : !endedAt ? "Running now." : details.open ? "Stopped before it finished." : "Ended without saving a result.";
+  $("when").textContent = `${repo}, ${day(startedAt)}, ${clock(startedAt)}${endedAt ? ` to ${clock(endedAt)}` : ""}. ${why}`;
+  const time = (endedAt ?? Date.now()) - startedAt;
+  const stat = (name, value, note, share) => {
+    const box = el("div", {}, el("dt", { textContent: name }), el("dd", {}, `${value} `, el("small", { textContent: note })));
+    if (share !== undefined) {
+      const bar = el("i");
+      bar.style.width = `${Math.min(100, share * 100)}%`;
+      box.append(el("div", { className: "meter" }, bar));
+    }
+    return box;
+  };
+  const { limits, usd: spent, tirionRuns, open: issues } = details;
+  $("stats").replaceChildren(
+    stat("Time", lasted(time), `of ${lasted(limits.stopAfterMs)}`, time / limits.stopAfterMs),
+    stat("Tirion runs", tirionRuns, `of ${limits.tirionRuns}`, tirionRuns / limits.tirionRuns),
+    spent === null ? stat("Omega spend", "Not saved", "") : stat("Omega spend", usd(spent), `of ${usd(limits.omegaUsd)}`, spent / limits.omegaUsd),
+    issues === null ? stat("SonarQube", "Not saved", "") : stat("SonarQube", issues.after ?? issues.before, issues.after !== null && issues.after !== issues.before ? `open, was ${issues.before}` : "open issues"),
+  );
+}
+
+function drawNight() {
+  const { segments, restarts } = run.details;
+  $("turns").hidden = segments.length === 0;
+  if (segments.length === 0) return;
+  const box = $("night");
+  const width = box.clientWidth;
+  const top = 26;
+  const height = phone.matches ? 60 : 72;
+  const start = run.summary.startedAt;
+  const end = Math.max(run.summary.endedAt ?? Date.now(), start + 1000);
+  const x = (t) => ((Math.min(Math.max(t, start), end) - start) / (end - start)) * width;
+  const picture = svg("svg", { height: top + height + 34, role: "img", "aria-label": "Which agent worked when. Each issue below lists the same steps as text." });
+  const clip = svg("clipPath", { id: "round" });
+  clip.append(svg("rect", { x: 0, y: top, width, height, rx: 12 }));
+  const ribbon = svg("g", { "clip-path": "url(#round)" });
+  ribbon.append(svg("rect", { x: 0, y: top, width, height, fill: "var(--idle)" }));
+  picture.append(clip, ribbon);
+
+  for (const { lastSeen, at } of restarts) {
+    const from = x(Date.parse(lastSeen));
+    const size = Math.max(3, x(Date.parse(at)) - from);
+    ribbon.append(svg("rect", { x: from, y: top, width: size, height, fill: "var(--stop)" }));
+    if (size > 72) ribbon.append(svg("text", { class: "name", x: from + 10, y: top + height / 2 + 5 }, "Stopped"));
+  }
+  for (const segment of segments) {
+    const from = x(segment.from);
+    const size = Math.max(2, x(segment.to) - from);
+    const turn = svg("rect", { class: "turn", x: from, y: top, width: size > 6 ? size - 2 : size, height, fill: `var(--${segment.lane})` });
+    turn.onpointerenter = () => {
+      $("tip").textContent = `${NAMES[segment.lane]}, ${clock(segment.from)}, ${lasted(segment.to - segment.from)}. ${segment.subject}: ${told(segment)}`;
+      $("tip").hidden = false;
+      $("tip").style.top = `${top + height + 10}px`;
+      $("tip").style.left = `${Math.max(0, Math.min(from, width - 290))}px`;
+    };
+    turn.onpointerleave = () => { $("tip").hidden = true; };
+    turn.onclick = () => {
+      open = segment.job;
+      drawNight();
+      drawJobs();
+      $("jobs").querySelector("[aria-expanded=true]")?.scrollIntoView({ block: "nearest" });
+    };
+    ribbon.append(turn);
+    if (size > 90) ribbon.append(svg("text", { class: `name on ${segment.lane}`, x: from + 12, y: top + height / 2 + 5 }, NAMES[segment.lane]));
+    if (segment.refused) picture.append(svg("rect", { x: Math.min(from + size / 2 - 2, width - 4), y: top + height + 3, width: 4, height: 9, rx: 2, fill: "var(--red)" }));
+  }
+
+  const own = segments.filter((s) => s.job === opened()?.id);
+  if (own.length > 0) {
+    const from = x(own[0].from);
+    const to = Math.max(from + 6, x(own.at(-1).to));
+    const flip = from > width * 0.7;
+    picture.append(
+      svg("rect", { x: from, y: top - 7, width: to - from, height: 3, rx: 1.5, fill: "var(--ink)" }),
+      svg("text", { class: "name", x: flip ? to : from, y: top - 13, "text-anchor": flip ? "end" : "start" }, opened().path),
+    );
+  }
+  const steps = [0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 240].map((m) => m * MINUTE);
+  const step = steps.find((s) => (end - start) / s <= (width < 560 ? 4 : 8)) ?? steps.at(-1);
+  const label = (t) => (step < MINUTE ? new Date(t).toLocaleTimeString([], { hour12: false }) : clock(t));
+  for (let t = Math.ceil(start / step) * step; t <= end; t += step) {
+    const at = x(t);
+    if (at > 28 && at < width - 28) picture.append(svg("text", { x: at, y: top + height + 30, "text-anchor": "middle" }, label(t)));
+  }
+  box.querySelector("svg")?.remove();
+  $("tip").hidden = true;
+  box.append(picture);
+
+  const keys = Object.keys(NAMES).flatMap((lane) => {
+    const time = segments.filter((s) => s.lane === lane).reduce((sum, s) => sum + s.to - s.from, 0);
+    return time > 0 ? [el("div", {}, dot(lane), `${NAMES[lane]} `, el("span", { textContent: lasted(time) }))] : [];
+  });
+  const refused = segments.filter((s) => s.refused).length;
+  if (refused > 0) keys.push(el("div", {}, dot("red"), "Sent back ", el("span", { textContent: plural(refused, "time") })));
+  $("key").replaceChildren(...keys);
+}
+
+function opened() {
+  const { jobs } = run.details;
+  if (open !== undefined) return jobs.find((job) => job.id === open);
+  return jobs.findLast((job) => job.tries > 0);
+}
+
+let shown = "";
+function drawJobs() {
+  const { jobs, segments } = run.details;
+  const current = opened();
+  const version = JSON.stringify([run.summary.name, run.summary.endedAt, current?.id, jobs, segments.length]);
+  if (version === shown) return;
+  shown = version;
+  const focused = document.activeElement?.dataset?.job;
+  // What the crew worked on comes first, the newest on top.
+  const order = [...jobs.filter((job) => job.tries > 0).reverse(), ...jobs.filter((job) => job.tries === 0)];
+  $("jobs").replaceChildren(...order.map((job) => {
+    const [label, tone] = STATES[job.outcome] ?? [run.summary.endedAt ? "Unfinished" : "Working", "soft"];
+    const facts = [ruleOf(job), job.severity.toLowerCase(), job.tries > 0 ? plural(job.tries, "try").replace("trys", "tries") : ""];
+    const row = el("button", { type: "button", className: "row" }, el("div", {}, el("b", { textContent: job.path }), " ", el("span", { className: "soft", textContent: facts.filter(Boolean).join(", ") })), el("span", { className: `state ${tone}`, textContent: label }));
+    row.dataset.job = job.id;
+    row.setAttribute("aria-expanded", String(job === current));
+    row.onclick = () => {
+      open = job === current ? null : job.id;
+      drawJobs();
+      drawNight();
+    };
+    return el("li", {}, row, ...(job === current ? [story(job)] : []));
+  }));
+  if (jobs.length === 0) $("jobs").replaceChildren(el("li", { className: "row soft", textContent: "The Planner has not picked an issue yet." }));
+  if (focused) [...$("jobs").querySelectorAll(".row")].find((row) => row.dataset.job === focused)?.focus({ preventScroll: true });
+}
+
+function story(job) {
+  const { project, segments } = run.details;
+  const own = segments.filter((s) => s.job === job.id);
+  const why = job.tries > 0 ? (job.why.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? job.why) : job.why;
+  const box = el("div", { className: "story" }, el("p", { textContent: /[.!?…]$/.test(why) || !why ? why : `${why}.` }));
+  const actions = el("div", { className: "actions" });
+  if (job.pr && /^https:\/\//.test(job.pr.url)) actions.append(button(job.pr.url, `Open pull request ${job.pr.number}`));
+  if (job.issues[0]) actions.append(button(`https://sonarcloud.io/project/issues?id=${encodeURIComponent(project)}&open=${encodeURIComponent(job.issues[0])}`, "Open in SonarQube", actions.childElementCount > 0));
+  if (actions.childElementCount > 0) box.append(actions);
+  if (own.length > 0) box.append(el("h3", { textContent: "What happened" }), el("ol", { className: "relay" }, ...own.map((s) => el("li", {}, dot(s.lane), el("b", { textContent: NAMES[s.lane] }), el("p", { className: s.refused ? "bad" : "", textContent: told(s) }), el("time", { textContent: lasted(s.to - s.from) })))));
+  if (job.tries > 0) reasoning(job, box);
   return box;
 }
 
-function currentStep(state, events) {
-  const job = state.jobs.findLast((j) => j.outcome === null);
-  if (state.endedAt) return [null, null];
-  if (!job) return ["planner", null];
-  // The checks have passed and the Reviewer hasn't answered yet.
-  const last = events.at(-1);
-  if (job.step === "checks" && last?.agent === "checks" && last.type === "checks") return ["reviewer", job];
-  return [AT[job.step] ?? "planner", job];
-}
-
-let filter = "";
-function render({ state, limits, events, now }) {
-  const count = (...names) => state.jobs.filter((j) => names.includes(j.outcome)).length;
-  const end = state.endedAt ?? now;
-  $("status").textContent = state.endedAt
-    ? `${state.repo} · ${time(state.startedAt)} to ${time(end)} · stopped: ${state.stopReason}`
-    : `${state.repo} · working since ${time(state.startedAt)}, stops at ${time(state.stopAt)}`;
-  const open = state.after?.open;
-  const fixes = state.local ? count("fixed") : count("closed", "merged");
-  $("tiles").replaceChildren(
-    tile(state.local ? "Fixed here" : "Closed or merged", fixes, `${count("ready")} ready for you`),
-    tile("Needs you", count("needs-you", "error"), `${state.jobs.reduce((n, j) => n + j.refusals.length, 0)} changes were refused`),
-    tile("SonarQube issues", open === undefined ? state.before.open : `${state.before.open} → ${open}`, open === undefined ? "open at the start" : `gate: ${state.after.gate ?? "no result"}`),
-    tile("Omega spend", usd(state.spend.usd), `of ${usd(limits.omegaUsd)}`, state.spend.usd / limits.omegaUsd),
-    tile("Tirion runs", state.tirionRuns, `of ${limits.tirionRuns}`, state.tirionRuns / limits.tirionRuns),
-  );
-  const [step, job] = currentStep(state, events);
-  $("now").textContent = state.endedAt ? "The night is over" : job ? `Working on ${job.path}` : "Choosing the next job";
-  $("steps").replaceChildren(...STEPS.map(([id, name]) => {
-    const item = el("li", { textContent: name, className: id === step ? "now" : "" });
-    if (id === step) item.setAttribute("aria-current", "step");
-    return item;
-  }));
-
-  const rows = state.jobs.toReversed().map((j) => {
-    const [icon, label] = LABELS[j.outcome] ?? ["▸", "Working"];
-    const rule = j.rule.slice(j.rule.indexOf(":") + 1);
-    const cell = el("td", {}, el("code", { textContent: j.path }), ` ${rule}`, el("div", { className: "soft", textContent: j.why.length > 180 ? `${j.why.slice(0, 180)}…` : j.why }));
-    if (j.tries > 0) cell.append(el("button", { className: "link", textContent: "How Tirion worked on it", onclick: () => story(j) }));
-    const pr = j.pr && /^https:\/\//.test(j.pr.url) ? el("a", { href: j.pr.url, target: "_blank", rel: "noreferrer", textContent: `#${j.pr.number}` }) : "";
-    return el("tr", {}, el("td", { className: `state ${j.outcome ?? ""}` }, el("b", { textContent: icon }), label), cell, el("td", {}, pr), el("td", { className: "num", textContent: j.tries }), el("td", { className: "num", textContent: usd(j.omegaUsd) }));
-  });
-  $("jobs").replaceChildren(...(rows.length ? rows : [el("tr", {}, el("td", { colSpan: 5, className: "soft", textContent: "Nothing picked yet" }))]));
-
-  const agents = ["", ...new Set(events.map((e) => e.agent))];
-  if ($("agent").options.length !== agents.length) $("agent").replaceChildren(...agents.map((a) => el("option", { value: a, textContent: a || "All agents", selected: a === filter })));
-  $("log").replaceChildren(...events.filter((e) => !filter || e.agent === filter).toReversed().map((e) =>
-    el("div", {}, el("span", { className: "soft", textContent: new Date(e.time).toLocaleTimeString([], { hour12: false }) }), el("span", { textContent: e.agent }), el("span", { textContent: `${e.subject ? `${e.subject}  ` : ""}${e.message}` }))));
-}
-
-async function story(job) {
-  $("story-title").textContent = `${job.path}, try ${job.tries}`;
-  $("story-body").replaceChildren("Loading…");
-  $("story").showModal();
+async function reasoning(job, box) {
   try {
-    const answer = await fetch(`/api/reasoning?${new URLSearchParams({ job: job.id, try: job.tries })}`);
+    const answer = await fetch(`/api/reasoning?${new URLSearchParams({ run: run.summary.name, job: job.id, try: job.tries })}`);
     if (!answer.ok) throw new Error();
-    const { decision, steps } = await answer.json();
-    const names = { changed: "Changed", why: "Why this way", considered: "Also considered", unsure: "Not sure about" };
-    const notes = Object.entries(names).filter(([key]) => decision?.[key]).flatMap(([key, name]) => [el("strong", { textContent: name }), el("p", { textContent: decision[key] })]);
-    const parts = (steps ?? []).flatMap((s) => [el("strong", { textContent: `${time(s.time)} ${s.kind}${s.tool ? ` (${s.tool})` : ""}` }), el("pre", { textContent: s.text })]);
-    $("story-body").replaceChildren(...notes, ...(parts.length ? parts : ["No steps were saved for this try yet."]));
+    const { decision, steps, diff } = await answer.json();
+    if (diff) {
+      const lines = diff.split("\n").filter((line) => line && !/^(diff|index|---|\+\+\+) ?/.test(line));
+      const kind = (line) => ({ "+": "in", "-": "out", "@": "at" })[line[0]] ?? "";
+      box.append(el("h3", { textContent: "The change" }), el("div", { className: "diff", tabIndex: 0, role: "region", ariaLabel: "The change" }, ...lines.map((line) => el("div", { className: kind(line), textContent: line }))));
+    }
+    const notes = { why: "Why Tirion did it this way", unsure: "What Tirion wasn't sure about" };
+    for (const [name, title] of Object.entries(notes)) if (decision?.[name]) box.append(el("h3", { textContent: title }), el("p", { textContent: decision[name] }));
+    if (steps?.length) box.append(el("details", {}, el("summary", { textContent: `Tirion's ${plural(steps.length, "step")}` }), ...steps.flatMap((s) => [el("b", { textContent: `${clock(s.time)} ${s.kind}${s.tool ? ` (${s.tool})` : ""}` }), el("pre", { textContent: s.text })])));
   } catch {
-    $("story-body").replaceChildren("This could not be loaded.");
+    box.append(el("p", { className: "soft", textContent: "Tirion's notes could not be loaded. Reload the page to try again." }));
   }
 }
 
-$("close").onclick = () => $("story").close();
-let data = JSON.parse($("data").textContent);
-render(data);
-$("agent").onchange = (event) => { filter = event.target.value; render(data); };
-setInterval(async () => {
-  if (data.state.endedAt) return;
+function drawSettings() {
+  const ALL = new Set(["software_quality", "severity", "rules", "tags", "languages"]);
+  const blocks = run.details.settings.trim().split("\n\n").map((block) => el("div", {}, ...block.split("\n").map((line) => {
+    const text = line.trimStart();
+    const key = text.match(/^\w+(?=:)/)?.[0];
+    const value = key ? text.slice(key.length + 1).trim() : text;
+    const row = el("p", {}, ...(key ? [el("b", { textContent: `${key}:` }), " "] : []), value);
+    if (value === "[]" && ALL.has(key)) row.append(el("i", { textContent: " # all" }));
+    row.style.setProperty("--in", line.length - text.length);
+    return row;
+  })));
+  $("yaml").replaceChildren(...blocks);
+}
+
+function render() {
+  drawRuns();
+  drawTop();
+  drawNight();
+  drawJobs();
+  drawSettings();
+  $("log").replaceChildren(...run.details.events.toReversed().map((e) => el("div", {}, el("span", { textContent: clock(e.time) }), e.agent, el("span", { textContent: `${e.subject ? `${e.subject}: ` : ""}${e.message}` }))));
+}
+
+let last = "";
+async function load(always) {
+  const wanted = picked;
+  const answer = await fetch(`/api/runs${wanted ? `?${new URLSearchParams({ run: wanted })}` : ""}`);
+  if (!answer.ok) throw new Error();
+  const text = await answer.text();
+  // Another run was picked while this one was loading.
+  if (wanted !== picked) return;
+  if (text === last && !always && run.summary.endedAt) return;
+  last = text;
+  ({ runs, run } = JSON.parse(text));
+  render();
+}
+
+async function pick() {
+  picked = decodeURIComponent(location.hash.slice(1)) || null;
+  open = undefined;
   try {
-    data = await (await fetch("/api/night")).json();
-    render(data);
+    await load(true);
+    scrollTo(0, 0);
   } catch {
-    $("status").textContent = "The crew does not answer. Showing the last known state.";
+    $("when").textContent = "This run could not be loaded. Pick another one.";
   }
+}
+
+render();
+if (picked) pick();
+new ResizeObserver(drawNight).observe($("night"));
+addEventListener("hashchange", pick);
+$("pick").onchange = () => { location.hash = encodeURIComponent($("pick").value); };
+setInterval(() => {
+  // A redraw would take away what is being pointed at.
+  if (!$("tip").hidden || document.activeElement === $("pick")) return;
+  load(false).catch(() => {
+    if (!run.summary.endedAt) $("when").textContent = "The crew does not answer. This is the last known state.";
+  });
 }, 3000);
 </script>
 </body>

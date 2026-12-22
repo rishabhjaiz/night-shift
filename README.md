@@ -41,7 +41,7 @@ For Slack, create an app with the bot permissions `chat:write` and `files:write`
 | `npm run slack:test` | Sends one test message |
 | `npm run crew` | **The night.** Opens pull requests, and merges them if `merge: when_green` is set |
 | `npm run crew -- --resume` | Goes on after a crash or a stop, from the last finished step |
-| `npm run dashboard` | Shows the last night in your browser |
+| `npm run dashboard` | Shows your saved runs and their settings in your browser |
 
 While the crew works, its dashboard is on `http://127.0.0.1:4310`. With a `screenshots` section in `tonight.yml`, a picture of it is saved at a fixed interval, if Chrome is installed.
 
