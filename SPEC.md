@@ -176,7 +176,8 @@ How it works:
 - **Slack never stops the night.** If it is down, messages wait and are sent later.
 - The thread and every sent message are saved, so a restart doesn't start a second thread. If the crash happens while a message is being sent, that one message may appear twice.
 - Messages go only to the channel in `tonight.yml`. Text from the code is escaped, so it can't tag people.
-- Slack is one-way. The crew doesn't read replies.
+- The night never reads from Slack. A program of its own, `npm run slack:bot`, answers `/crew status`, `/crew settings`, `/crew set` and `/crew issues`. It uses Socket Mode, so this computer needs no public address.
+- `/crew set` changes one setting in `tonight.yml` for the next night, after the same check as at the start of a night. The target and its commands can't be changed from Slack.
 
 ## Checks before a PR
 
@@ -361,4 +362,4 @@ If time runs short, cut in this order: the dashboard, the Planner (code picks th
 
 ## Later
 
-Evals, Vortex (not enabled for your SonarQube organization today), learning between nights, several fixes at once, answering the crew in Slack.
+Evals, Vortex (not enabled for your SonarQube organization today), learning between nights, several fixes at once, talking to the running night in Slack.

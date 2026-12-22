@@ -10,6 +10,7 @@ import { slackClient, sonarClient } from "./credentials.ts";
 import { runNight } from "./night.ts";
 import { previewText } from "./preview.ts";
 import { lastRun, RUNS } from "./run-folders.ts";
+import { runSlackBot } from "./slack-bot.ts";
 
 /** Another port than a running night uses, so both can be open. */
 const SAVED_RUNS_PORT = 4311;
@@ -27,7 +28,8 @@ async function main(): Promise<void> {
     if (!slack) throw new ConfigError(`There is no slack section in ${configFile}`);
     await slack.post("Debt Crew can write here. This is a test.", null);
     console.log("Sent. Look at your channel.");
-  } else if (mode === "dashboard") {
+  } else if (mode === "slack-bot") await runSlackBot(configFile);
+  else if (mode === "dashboard") {
     const run = lastRun(() => true);
     const { url } = await startDashboard(run, SAVED_RUNS_PORT);
     console.log(`Dashboard: ${url}\nStop with Ctrl+C`);

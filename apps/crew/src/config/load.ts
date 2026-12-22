@@ -70,17 +70,21 @@ export function parseConfig(source: string): Config {
 }
 
 /** Reads the settings. The file must be inside `folder`, so an argument can't point anywhere else. */
-export function loadConfig(file: string, folder = process.cwd()): Config {
+export function readSettings(
+  file: string,
+  folder = process.cwd(),
+): { path: string; source: string } {
   const root = resolve(folder);
   const path = resolve(root, file);
   if (!path.startsWith(root + sep)) {
     throw new ConfigError("--config: must be a file inside this folder");
   }
-  let source: string;
   try {
-    source = readFileSync(path, "utf8");
+    return { path, source: readFileSync(path, "utf8") };
   } catch {
     throw new ConfigError(`Can't read ${file}. Copy tonight.example.yml to tonight.yml first`);
   }
-  return parseConfig(source);
 }
+
+export const loadConfig = (file: string, folder?: string): Config =>
+  parseConfig(readSettings(file, folder).source);
