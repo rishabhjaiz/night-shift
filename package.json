@@ -13,6 +13,7 @@
   "scripts": {
     "crew": "node --env-file-if-exists=.env --disable-warning=OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT apps/crew/src/cli/main.ts",
     "slack:test": "npm run --silent crew -- --slack-test",
+    "slack:bot": "npm run --silent crew -- --slack-bot",
     "dashboard": "npm run --silent build && npm run --silent crew -- --dashboard",
     "dashboard:dev": "npm run --silent dev --workspace apps/dashboard",
     "runs:add": "npm run --silent crew -- --add-runs",

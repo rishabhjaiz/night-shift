@@ -18,33 +18,41 @@ interface Outbox {
 
 export class SlackError extends Error {}
 
+const API = "https://slack.com/api";
+
+export async function callSlack(
+  token: string,
+  method: string,
+  body: BodyInit,
+  type: string,
+  baseUrl = API,
+): Promise<Record<string, unknown>> {
+  const response = await fetch(`${baseUrl}/${method}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": type },
+    body,
+    signal: AbortSignal.timeout(15_000),
+  });
+  const answer = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (answer.ok !== true) {
+    throw new SlackError(`Slack said: ${answer.error ?? `status ${response.status}`}`);
+  }
+  return answer;
+}
+
 export class SlackClient {
   private readonly token: string;
   private readonly channel: string;
   private readonly baseUrl: string;
 
-  constructor(token: string, channel: string, baseUrl = "https://slack.com/api") {
+  constructor(token: string, channel: string, baseUrl = API) {
     this.token = token;
     this.channel = channel;
     this.baseUrl = baseUrl;
   }
 
-  private async call(
-    method: string,
-    body: BodyInit,
-    type: string,
-  ): Promise<Record<string, unknown>> {
-    const response = await fetch(`${this.baseUrl}/${method}`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${this.token}`, "content-type": type },
-      body,
-      signal: AbortSignal.timeout(15_000),
-    });
-    const answer = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-    if (answer.ok !== true) {
-      throw new SlackError(`Slack said: ${answer.error ?? `status ${response.status}`}`);
-    }
-    return answer;
+  private call(method: string, body: BodyInit, type: string): Promise<Record<string, unknown>> {
+    return callSlack(this.token, method, body, type, this.baseUrl);
   }
 
   /** Returns the message's id, which is also the name of its thread. */

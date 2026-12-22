@@ -33,6 +33,12 @@ cp tonight.example.yml tonight.yml
 
 For Slack, create an app with the bot permissions `chat:write` and `files:write`, invite it to your channel, put its token in `.env` and the channel ID in `tonight.yml`.
 
+To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack.com/apps):
+
+1. **Socket Mode**: switch it on and create a token with `connections:write`. Put it in `.env` as `SLACK_APP_TOKEN`.
+2. **Slash Commands**: create `/crew`.
+3. **Install App**: install it again.
+
 ## Use it
 
 | Command | What it does |
@@ -40,12 +46,22 @@ For Slack, create an app with the bot permissions `chat:write` and `files:write`
 | `npm run crew -- --preview` | Shows the matching issues and jobs. Changes nothing |
 | `npm run crew -- --one` | Fixes one job on this computer. Pushes nothing |
 | `npm run slack:test` | Sends one test message |
+| `npm run slack:bot` | Answers `/crew` commands in Slack, until you stop it |
 | `npm run crew` | **The night.** Opens pull requests, and merges them if `merge: when_green` is set |
 | `npm run crew -- --resume` | Goes on after a crash or a stop, from the last finished step |
 | `npm run dashboard` | Shows your saved runs and their settings in your browser |
 | `npm run runs:add` | Checks finished nights for keys and private paths, and stages them for a git commit |
 
 While the crew works, its dashboard is on `http://127.0.0.1:4310`. With a `screenshots` section in `tonight.yml`, a picture of it is saved at a fixed interval, if Chrome is installed.
+
+With `npm run slack:bot` open in a second terminal, these work in your Slack channel:
+
+| In Slack | What it does |
+|---|---|
+| `/crew status` | How the night is going, or how the last one went |
+| `/crew settings` | Shows `tonight.yml` |
+| `/crew set severity BLOCKER, HIGH` | Changes one setting for the next night, and tells the channel who did it |
+| `/crew issues` | What the crew would work on with these settings |
 
 Everything lands in `runs/<time>/`:
 
@@ -70,6 +86,7 @@ Everything lands in `runs/<time>/`:
 - The target's own code runs only in Docker, without network after the install.
 - Changes to tests, settings, lock files and GitHub workflows are refused, and so are comments that switch a rule off.
 - The limits on time, Omega dollars and Tirion runs are saved before each call, so a crash can't reset them.
+- Slack can only change filters, merging, limits and messages, and only from the channel in `tonight.yml`. The target repo and its commands can only be changed in the file. Everyone in that channel can use `/crew`.
 - Known keys, token shapes and your home folder path are removed from the log, reasoning, traces, Slack messages and pull requests.
 
 ## How the code is built

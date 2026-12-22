@@ -9,7 +9,8 @@ const USAGE = `Usage: npm run crew -- [option] [--config tonight.yml]
   --one          Fix one job on this computer. Pushes nothing.
   --dashboard    Show the last night in your browser.
   --add-runs     Check finished nights for secrets, and get them ready for a git commit.
-  --slack-test   Send one test message to your Slack channel.`;
+  --slack-test   Send one test message to your Slack channel.
+  --slack-bot    Answer /crew commands in your Slack channel, until you stop it.`;
 
 export function readArgs() {
   const flag = { type: "boolean", default: false } as const;
@@ -22,6 +23,7 @@ export function readArgs() {
         dashboard: flag,
         "add-runs": flag,
         "slack-test": flag,
+        "slack-bot": flag,
         help: flag,
         config: { type: "string", default: "tonight.yml" },
       },

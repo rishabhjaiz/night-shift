@@ -19,16 +19,35 @@ export function lastRun(wanted: (state: NightState) => boolean): string {
   return resolve(RUNS, found);
 }
 
-/** Two crews on one night would do everything twice. */
-export function claim(runDir: string): void {
-  const file = join(runDir, "crew.pid");
+const pidFile = (runDir: string): string => join(runDir, "crew.pid");
+
+/** The process that works on this night, or 0. */
+function workingPid(runDir: string): number {
+  const file = pidFile(runDir);
   const pid = existsSync(file) ? Number(readFileSync(file, "utf8")) : 0;
-  let alive = false;
   try {
-    alive = pid > 0 && pid !== process.pid && process.kill(pid, 0);
+    return pid > 0 && pid !== process.pid && process.kill(pid, 0) ? pid : 0;
   } catch {
     // That crew is gone.
+    return 0;
   }
-  if (alive) throw new ConfigError(`This night is still running, as process ${pid}`);
-  writeFileSync(file, String(process.pid));
+}
+
+/** Two crews on one night would do everything twice. */
+export function claim(runDir: string): void {
+  const pid = workingPid(runDir);
+  if (pid) throw new ConfigError(`This night is still running, as process ${pid}`);
+  writeFileSync(pidFile(runDir), String(process.pid));
+}
+
+/** The last night, and whether a crew works on it right now. Null before the first one. */
+export function newestNight(): { state: NightState; running: boolean } | null {
+  const names = existsSync(RUNS) ? readdirSync(RUNS).sort().reverse() : [];
+  for (const name of names) {
+    const state = readJson<NightState>(join(RUNS, name, "state.json"));
+    if (state) {
+      return { state, running: state.endedAt === null && workingPid(join(RUNS, name)) > 0 };
+    }
+  }
+  return null;
 }
