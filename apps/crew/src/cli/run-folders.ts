@@ -4,7 +4,7 @@ import { ConfigError } from "../config/config.ts";
 import type { NightState } from "../domain/night.ts";
 import { readJson } from "../storage/files.ts";
 
-const RUNS = "runs";
+export const RUNS = "runs";
 
 export const newRunFolder = (): string =>
   resolve(RUNS, new Date().toISOString().replaceAll(/[:.]/g, "-"));

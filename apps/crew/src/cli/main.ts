@@ -2,16 +2,19 @@ import { ConfigError } from "../config/config.ts";
 import { loadConfig } from "../config/load.ts";
 import { startDashboard } from "../dashboard/server.ts";
 import { loadQueue } from "../night/queue.ts";
-import { stopAll } from "../platform/exec.ts";
+import { exec, stopAll } from "../platform/exec.ts";
 import { createRedactor } from "../platform/redact.ts";
+import { addRuns } from "./add-runs.ts";
 import { readArgs } from "./args.ts";
 import { slackClient, sonarClient } from "./credentials.ts";
 import { runNight } from "./night.ts";
 import { previewText } from "./preview.ts";
-import { lastRun } from "./run-folders.ts";
+import { lastRun, RUNS } from "./run-folders.ts";
 
 /** Another port than a running night uses, so both can be open. */
 const SAVED_RUNS_PORT = 4311;
+
+let nightStarted = false;
 
 async function main(): Promise<void> {
   const { mode, config: configFile } = readArgs();
@@ -28,7 +31,14 @@ async function main(): Promise<void> {
     const run = lastRun(() => true);
     const { url } = await startDashboard(run, SAVED_RUNS_PORT);
     console.log(`Dashboard: ${url}\nStop with Ctrl+C`);
-  } else await runNight(mode, configFile);
+  } else if (mode === "add-runs") {
+    lastRun((state) => state.endedAt !== null);
+    const names = await addRuns(RUNS, createRedactor(), exec);
+    console.log(`Checked and ready to commit:\n${names.join("\n")}`);
+  } else {
+    nightStarted = true;
+    await runNight(mode, configFile);
+  }
 }
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -42,6 +52,7 @@ try {
   await main();
 } catch (error) {
   console.error(createRedactor()((error as Error).message));
-  if (!(error instanceof ConfigError)) console.error("Go on with: npm run crew -- --resume");
+  if (nightStarted && !(error instanceof ConfigError))
+    console.error("Go on with: npm run crew -- --resume");
   process.exitCode = error instanceof ConfigError ? 2 : 1;
 }
