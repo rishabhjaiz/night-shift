@@ -1,0 +1,123 @@
+import { setTimeout as sleep } from "node:timers/promises";
+import { type Config, SEVERITIES, type Severity } from "./config.ts";
+
+export interface Issue {
+  key: string;
+  rule: string;
+  path: string;
+  line: number | null;
+  message: string;
+  severity: Severity;
+}
+
+export interface IssueList {
+  issues: Issue[];
+  /** What SonarQube says matches. Higher than issues.length when its limit cut the list. */
+  total: number;
+}
+
+export class SonarError extends Error {}
+
+const PAGE_SIZE = 500;
+/** SonarQube refuses to page past this many results. */
+const MAX_RESULTS = 10_000;
+
+interface RawIssue {
+  key: string;
+  rule: string;
+  component: string;
+  line?: number;
+  message?: string;
+  impacts?: { severity: string }[];
+}
+
+const REASONS: Record<number, string> = {
+  401: "SonarQube refused the token. Check SONAR_TOKEN in .env",
+  403: "The SonarQube token has no access to this project",
+  404: "SonarQube can't find this project. Check target.sonar_project",
+};
+
+export class SonarClient {
+  private readonly token: string;
+  private readonly baseUrl: string;
+  private readonly retryMs: number;
+
+  constructor(token: string, options: { baseUrl?: string; retryMs?: number } = {}) {
+    this.token = token;
+    this.baseUrl = options.baseUrl ?? "https://sonarcloud.io";
+    this.retryMs = options.retryMs ?? 2000;
+  }
+
+  async get(path: string, params: Record<string, string>): Promise<unknown> {
+    const url = `${this.baseUrl}/${path}?${new URLSearchParams(params)}`;
+    let problem = "";
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if (attempt > 1) await sleep(this.retryMs * (attempt - 1));
+      try {
+        const response = await fetch(url, {
+          headers: { authorization: `Bearer ${this.token}` },
+          signal: AbortSignal.timeout(30_000),
+          redirect: "error",
+        });
+        if (response.ok) return await response.json();
+        problem = `answered ${response.status}`;
+        if (response.status !== 429 && response.status < 500) {
+          throw new SonarError(REASONS[response.status] ?? `SonarQube ${problem} for ${path}`);
+        }
+      } catch (error) {
+        if (error instanceof SonarError) throw error;
+        problem = "could not be reached or gave an unreadable answer";
+      }
+    }
+    throw new SonarError(`SonarQube ${problem} for ${path}, after 3 tries`);
+  }
+
+  async openIssues(config: Config): Promise<IssueList> {
+    const params = issueFilters(config);
+    const issues = new Map<string, Issue>();
+    let total = 0;
+    for (let page = 1; (page - 1) * PAGE_SIZE < MAX_RESULTS; page++) {
+      const answer = (await this.get("api/issues/search", {
+        ...params,
+        ps: String(PAGE_SIZE),
+        p: String(page),
+      })) as { total: number; issues: RawIssue[] };
+      total = answer.total;
+      for (const raw of answer.issues) issues.set(raw.key, toIssue(raw));
+      if (answer.issues.length === 0 || page * PAGE_SIZE >= total) break;
+    }
+    return { issues: [...issues.values()], total };
+  }
+}
+
+/** The settings go to SonarQube unchanged, so the result matches its own Issues page. */
+export function issueFilters(config: Config): Record<string, string> {
+  const params: Record<string, string> = {
+    componentKeys: config.target.sonarProject,
+    issueStatuses: "OPEN",
+    s: "FILE_LINE",
+  };
+  const filters = {
+    impactSoftwareQualities: config.issues.softwareQuality,
+    impactSeverities: config.issues.severity,
+    rules: config.issues.rules,
+    tags: config.issues.tags,
+    languages: config.issues.languages,
+  };
+  for (const [name, values] of Object.entries(filters)) {
+    if (values.length > 0) params[name] = values.join(",");
+  }
+  return params;
+}
+
+function toIssue(raw: RawIssue): Issue {
+  const found = (raw.impacts ?? []).map((impact) => impact.severity);
+  return {
+    key: raw.key,
+    rule: raw.rule,
+    path: raw.component.slice(raw.component.indexOf(":") + 1),
+    line: raw.line ?? null,
+    message: raw.message ?? "",
+    severity: SEVERITIES.find((severity) => found.includes(severity)) ?? "INFO",
+  };
+}

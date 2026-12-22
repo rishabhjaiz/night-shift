@@ -1,0 +1,27 @@
+# Copy to tonight.yml. The issue filters use SonarQube's own names.
+target:
+  repo: OWNER/REPO
+  sonar_project: PROJECT_KEY
+  install: npm ci --ignore-scripts
+  test: npm test
+  lint: npm run lint
+
+issues:
+  software_quality: [SECURITY, RELIABILITY] # SECURITY, RELIABILITY, MAINTAINABILITY
+  severity: [BLOCKER, HIGH, MEDIUM] # BLOCKER, HIGH, MEDIUM, LOW, INFO
+  rules: [] # e.g. javascript:S7773, empty = all
+  tags: []
+  languages: []
+  skip_paths: ["test/fixtures/**"]
+
+merge: never # never | when_green
+max_repair_tries: 2
+stop_after: 7h
+
+budget:
+  omega_usd: 5
+  tirion_runs: 80
+
+# slack:
+#   channel: "C0123456789"
+#   updates: every_job # every_job | problems_only | summary_only

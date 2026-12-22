@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { ConfigError, parseConfig } from "../src/config.ts";
+
+const example = readFileSync(new URL("../tonight.example.yml", import.meta.url), "utf8");
+const good = example.replace("OWNER/REPO", "me/app").replace("PROJECT_KEY", "me_app");
+
+function fails(source: string, message: RegExp): void {
+  assert.throws(
+    () => parseConfig(source),
+    (error) => error instanceof ConfigError && message.test(error.message),
+  );
+}
+
+test("the example file works once the repo is filled in", () => {
+  const config = parseConfig(good);
+  assert.equal(config.target.repo, "me/app");
+  assert.equal(config.stopAfterMs, 7 * 3_600_000);
+  assert.deepEqual(config.issues.rules, []);
+  assert.equal(config.slack, undefined);
+});
+
+test("without a merge line the crew never merges", () => {
+  assert.equal(parseConfig(good.replace(/^merge:.*$/m, "")).merge, "never");
+  assert.equal(parseConfig(good.replace(/^merge:.*$/m, "merge: when_green")).merge, "when_green");
+});
+
+test("slack is read when it is there", () => {
+  const config = parseConfig(`${good}\nslack:\n  channel: C0ABCDEF12\n`);
+  assert.deepEqual(config.slack, { channel: "C0ABCDEF12", updates: "every_job" });
+});
+
+test("a mistake names the setting", () => {
+  fails(example, /target\.repo: replace the example value/);
+  fails(good.replace("me/app", "https://github.com/me/app"), /target\.repo: must look like/);
+  fails(good.replace("[SECURITY, RELIABILITY]", "[SECURE]"), /issues\.software_quality: "SECURE"/);
+  fails(good.replace("[BLOCKER, HIGH, MEDIUM]", "HIGH"), /issues\.severity: must be a list/);
+  fails(good.replace("rules: []", 'rules: ["a,b"]'), /issues\.rules: .*comma/);
+  fails(good.replace("max_repair_tries: 2", "max_repair_tries: 1.5"), /max_repair_tries: must be/);
+  fails(good.replace("stop_after: 7h", "stop_after: soon"), /stop_after: must look like/);
+  fails(good.replace("omega_usd: 5", "omega_usd: 0"), /budget\.omega_usd: must be/);
+  fails(good.replace("merge: never", "merge: always"), /merge: must be one of/);
+  fails(good.replace("  test: npm test\n", ""), /target\.test: is missing/);
+  fails(`${good}\nmrege: never\n`, /mrege: is not a known setting/);
+  fails(good.replace("  tags: []", "  tag: []"), /issues\.tag: is not a known setting/);
+  fails("", /empty/);
+  fails("a: [", /Not valid YAML/);
+});
