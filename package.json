@@ -6,18 +6,20 @@
   "engines": {
     "node": ">=24.8"
   },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "crew": "node --env-file-if-exists=.env --disable-warning=OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT src/main.ts",
+    "crew": "node --env-file-if-exists=.env --disable-warning=OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT apps/crew/src/cli/main.ts",
     "slack:test": "npm run --silent crew -- --slack-test",
-    "dashboard": "npm run --silent crew -- --dashboard",
+    "dashboard": "npm run --silent build && npm run --silent crew -- --dashboard",
+    "dashboard:dev": "npm run --silent dev --workspace apps/dashboard",
+    "build": "npm run --silent build --workspace apps/dashboard",
     "lint": "biome check --error-on-warnings",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test \"test/*.test.ts\"",
-    "test:docker": "node --test \"test/docker/*.test.ts\""
-  },
-  "dependencies": {
-    "@future-agi/omega-core": "^1.9.0",
-    "yaml": "^2.9.1"
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "node --test \"apps/*/test/*.test.ts\"",
+    "test:docker": "node --test \"apps/crew/test/docker/*.test.ts\""
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

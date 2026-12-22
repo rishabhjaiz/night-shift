@@ -1,0 +1,14 @@
+{
+  "name": "@debt-crew/crew",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@debt-crew/contract": "*",
+    "@future-agi/omega-core": "^1.9.0",
+    "yaml": "^2.9.1"
+  }
+}

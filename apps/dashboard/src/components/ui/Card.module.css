@@ -1,0 +1,10 @@
+.card {
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--sheet);
+}
+@media (max-width: 720px) {
+  .card {
+    padding: 18px 16px;
+  }
+}

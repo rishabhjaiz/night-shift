@@ -1,0 +1,18 @@
+.log {
+  margin-top: 20px;
+}
+.log ol {
+  max-height: 420px;
+  margin-top: 8px;
+  overflow: auto;
+}
+.log li {
+  display: grid;
+  grid-template-columns: 48px 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 0;
+}
+.log time,
+.log span {
+  color: var(--soft);
+}

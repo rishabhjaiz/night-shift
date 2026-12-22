@@ -1,0 +1,35 @@
+import { parseArgs } from "node:util";
+import { ConfigError } from "../config/config.ts";
+
+const USAGE = `Usage: npm run crew -- [option] [--config tonight.yml]
+
+  (no option)    The night. Opens pull requests, and merges if your settings say so.
+  --resume       Go on with the last night after a crash or a stop.
+  --preview      Show the issues and jobs that match your filters. Changes nothing.
+  --one          Fix one job on this computer. Pushes nothing.
+  --dashboard    Show the last night in your browser.
+  --slack-test   Send one test message to your Slack channel.`;
+
+export function readArgs() {
+  const flag = { type: "boolean", default: false } as const;
+  try {
+    const { values } = parseArgs({
+      options: {
+        preview: flag,
+        one: flag,
+        resume: flag,
+        dashboard: flag,
+        "slack-test": flag,
+        help: flag,
+        config: { type: "string", default: "tonight.yml" },
+      },
+    });
+    const { config, help, ...modes } = values;
+    const chosen = Object.entries(modes).flatMap(([name, on]) => (on ? [name] : []));
+    if (help || chosen.length > 1) throw new ConfigError(USAGE);
+    return { mode: chosen[0] ?? "night", config };
+  } catch (error) {
+    if (error instanceof ConfigError) throw error;
+    throw new ConfigError(`${(error as Error).message}\n\n${USAGE}`);
+  }
+}

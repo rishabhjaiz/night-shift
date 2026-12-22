@@ -1,0 +1,30 @@
+.result {
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  font-weight: 580;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.when {
+  margin-top: 6px;
+  color: var(--soft);
+}
+.lost {
+  color: var(--red);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  margin: 24px 0 26px;
+}
+@media (max-width: 1180px) {
+  .stats {
+    gap: 18px;
+  }
+}
+@media (max-width: 720px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 24px;
+  }
+}

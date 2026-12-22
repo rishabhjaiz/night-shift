@@ -1,5 +1,11 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["src/**", "test/**", "*.json", "!package-lock.json", "!!runs"] },
-  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 }
+  "files": {
+    "includes": ["apps/**", "packages/**", "*.json", "!package-lock.json", "!!runs", "!!**/dist"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  }
 }

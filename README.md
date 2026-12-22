@@ -24,11 +24,12 @@ You need Node 24.8 or newer, git, Docker, the GitHub CLI (`gh`), Tirion with its
 
 ```bash
 npm ci --ignore-scripts
+npm run build
 cp .env.example .env
 cp tonight.example.yml tonight.yml
 ```
 
-Put your keys in `.env`, and your repo, filters and limits in `tonight.yml`. GitHub uses your `gh` login, or `GITHUB_TOKEN` if you set it.
+`npm run build` builds the dashboard. Put your keys in `.env`, and your repo, filters and limits in `tonight.yml`. GitHub uses your `gh` login, or `GITHUB_TOKEN` if you set it.
 
 For Slack, create an app with the bot permissions `chat:write` and `files:write`, invite it to your channel, put its token in `.env` and the channel ID in `tonight.yml`.
 
@@ -68,6 +69,31 @@ Everything lands in `runs/<time>/`:
 - The limits on time, Omega dollars and Tirion runs are saved before each call, so a crash can't reset them.
 - Known keys, token shapes and your home folder path are removed from the log, reasoning, traces, Slack messages and pull requests.
 
+## How the code is built
+
+```text
+apps/crew/           the night crew, a Node program without a build step
+apps/dashboard/      the dashboard, a Vite + React + TypeScript app
+packages/contract/   the types of the data between the two
+```
+
+The crew only writes files. The dashboard only reads them, through a small server that the crew starts. So a problem in the dashboard can't stop a night, and it can show a night that ended long ago.
+
+Inside `apps/crew/src`, every folder is a layer and only uses the layers below it. A test checks that.
+
+| Layer | What is in it |
+|---|---|
+| `cli` | The commands, your keys, and putting everything together |
+| `night` | The loop of the night, the steps of one job, merging and what to do in an outage |
+| `dashboard` | Reads saved runs, serves the dashboard and takes pictures of it |
+| `agents` | The Omega agents with their prompts, and the spending limit |
+| `reporting` | The words for Slack, pull requests and the morning report |
+| `integrations` | GitHub, SonarQube, Slack, Docker, git and Tirion |
+| `storage` | The state, the log and other run files, written so that a crash can't break them |
+| `config` | Reads and checks `tonight.yml` |
+| `platform` | Starts programs, and removes secrets from text |
+| `domain` | Issues, jobs, the night's state and the rules for a change. No files, no network |
+
 ## Development
 
 ```bash
@@ -75,7 +101,10 @@ npm run lint
 npm run typecheck
 npm test
 npm run test:docker
+npm run dashboard:dev
 ```
+
+`dashboard:dev` shows changes to the dashboard at once. It needs `npm run dashboard` in a second terminal for the data.
 
 The tests play whole nights against a fake GitHub, SonarQube and Slack, and kill the crew in the middle of an edit.
 
