@@ -19,6 +19,7 @@ import {
   newNight,
   newRecord,
   type Outcome,
+  type Words,
   withOutcome,
 } from "../domain/night.ts";
 import type { Sandbox } from "../integrations/docker.ts";
@@ -393,6 +394,7 @@ export class Shift {
     if (problem) this.note("reporter", "warning", `Plain report instead: ${problem}`);
     this.state.update((state) => {
       state.endedAt = Date.now();
+      state.words = redactDeep(words, this.deps.redact) as Words;
     });
     this.files.text(this.path("report.md"), reportMarkdown(this.state.value, words));
     this.note("reporter", "report", words.headline);

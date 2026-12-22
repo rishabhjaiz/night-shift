@@ -62,12 +62,14 @@ export interface NightState {
   before: { open: number; gate: string | null };
   after: { open: number; gate: string | null } | null;
   restarts: { lastSeen: string; at: string; step: string }[];
+  /** For the morning. Null until the night is over. */
+  words: Words | null;
 }
 
 export const withOutcome = (state: NightState, ...outcomes: Outcome[]): JobRecord[] =>
   state.jobs.filter((job) => job.outcome !== null && outcomes.includes(job.outcome));
 
-/** The words of the Reporter. Null when it had nothing usable to say. */
+/** The words of the Reporter. */
 export interface Words {
   headline: string;
   best_catch: string;
@@ -95,6 +97,7 @@ export const newNight = (start: NightStart): NightState => ({
   mergingStopped: null,
   after: null,
   restarts: [],
+  words: null,
 });
 
 export const newRecord = (job: Job, known: Partial<JobRecord>): JobRecord => ({

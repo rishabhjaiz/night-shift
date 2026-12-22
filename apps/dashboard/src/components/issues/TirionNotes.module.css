@@ -4,8 +4,8 @@
 .diff {
   padding: 12px 0;
   overflow-x: auto;
-  border-radius: 10px;
-  background: var(--page);
+  border-radius: 6px;
+  background: var(--side);
   font: var(--code);
   overflow-wrap: normal;
 }

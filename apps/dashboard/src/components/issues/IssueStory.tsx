@@ -1,7 +1,8 @@
 import type { Run, RunJob } from "@debt-crew/contract";
-import { LANE_NAMES, laneColor, whatHappened } from "../../lib/agents.ts";
+import { LANE_NAMES, whatHappened } from "../../lib/agents.ts";
 import { duration, firstSentence } from "../../lib/format.ts";
-import { Dot } from "../ui/Dot.tsx";
+import { isWebAddress, sonarIssue } from "../../lib/links.ts";
+import { LinkButton, LinkRow } from "../ui/LinkButton.tsx";
 import styles from "./IssueStory.module.css";
 import { TirionNotes } from "./TirionNotes.tsx";
 
@@ -18,7 +19,6 @@ export function IssueStory({ run, job }: Readonly<{ run: Run; job: RunJob }>) {
           <ol className={styles.steps}>
             {own.map((segment) => (
               <li key={`${segment.from} ${segment.lane}`}>
-                <Dot color={laneColor(segment.lane)} />
                 <b>{LANE_NAMES[segment.lane]}</b>
                 <p data-refused={segment.refused}>{whatHappened(segment)}</p>
                 <time>{duration(segment.to - segment.from)}</time>
@@ -36,22 +36,12 @@ export function IssueStory({ run, job }: Readonly<{ run: Run; job: RunJob }>) {
 
 function Links({ job, project }: Readonly<{ job: RunJob; project: string }>) {
   const [issue] = job.issues;
-  // The address comes from a saved file, so it is checked before anyone can click it.
-  const pr = job.pr?.url.startsWith("https://") ? job.pr : null;
+  const pr = job.pr && isWebAddress(job.pr.url) ? job.pr : null;
   if (!pr && !issue) return null;
-  const sonar = `https://sonarcloud.io/project/issues?${new URLSearchParams({ id: project, open: issue ?? "" })}`;
   return (
-    <div className={styles.links}>
-      {pr && (
-        <a href={pr.url} target="_blank" rel="noreferrer">
-          Open pull request {pr.number}
-        </a>
-      )}
-      {issue && (
-        <a href={sonar} target="_blank" rel="noreferrer">
-          Open in SonarQube
-        </a>
-      )}
-    </div>
+    <LinkRow>
+      {pr && <LinkButton href={pr.url}>Open pull request {pr.number}</LinkButton>}
+      {issue && <LinkButton href={sonarIssue(project, issue)}>Open in SonarQube</LinkButton>}
+    </LinkRow>
   );
 }

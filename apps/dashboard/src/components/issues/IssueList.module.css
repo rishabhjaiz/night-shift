@@ -1,5 +1,5 @@
 .list {
-  margin: 8px -10px -8px;
+  margin: 8px -10px 0;
 }
 .list > li + li {
   border-top: 1px solid var(--line);
@@ -16,13 +16,13 @@
   width: 100%;
   padding: 12px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   background: none;
   cursor: pointer;
   text-align: left;
 }
 .row:hover {
-  background: var(--page);
+  background: var(--hover);
 }
 .row::after {
   width: 8px;
@@ -40,7 +40,7 @@
 }
 .state {
   color: var(--soft);
-  font-weight: 600;
+  font-weight: 500;
 }
 .state[data-tone="good"] {
   color: var(--green);

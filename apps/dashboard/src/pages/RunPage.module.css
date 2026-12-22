@@ -1,0 +1,12 @@
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 40px;
+  align-items: start;
+  margin-top: 28px;
+}
+@media (max-width: 1180px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

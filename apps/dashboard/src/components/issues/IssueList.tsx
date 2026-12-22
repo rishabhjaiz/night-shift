@@ -1,7 +1,6 @@
 import type { Run, RunJob } from "@debt-crew/contract";
 import { count } from "../../lib/format.ts";
 import { stateOf } from "../../lib/outcomes.ts";
-import { Card } from "../ui/Card.tsx";
 import styles from "./IssueList.module.css";
 import { IssueStory } from "./IssueStory.tsx";
 
@@ -17,8 +16,8 @@ export function IssueList({ run, open, onOpen }: Props) {
   const worked = jobs.filter((job) => job.tries > 0).reverse();
   const setAside = jobs.filter((job) => job.tries === 0);
   return (
-    <Card>
-      <h2>Issues</h2>
+    <section>
+      <h2>What the crew worked on</h2>
       {jobs.length === 0 && <p className={styles.none}>The Planner has not picked an issue yet.</p>}
       <ul className={styles.list}>
         {[...worked, ...setAside].map((job) => {
@@ -36,7 +35,7 @@ export function IssueList({ run, open, onOpen }: Props) {
           );
         })}
       </ul>
-    </Card>
+    </section>
   );
 }
 

@@ -5,6 +5,6 @@ dist/
 !.env.example
 
 # Run data. `npm run runs:add` checks finished nights for secrets and then adds them by force.
-runs/
+/runs/
 
 .DS_Store

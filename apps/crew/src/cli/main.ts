@@ -1,3 +1,4 @@
+import { basename } from "node:path";
 import { ConfigError } from "../config/config.ts";
 import { loadConfig } from "../config/load.ts";
 import { startDashboard } from "../dashboard/server.ts";
@@ -8,8 +9,9 @@ import { addRuns } from "./add-runs.ts";
 import { readArgs } from "./args.ts";
 import { slackClient, sonarClient } from "./credentials.ts";
 import { runNight } from "./night.ts";
+import { openIssues } from "./open-issues.ts";
 import { previewText } from "./preview.ts";
-import { lastRun, RUNS } from "./run-folders.ts";
+import { findRun, lastRun, RUNS } from "./run-folders.ts";
 import { runSlackBot } from "./slack-bot.ts";
 
 /** Another port than a running night uses, so both can be open. */
@@ -30,8 +32,13 @@ async function main(): Promise<void> {
     console.log("Sent. Look at your channel.");
   } else if (mode === "slack-bot") await runSlackBot(configFile);
   else if (mode === "dashboard") {
-    const run = lastRun(() => true);
-    const { url } = await startDashboard(run, SAVED_RUNS_PORT);
+    const run = findRun(() => true);
+    const { url } = await startDashboard({
+      root: RUNS,
+      current: run && basename(run),
+      port: SAVED_RUNS_PORT,
+      issues: openIssues(() => loadConfig(configFile)),
+    });
     console.log(`Dashboard: ${url}\nStop with Ctrl+C`);
   } else if (mode === "add-runs") {
     lastRun((state) => state.endedAt !== null);

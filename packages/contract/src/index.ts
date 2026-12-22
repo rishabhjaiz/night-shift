@@ -5,7 +5,7 @@
 
 export type Outcome = "closed" | "merged" | "ready" | "fixed" | "needs-you" | "error";
 
-/** Who can be at work. One lane is one color. */
+/** Who can be at work. Each has its own row in the timeline. */
 export type Lane = "planner" | "tirion" | "checks" | "reviewer" | "skeptic" | "gate";
 
 /** One stretch of work by one agent on one job. Times are in milliseconds. */
@@ -40,9 +40,9 @@ export interface RunSummary {
   startedAt: number;
   /** Null while it runs. */
   endedAt: number | null;
+  /** It came to its end and has a morning brief. A run that was cut off has none. */
+  finished: boolean;
   outcomes: (Outcome | null)[];
-  /** The run as equal parts of time, each with the lane that worked most in it. */
-  strip: (Lane | null)[];
 }
 
 export interface RunEvent {
@@ -67,6 +67,8 @@ export interface RunDetails {
   tirionRuns: number;
   restarts: { lastSeen: string; at: string }[];
   events: RunEvent[];
+  /** The Reporter's words. Null while it runs, and for runs from before they were saved. */
+  brief: { headline: string; bestCatch: string; wentWrong: string } | null;
 }
 
 export interface Run {
@@ -77,7 +79,45 @@ export interface Run {
 /** `GET /api/runs?run=<name>`. Without a name, the run the dashboard was started for. */
 export interface RunsAnswer {
   runs: RunSummary[];
-  run: Run;
+  /** Null when there is no run yet. */
+  run: Run | null;
+}
+
+/** How the crew's latest work on a job ended. */
+export interface JobResult {
+  run: string;
+  running: boolean;
+  outcome: Outcome | null;
+  pr: { number: number; url: string } | null;
+}
+
+/** Issues with the same rule in the same file. The crew fixes them together. */
+export interface OpenJob {
+  id: string;
+  path: string;
+  rule: string;
+  severity: string;
+  issues: { key: string; line: number | null; message: string }[];
+  /** Null when the crew never worked on it. */
+  last: JobResult | null;
+}
+
+export interface OpenIssues {
+  /** SonarQube's project key. */
+  project: string;
+  /** Issues that match the filters in `tonight.yml`. */
+  total: number;
+  /** How many of them `skip_paths` leaves out. */
+  skipped: number;
+  /** When SonarQube was asked. */
+  readAt: number;
+  jobs: OpenJob[];
+}
+
+/** `GET /api/issues`. With a problem, the list is the last known one. */
+export interface IssuesAnswer {
+  list: OpenIssues | null;
+  problem: string | null;
 }
 
 export interface ReasoningStep {

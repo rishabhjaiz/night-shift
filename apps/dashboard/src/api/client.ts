@@ -1,4 +1,4 @@
-import type { ReasoningAnswer, RunsAnswer } from "@debt-crew/contract";
+import type { IssuesAnswer, ReasoningAnswer, RunsAnswer } from "@debt-crew/contract";
 
 async function get(path: string, params: Record<string, string>, signal: AbortSignal) {
   const answer = await fetch(`${path}?${new URLSearchParams(params)}`, { signal });
@@ -9,6 +9,10 @@ async function get(path: string, params: Record<string, string>, signal: AbortSi
 /** As text, so that the caller can see cheaply whether anything changed. */
 export async function fetchRuns(run: string | null, signal: AbortSignal): Promise<string> {
   return (await get("/api/runs", run === null ? {} : { run }, signal)).text();
+}
+
+export async function fetchIssues(signal: AbortSignal): Promise<IssuesAnswer> {
+  return (await get("/api/issues", {}, signal)).json() as Promise<IssuesAnswer>;
 }
 
 export async function fetchReasoning(

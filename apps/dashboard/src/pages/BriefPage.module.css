@@ -1,0 +1,49 @@
+.brief {
+  max-width: 760px;
+}
+.headline {
+  margin-bottom: 6px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 48px;
+  margin: 26px 0 30px;
+}
+.jobs {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 4px 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.jobs li + li {
+  margin-top: 16px;
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  justify-content: space-between;
+}
+.soft {
+  color: var(--soft);
+}
+.words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 48px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.words p {
+  margin-top: 4px;
+}
+@media (max-width: 720px) {
+  .jobs,
+  .words {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

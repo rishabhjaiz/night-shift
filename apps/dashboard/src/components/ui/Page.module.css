@@ -1,0 +1,92 @@
+.bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--page);
+}
+.bar h1 {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar > a,
+.bar > span {
+  color: var(--soft);
+  text-decoration: none;
+}
+.bar > a:hover {
+  color: var(--ink);
+}
+.tools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.tools input,
+.tools select {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+}
+.tools input {
+  width: 220px;
+}
+.tools input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.body {
+  max-width: 1080px;
+  padding: 28px 24px 56px;
+}
+.note,
+.problem {
+  max-width: 62ch;
+  padding: 24px;
+  color: var(--soft);
+}
+.problem {
+  padding-block: 12px;
+  color: var(--red);
+}
+.note code {
+  color: var(--ink);
+  font: var(--code);
+}
+@media (max-width: 720px) {
+  .bar {
+    position: static;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+  }
+  .tools {
+    width: 100%;
+    margin: 0;
+  }
+  .tools input,
+  .tools select {
+    flex: 1;
+    width: 0;
+    min-height: 40px;
+    font-size: 16px;
+  }
+  .body {
+    padding: 20px 16px 40px;
+  }
+  .note,
+  .problem {
+    padding-inline: 16px;
+  }
+}

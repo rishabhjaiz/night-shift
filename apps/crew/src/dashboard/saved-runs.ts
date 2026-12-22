@@ -1,13 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ReasoningAnswer, Run, RunJob, RunSummary } from "@debt-crew/contract";
+import type { JobResult, ReasoningAnswer, Run, RunJob, RunSummary } from "@debt-crew/contract";
 import type { Config } from "../config/config.ts";
 import { configText } from "../config/print.ts";
 import type { NightState } from "../domain/night.ts";
 import { createRedactor } from "../platform/redact.ts";
 import { readJson } from "../storage/files.ts";
 import { readEvents } from "../storage/run-log.ts";
-import { colorStrip, jobsFromEvents, workSegments } from "./timeline.ts";
+import { jobsFromEvents, workSegments } from "./timeline.ts";
 
 const MAX_EVENTS = 300;
 const MAX_RUNS = 40;
@@ -57,14 +57,15 @@ function readRun(root: string, name: string): Run | null {
   const endedAt = running ? null : (state?.endedAt ?? Date.parse(last.time));
   const jobs = state?.jobs.map(publicJob) ?? jobsFromEvents(events);
   const outcomes = jobs.map((job) => job.outcome);
+  const words = state?.words;
   return {
     summary: {
       name,
       repo: settings.target.repo,
       startedAt,
       endedAt,
+      finished: Boolean(state?.endedAt),
       outcomes,
-      strip: colorStrip(segments, startedAt, endedAt ?? Date.now()),
     },
     details: {
       project: settings.target.sonarProject,
@@ -82,6 +83,9 @@ function readRun(root: string, name: string): Run | null {
       events: events
         .slice(-MAX_EVENTS)
         .map(({ time, agent, subject = "", message }) => ({ time, agent, subject, message })),
+      brief: words
+        ? { headline: words.headline, bestCatch: words.best_catch, wentWrong: words.went_wrong }
+        : null,
     },
   };
 }
@@ -119,6 +123,19 @@ export class SavedRuns {
 
   list(): RunSummary[] {
     return this.names().flatMap((name) => this.get(name)?.summary ?? []);
+  }
+
+  /** How the latest work on each job ended, by the job's id. */
+  results(): Map<string, JobResult> {
+    const results = new Map<string, JobResult>();
+    for (const name of this.names()) {
+      const run = this.get(name);
+      for (const { id, outcome, pr } of run?.details.jobs ?? []) {
+        if (results.has(id)) continue;
+        results.set(id, { run: name, running: run?.summary.endedAt === null, outcome, pr });
+      }
+    }
+    return results;
   }
 
   /** How Tirion worked on one try. Only names from the saved run are used in a path. */

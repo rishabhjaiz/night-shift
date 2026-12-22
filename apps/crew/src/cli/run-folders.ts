@@ -9,14 +9,20 @@ export const RUNS = "runs";
 export const newRunFolder = (): string =>
   resolve(RUNS, new Date().toISOString().replaceAll(/[:.]/g, "-"));
 
-export function lastRun(wanted: (state: NightState) => boolean): string {
+/** Null when there is none. */
+export function findRun(wanted: (state: NightState) => boolean): string | null {
   const names = existsSync(RUNS) ? readdirSync(RUNS).sort().reverse() : [];
   const found = names.find((name) => {
     const state = readJson<NightState>(join(RUNS, name, "state.json"));
     return state !== null && wanted(state);
   });
+  return found ? resolve(RUNS, found) : null;
+}
+
+export function lastRun(wanted: (state: NightState) => boolean): string {
+  const found = findRun(wanted);
   if (!found) throw new ConfigError("There is no such night in runs/");
-  return resolve(RUNS, found);
+  return found;
 }
 
 const pidFile = (runDir: string): string => join(runDir, "crew.pid");
