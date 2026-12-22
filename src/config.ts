@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 
 export const QUALITIES = ["SECURITY", "RELIABILITY", "MAINTAINABILITY"] as const;
 export const SEVERITIES = ["BLOCKER", "HIGH", "MEDIUM", "LOW", "INFO"] as const;
@@ -192,6 +192,56 @@ export function parseConfig(source: string): Config {
   }
   for (const section of [root, target, issues, budget]) section.end();
   return config;
+}
+
+function durationText(ms: number): string {
+  const minutes = ms / 60_000;
+  return minutes % 60 === 0 ? `${minutes / 60}h` : `${minutes}m`;
+}
+
+/** The settings as a tonight.yml again. Reading it gives the same settings. */
+export function configText(config: Config): string {
+  const { target, issues, budget, slack, screenshots } = config;
+  const sections = [
+    {
+      target: {
+        repo: target.repo,
+        sonar_project: target.sonarProject,
+        image: target.image,
+        install: target.install,
+        test: target.test,
+        lint: target.lint,
+      },
+    },
+    {
+      issues: {
+        software_quality: issues.softwareQuality,
+        severity: issues.severity,
+        rules: issues.rules,
+        tags: issues.tags,
+        languages: issues.languages,
+        skip_paths: issues.skipPaths,
+      },
+    },
+    {
+      merge: config.merge,
+      max_repair_tries: config.maxRepairTries,
+      stop_after: durationText(config.stopAfterMs),
+    },
+    { budget: { omega_usd: budget.omegaUsd, tirion_runs: budget.tirionRuns } },
+    ...(slack ? [{ slack }] : []),
+    ...(screenshots
+      ? [
+          {
+            screenshots: {
+              every: durationText(screenshots.everyMs),
+              to_slack: screenshots.toSlack ? "yes" : "no",
+            },
+          },
+        ]
+      : []),
+  ];
+  return sections.map((section) => stringify(section, { lineWidth: 0 })).join("\n");
 }
 
 /** Reads the settings. The file must be inside `folder`, so an argument can't point anywhere else. */

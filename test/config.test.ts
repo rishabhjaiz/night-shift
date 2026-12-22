@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { ConfigError, loadConfig, parseConfig } from "../src/config.ts";
+import { ConfigError, configText, loadConfig, parseConfig } from "../src/config.ts";
 import { tempDir } from "./helpers.ts";
 
 const example = readFileSync(new URL("../tonight.example.yml", import.meta.url), "utf8");
@@ -54,6 +54,14 @@ test("the settings file must be inside the folder", (t) => {
     assert.throws(() => loadConfig(file, folder), /--config: must be a file inside/);
   }
   assert.throws(() => loadConfig("missing.yml", folder), /Can't read missing\.yml/);
+});
+
+test("settings can be written as a tonight.yml again", () => {
+  const more = "\nslack:\n  channel: C0ABCDEF12\nscreenshots:\n  every: 90m\n  to_slack: yes\n";
+  for (const source of [good, good + more]) {
+    const config = parseConfig(source);
+    assert.deepEqual(parseConfig(configText(config)), config);
+  }
 });
 
 test("a mistake names the setting", () => {
