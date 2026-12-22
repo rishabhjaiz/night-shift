@@ -1,0 +1,112 @@
+import { setTimeout as sleep } from "node:timers/promises";
+import type { Config } from "../config/config.ts";
+import type { Job } from "../domain/job.ts";
+import type { Plan } from "../domain/plan.ts";
+import { type GitHub, GitHubError } from "../integrations/github.ts";
+import type { SonarClient } from "../integrations/sonar.ts";
+import type { StateFile } from "../storage/state-file.ts";
+import type { GateTimes } from "./gate.ts";
+import type { Note } from "./job-context.ts";
+import type { Ending, Pr } from "./workflow.ts";
+
+export interface MergerDeps {
+  config: Config;
+  sonar: SonarClient;
+  github: GitHub;
+  state: StateFile;
+  note: Note;
+  gateTimes: GateTimes;
+}
+
+/** Merges, and then watches `main`: CI has to stay green and SonarQube has to close the issues. */
+export class Merger {
+  private readonly deps: MergerDeps;
+
+  constructor(deps: MergerDeps) {
+    this.deps = deps;
+  }
+
+  async merge(job: Job, plan: Plan, { number, sha }: Pr): Promise<Omit<Ending, "tries">> {
+    const { github, note, state } = this.deps;
+    const current = await github.pr(number);
+    let mergeSha = current.mergeSha;
+    if (!mergeSha) {
+      try {
+        mergeSha = await github.merge(current, sha);
+      } catch (error) {
+        const refused = error instanceof GitHubError && [405, 409, 422].includes(error.status);
+        if (!refused) throw error;
+        return { outcome: "ready", why: `${plan.why} Not merged: ${error.message}` };
+      }
+      note("crew", "merged", `merged pull request ${number}`, job, { number, mergeSha });
+    }
+    const merged = mergeSha;
+    state.update(({ jobs }) => {
+      const record = jobs.findLast((item) => item.outcome === null);
+      if (!record) return;
+      record.mergeSha = merged;
+      record.step = "waiting for SonarQube to scan main";
+    });
+    await this.watchMainCi(merged);
+    const keys = job.issues.map((issue) => issue.key);
+    const result = await this.confirm(merged, keys);
+    if (result === "closed") {
+      note("sonar", "closed", `${keys.length} issues closed on main`, job);
+      return { outcome: "closed", why: plan.why };
+    }
+    if (result === "open") {
+      return { outcome: "needs-you", why: "Merged, but SonarQube still shows the issue as open" };
+    }
+    return { outcome: "merged", why: `${plan.why} SonarQube has not scanned main yet.` };
+  }
+
+  private stopMerging(reason: string): void {
+    this.deps.state.update((state) => {
+      state.mergingStopped ??= reason;
+    });
+    this.deps.note("crew", "merging-stopped", `No more merges tonight: ${reason}`);
+  }
+
+  private async watchMainCi(sha: string): Promise<void> {
+    const { github, gateTimes } = this.deps;
+    const { pollMs, startMs, limitMs } = gateTimes;
+    const started = Date.now();
+    while (Date.now() - started < limitMs) {
+      const checks = await github.checks(sha);
+      if (checks.failed.length > 0) {
+        const names = checks.failed.map((check) => check.name).join(", ");
+        this.stopMerging(`CI failed on main after a merge (${names})`);
+        return;
+      }
+      if (checks.total > 0 && checks.pending === 0) return;
+      if (checks.total === 0 && Date.now() - started > startMs) return;
+      await sleep(pollMs);
+    }
+  }
+
+  /** Whether SonarQube scanned a `main` that has this merge, and closed the issues there. */
+  async confirm(
+    mergeSha: string,
+    keys: string[],
+    limitMs = this.deps.gateTimes.limitMs,
+  ): Promise<"closed" | "open" | "unknown"> {
+    const { github, sonar, config, state, gateTimes } = this.deps;
+    const project = config.target.sonarProject;
+    const started = Date.now();
+    let looks = 0;
+    do {
+      const main = await sonar.mainState(project);
+      if (main.sha && (await github.contains(main.sha, mergeSha))) {
+        if (main.gate === "ERROR" && state.value.before.gate !== "ERROR") {
+          this.stopMerging("SonarQube's gate failed on main after a merge");
+        }
+        if ((await sonar.notClosed(project, keys)).length === 0) return "closed";
+        // The search can lag a little behind the scan.
+        looks += 1;
+        if (looks >= 4) return "open";
+      }
+      await sleep(Math.min(gateTimes.pollMs, limitMs));
+    } while (Date.now() - started < limitMs);
+    return looks > 0 ? "open" : "unknown";
+  }
+}

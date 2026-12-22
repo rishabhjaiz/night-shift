@@ -1,0 +1,97 @@
+.night {
+  --ribbon: 72px;
+  position: relative;
+  padding-top: 30px;
+}
+.ribbon {
+  position: relative;
+  height: var(--ribbon);
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--idle);
+}
+.turn,
+.stopped {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 620;
+  line-height: var(--ribbon);
+  text-align: left;
+  white-space: nowrap;
+}
+.turn {
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+  text-indent: 12px;
+}
+.turn:hover {
+  filter: brightness(1.12);
+}
+.turn[data-lane="checks"],
+.turn[data-lane="skeptic"],
+.turn[data-lane="gate"] {
+  color: #fff;
+}
+.stopped {
+  background: var(--stop);
+  text-indent: 10px;
+}
+.refused {
+  position: absolute;
+  top: calc(33px + var(--ribbon));
+  width: 4px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--red);
+}
+.bracket {
+  position: absolute;
+  top: 23px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--ink);
+}
+.name {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.axis {
+  position: relative;
+  height: 34px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.axis span {
+  position: absolute;
+  top: 14px;
+  transform: translateX(-50%);
+}
+.tip {
+  position: absolute;
+  z-index: 2;
+  top: calc(40px + var(--ribbon));
+  width: max-content;
+  max-width: 290px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .night {
+    --ribbon: 60px;
+  }
+}

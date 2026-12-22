@@ -1,0 +1,119 @@
+import type { Job } from "./job.ts";
+
+export type Outcome = "closed" | "merged" | "ready" | "fixed" | "needs-you" | "error";
+
+export interface Refusal {
+  by: string;
+  reason: string;
+}
+
+export interface JobRecord {
+  id: string;
+  path: string;
+  rule: string;
+  severity: string;
+  issues: string[];
+  /** Null while the crew works on it. */
+  outcome: Outcome | null;
+  step: string;
+  why: string;
+  plan: string;
+  /** What the Reviewer said when it approved. */
+  review: string;
+  tries: number;
+  refusals: Refusal[];
+  pr: { number: number; url: string } | null;
+  mergeSha: string | null;
+  omegaUsd: number;
+  startedAt: number;
+  endedAt: number | null;
+}
+
+/** What the Omega agents used so far. */
+export interface Spend {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  usd: number;
+}
+
+export interface NightState {
+  repo: string;
+  project: string;
+  /** Works on this computer only: no pull request, no merge. */
+  local: boolean;
+  startedAt: number;
+  stopAt: number;
+  endedAt: number | null;
+  stopReason: string | null;
+  turn: number;
+  /** True while a turn has started but not ended. A restart continues it. */
+  turnActive: boolean;
+  jobs: JobRecord[];
+  /** The Tirion session that is running now, to stop it if it outlives a crash. */
+  activeSession: string | null;
+  tirionRuns: number;
+  tirionUsd: number;
+  /** Runs whose cost Tirion didn't say. */
+  tirionUnknown: number;
+  spend: Spend;
+  usdByAgent: Record<string, number>;
+  mergingStopped: string | null;
+  before: { open: number; gate: string | null };
+  after: { open: number; gate: string | null } | null;
+  restarts: { lastSeen: string; at: string; step: string }[];
+}
+
+export const withOutcome = (state: NightState, ...outcomes: Outcome[]): JobRecord[] =>
+  state.jobs.filter((job) => job.outcome !== null && outcomes.includes(job.outcome));
+
+/** The words of the Reporter. Null when it had nothing usable to say. */
+export interface Words {
+  headline: string;
+  best_catch: string;
+  went_wrong: string;
+}
+
+type NightStart = Pick<
+  NightState,
+  "repo" | "project" | "local" | "startedAt" | "stopAt" | "before"
+>;
+
+export const newNight = (start: NightStart): NightState => ({
+  ...start,
+  endedAt: null,
+  stopReason: null,
+  turn: 0,
+  turnActive: false,
+  jobs: [],
+  activeSession: null,
+  tirionRuns: 0,
+  tirionUsd: 0,
+  tirionUnknown: 0,
+  spend: { inputTokens: 0, outputTokens: 0, totalTokens: 0, usd: 0 },
+  usdByAgent: {},
+  mergingStopped: null,
+  after: null,
+  restarts: [],
+});
+
+export const newRecord = (job: Job, known: Partial<JobRecord>): JobRecord => ({
+  id: job.id,
+  path: job.path,
+  rule: job.rule,
+  severity: job.severity,
+  issues: job.issues.map((issue) => issue.key),
+  outcome: null,
+  step: "",
+  why: "",
+  plan: "",
+  review: "",
+  tries: 0,
+  refusals: [],
+  pr: null,
+  mergeSha: null,
+  omegaUsd: 0,
+  startedAt: Date.now(),
+  endedAt: null,
+  ...known,
+});

@@ -1,0 +1,31 @@
+.stat dt {
+  color: var(--soft);
+}
+.stat dd {
+  font-size: 24px;
+  font-weight: 580;
+  line-height: 1.3;
+}
+.stat small {
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 400;
+}
+.meter {
+  height: 5px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--idle);
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ink);
+}
+@media (max-width: 1180px) {
+  .stat small {
+    display: block;
+  }
+}

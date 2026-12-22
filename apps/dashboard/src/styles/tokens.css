@@ -1,0 +1,33 @@
+:root {
+  color-scheme: light;
+
+  --page: #edf1f4;
+  --sheet: #fff;
+  --ink: #14222b;
+  --ink-hover: #29404e;
+  --soft: #546570;
+  --line: #dfe6ea;
+  --idle: #d3dce2;
+  --stop: #a9b8c1;
+  --red: #cf2f1c;
+  --green: #0b7350;
+  --diff-in: #d2ecdd;
+  --diff-out: #fadcd6;
+
+  --side: #14222b;
+  --side-hover: #1f323d;
+  --side-current: #2c434f;
+  --side-idle: #41555f;
+  --side-soft: #9db0bb;
+  --side-soft-current: #cbd7dd;
+
+  /* One color for each lane, named like the lane. */
+  --planner: #4f93d2;
+  --tirion: #e8a60c;
+  --checks: #0b7350;
+  --reviewer: #f08a5a;
+  --skeptic: #8a3a6b;
+  --gate: #2f4fa8;
+
+  --code: 13px / 1.6 ui-monospace, Menlo, monospace;
+}

@@ -1,0 +1,47 @@
+import { ConfigError } from "../config/config.ts";
+import { loadConfig } from "../config/load.ts";
+import { startDashboard } from "../dashboard/server.ts";
+import { loadQueue } from "../night/queue.ts";
+import { stopAll } from "../platform/exec.ts";
+import { createRedactor } from "../platform/redact.ts";
+import { readArgs } from "./args.ts";
+import { slackClient, sonarClient } from "./credentials.ts";
+import { runNight } from "./night.ts";
+import { previewText } from "./preview.ts";
+import { lastRun } from "./run-folders.ts";
+
+/** Another port than a running night uses, so both can be open. */
+const SAVED_RUNS_PORT = 4311;
+
+async function main(): Promise<void> {
+  const { mode, config: configFile } = readArgs();
+  if (mode === "preview") {
+    const config = loadConfig(configFile);
+    const sonar = sonarClient();
+    console.log(previewText(config, await loadQueue(config, sonar)));
+  } else if (mode === "slack-test") {
+    const slack = slackClient(loadConfig(configFile));
+    if (!slack) throw new ConfigError(`There is no slack section in ${configFile}`);
+    await slack.post("Debt Crew can write here. This is a test.", null);
+    console.log("Sent. Look at your channel.");
+  } else if (mode === "dashboard") {
+    const run = lastRun(() => true);
+    const { url } = await startDashboard(run, SAVED_RUNS_PORT);
+    console.log(`Dashboard: ${url}\nStop with Ctrl+C`);
+  } else await runNight(mode, configFile);
+}
+
+for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  process.on(signal, () => {
+    stopAll();
+    process.exit(130);
+  });
+}
+
+try {
+  await main();
+} catch (error) {
+  console.error(createRedactor()((error as Error).message));
+  if (!(error instanceof ConfigError)) console.error("Go on with: npm run crew -- --resume");
+  process.exitCode = error instanceof ConfigError ? 2 : 1;
+}

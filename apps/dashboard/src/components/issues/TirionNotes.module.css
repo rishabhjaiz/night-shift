@@ -1,0 +1,37 @@
+.failed {
+  color: var(--soft);
+}
+.diff {
+  padding: 12px 0;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--page);
+  font: var(--code);
+  overflow-wrap: normal;
+}
+.diff div {
+  width: max-content;
+  min-width: 100%;
+  padding: 0 16px;
+  white-space: pre;
+}
+.diff [data-kind="in"] {
+  background: var(--diff-in);
+}
+.diff [data-kind="out"] {
+  background: var(--diff-out);
+}
+.diff [data-kind="at"] {
+  color: var(--soft);
+}
+.steps {
+  margin-top: 14px;
+}
+.steps pre {
+  max-height: 260px;
+  margin: 2px 0 14px;
+  overflow: auto;
+  color: var(--soft);
+  font: var(--code);
+  white-space: pre-wrap;
+}

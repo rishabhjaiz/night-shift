@@ -267,7 +267,7 @@ Code supplies every number. The Reporter writes only the words. A report with a 
 
 ## Dashboard
 
-A first version is built. More ideas can be added without changing the crew, because it only reads files.
+A Vite + React + TypeScript app in `apps/dashboard`. The crew serves the built app and its data, and `packages/contract` holds the types of that data. More ideas can be added without changing the crew, because the dashboard only reads files.
 
 - A sidebar with all saved runs, and the chosen run's settings, written as a `tonight.yml`
 - Time, Tirion runs and Omega spend against their limits, and the open SonarQube issues

@@ -1,0 +1,15 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 12px;
+}
+.legend span {
+  color: var(--soft);
+}
+@media (max-width: 720px) {
+  .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

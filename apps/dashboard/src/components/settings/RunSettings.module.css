@@ -1,0 +1,45 @@
+.settings {
+  position: sticky;
+  top: 20px;
+}
+.settings > p {
+  color: var(--soft);
+}
+.yaml {
+  margin-top: 12px;
+  font: var(--code);
+}
+.yaml div {
+  break-inside: avoid;
+}
+.yaml div + div {
+  margin-top: 10px;
+}
+.yaml p {
+  text-indent: -2ch;
+}
+.yaml b {
+  color: var(--gate);
+  font-weight: 400;
+}
+.yaml span {
+  color: var(--soft);
+}
+@media (max-width: 1180px) {
+  .settings {
+    position: static;
+    order: -1;
+  }
+  .yaml {
+    columns: 2;
+    column-gap: 28px;
+  }
+}
+@media (max-width: 720px) {
+  .settings {
+    order: 1;
+  }
+  .yaml {
+    columns: 1;
+  }
+}
