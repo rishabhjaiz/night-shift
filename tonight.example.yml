@@ -2,6 +2,7 @@
 target:
   repo: OWNER/REPO
   sonar_project: PROJECT_KEY
+  image: node:24-bookworm # the Docker image the tests run in
   install: npm ci --ignore-scripts
   test: npm test
   lint: npm run lint

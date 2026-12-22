@@ -16,6 +16,11 @@ export interface IssueList {
   total: number;
 }
 
+export interface Rule {
+  name: string;
+  text: string;
+}
+
 export class SonarError extends Error {}
 
 const PAGE_SIZE = 500;
@@ -88,6 +93,21 @@ export class SonarClient {
     }
     return { issues: [...issues.values()], total };
   }
+
+  async rules(project: string, keys: string[]): Promise<Map<string, Rule>> {
+    const { component } = (await this.get("api/components/show", { component: project })) as {
+      component: { organization: string };
+    };
+    const rules = new Map<string, Rule>();
+    for (const key of new Set(keys)) {
+      const params = { key, organization: component.organization };
+      const { rule } = (await this.get("api/rules/show", params)) as {
+        rule: { name: string; htmlDesc?: string };
+      };
+      rules.set(key, { name: rule.name, text: htmlToText(rule.htmlDesc ?? "") });
+    }
+    return rules;
+  }
 }
 
 /** The settings go to SonarQube unchanged, so the result matches its own Issues page. */
@@ -120,4 +140,21 @@ function toIssue(raw: RawIssue): Issue {
     message: raw.message ?? "",
     severity: SEVERITIES.find((severity) => found.includes(severity)) ?? "INFO",
   };
+}
+
+const ENTITIES: Record<string, string> = {
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  "#39": "'",
+  nbsp: " ",
+  amp: "&",
+};
+
+export function htmlToText(html: string): string {
+  return html
+    .replaceAll(/<[^<>]*>/g, "")
+    .replaceAll(/&(lt|gt|quot|#39|nbsp|amp);/g, (_all, name: string) => ENTITIES[name] ?? "")
+    .replaceAll(/\n\s*\n\s*/g, "\n\n")
+    .trim();
 }

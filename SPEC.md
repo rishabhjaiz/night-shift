@@ -68,7 +68,8 @@ The filter names and values are SonarQube's own.
 target:
   repo: OWNER/REPO                    # to be decided
   sonar_project: PROJECT_KEY
-  install: npm ci
+  image: node:24-bookworm             # the Docker image the tests run in
+  install: npm ci --ignore-scripts
   test: npm test
   lint: npm run lint
 
@@ -120,13 +121,14 @@ You should be able to open any fix and see how Tirion got there. Three things ar
 | File | What it is | Made by |
 |---|---|---|
 | `decision.json` | Short: what changed, why, what else it considered, what it is unsure about | Tirion, as its final answer. Our code checks the format |
-| `reasoning.json` | The full story as data: its thinking, the files it read, commands and edits | `tirion sessions export <id>` |
+| `reasoning.json` | The full story as data: its thinking, commands, edits and results | Our code, from `tirion sessions export <id>` |
 | `reasoning.md` | The same story, easy to read | Our code, from `reasoning.json` |
 
 - The crew chooses an ID (`--session-id`, 16 hex characters without `sess_`) and saves it **before** Tirion starts, so the reasoning can be found after a crash. Tirion gives the session its own `sess_...` ID too. The export accepts ours.
 - If the decision note is missing or has the wrong format, the fix continues and the note says "missing".
 - Every try is kept, including rejected ones. Those are often the most interesting.
 - The PR shows the decision note. Slack and the report show one line of it.
+- The raw export is never kept: it also holds Tirion's system prompts and your private Tirion memory.
 - Tirion removes secrets from its exports. Our code also removes keys and your home folder path before anything is copied to the public repo.
 - If an export fails, the fix continues and the log says that the reasoning is missing.
 
@@ -298,7 +300,7 @@ ShellJS has 32 groups of issues, many of them likely false alarms. That is too f
 
 | Points | What the judges look for | What we show |
 |---|---|---|
-| **25** Tirion + SonarQube | Tirion central to the build, issues visibly found and fixed, gate passes on real code | Built from scratch with Tirion, SonarQube before and after, Tirion's reasoning for every fix |
+| **25** Tirion + SonarQube | Tirion central to the build, issues visibly found and fixed, gate passes on real code | SonarQube before and after, Tirion's reasoning for every fix |
 | **25** Omega | Clear roles that hand over work, nothing repeated after a restart, a long readable run | Four Omega roles, checkpoints, traces, spend ledger, log |
 | **20** Work together (tie-break) | "Best": every change goes to Tirion, nothing is merged until SonarQube passes it | Exactly this loop: SonarQube at the start, the gate and the end |
 | **20** Would a team leave it running? | A real chore, work that can be trusted | Your filters, Slack, Skeptic, limits, saved reasoning |

@@ -6,7 +6,15 @@ export const SEVERITIES = ["BLOCKER", "HIGH", "MEDIUM", "LOW", "INFO"] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
 export interface Config {
-  target: { repo: string; sonarProject: string; install: string; test: string; lint: string };
+  target: {
+    repo: string;
+    sonarProject: string;
+    /** The Docker image that has the target's language. */
+    image: string;
+    install: string;
+    test: string;
+    lint: string;
+  };
   issues: {
     softwareQuality: string[];
     severity: string[];
@@ -24,6 +32,7 @@ export interface Config {
 
 export class ConfigError extends Error {}
 
+const DEFAULT_IMAGE = "node:24-bookworm";
 const PLACEHOLDERS = new Set(["OWNER/REPO", "PROJECT_KEY", "C0123456789"]);
 
 /** Reads one YAML mapping. Every key must be asked for, so a typo is never ignored. */
@@ -137,6 +146,9 @@ export function parseConfig(source: string): Config {
     target: {
       repo: target.text("repo", /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/, "must look like owner/name"),
       sonarProject: target.text("sonar_project", /^[\w.:-]+$/, "must be a SonarQube project key"),
+      image: target.has("image")
+        ? target.text("image", /^[\w./:@-]+$/, "must be a Docker image")
+        : DEFAULT_IMAGE,
       install: target.text("install"),
       test: target.text("test"),
       lint: target.text("lint"),

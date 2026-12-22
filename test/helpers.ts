@@ -1,9 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestContext } from "node:test";
+import { gitEnv } from "../src/code.ts";
 import { type Config, parseConfig } from "../src/config.ts";
 
 export function testConfig(): Config {
@@ -27,4 +29,18 @@ export async function fakeServer(
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => server.close());
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+}
+
+/** A tiny repo to work on. Returns its folder. */
+export function makeRepo(root: string): string {
+  const dir = join(root, "origin");
+  mkdirSync(join(dir, "src"), { recursive: true });
+  writeFileSync(join(dir, "src/a.js"), "one\ntwo\n");
+  writeFileSync(join(dir, "keep.js"), "keep\n");
+  writeFileSync(join(dir, ".gitignore"), "node_modules/\n");
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, env: gitEnv() });
+  git("init", "--quiet", "--initial-branch=main");
+  git("add", ".");
+  git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "-m", "start");
+  return dir;
 }
