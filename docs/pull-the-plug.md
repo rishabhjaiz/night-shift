@@ -62,7 +62,7 @@ This fixes one job with the real agents, Tirion and Docker, and pulls the plug f
 npm run plug-test:real -- --night
 ```
 
-That is a full night with your `tonight.yml`: it opens pull requests, and merges them if you allow that. For a short one, set `stop_after: 10m` and `merge: never`. Another file works too: `--config other.yml`.
+That is a full night with your `tonight.yml`: it opens pull requests, and merges them if you allow that. For a short one, set `stop_after: 10m` and `merge: never`.
 
 The result is printed, and saved as `plug-test.md` in the folder of that night.
 

@@ -61,7 +61,6 @@ const MOMENTS: Moment[] = [
 
 const { values } = parseArgs({
   options: {
-    config: { type: "string", default: "tonight.yml" },
     // Without it nothing leaves this computer.
     night: { type: "boolean", default: false },
   },
@@ -71,10 +70,11 @@ const folders = () => (existsSync("runs") ? readdirSync("runs") : []);
 const before = new Set(folders());
 const clock = (time: number) => new Date(time).toLocaleTimeString("en-GB");
 
-function startCrew(...options: string[]) {
+/** Only fixed options, so nothing typed by a person is handed to another program. */
+function startCrew(option?: "--one" | "--resume") {
   const quiet = "--disable-warning=OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT";
   const main = resolve(import.meta.dirname, "../../src/cli/main.ts");
-  const args = ["--env-file-if-exists=.env", quiet, main, ...options];
+  const args = ["--env-file-if-exists=.env", quiet, main, ...(option ? [option] : [])];
   const crew = spawn(process.execPath, args, { stdio: "inherit" });
   let over = false;
   const ended = once(crew, "exit").then(([code]) => {
@@ -99,7 +99,7 @@ function look(): Look | null {
 
 const pulls: { name: string; at: number; from: number }[] = [];
 const left = MOMENTS.filter((moment) => values.night || !moment.night);
-let current = startCrew(...(values.night ? [] : ["--one"]), "--config", values.config);
+let current = startCrew(values.night ? undefined : "--one");
 
 while (!current.isOver()) {
   await sleep(100);
