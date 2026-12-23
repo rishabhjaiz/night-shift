@@ -33,7 +33,8 @@ test("the result names only what there is, and counts issues, not jobs", () => {
   assert.equal(line(["closed", "split", "needs-you", "error"], 7), "7 issues fixed, 2 need you");
   assert.equal(line(["needs-you", null], 0, true), "1 needs you, 1 in progress");
   assert.equal(line(["ready", "has-pr"], 0), "1 ready to merge, 1 already in a pull request");
-  assert.equal(needsYouCount(["has-pr"]), 0);
+  assert.equal(line(["left-alone"], 0), "1 left alone as before");
+  assert.equal(needsYouCount(["has-pr", "left-alone"]), 0);
   assert.equal(line([null], 0), "1 unfinished");
   assert.equal(line([], 0, true), "No issues picked yet");
 });
@@ -150,6 +151,8 @@ test("the opening leaves out what was not saved", () => {
   assert.match(told(MINUTE, {}), /cut off before its end\.$/);
   const skipped = [job("a", { outcome: "has-pr" })];
   assert.match(told(null, { jobs: skipped }), /left out 1 batch, because earlier pull requests/);
+  const known = [job("a", { outcome: "left-alone" })];
+  assert.match(told(null, { jobs: known }), /remembered 1 decision of earlier nights/);
   assert.doesNotMatch(told(null, { open: { before: 9, after: null } }), /SonarQube|cut off/);
 });
 

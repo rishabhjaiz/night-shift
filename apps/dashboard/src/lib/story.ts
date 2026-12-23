@@ -128,6 +128,7 @@ export function endingOf({ outcome, tries, pr }: RunJob): string | null {
     fixed: `${fixed}. No pull request was opened.`,
     "needs-you": tries > 0 ? `Not solved after ${count(tries, "try", "tries")}.` : "Not tried.",
     "has-pr": "A pull request of an earlier night is still open.",
+    "left-alone": "An earlier night left this alone, and the code is still the same.",
     split: "This did not work for all files together, so each one is tried alone.",
     error: "Something broke while the crew worked on it.",
   };
@@ -175,6 +176,12 @@ export function opening({ summary, details }: Run): string {
   if (skipped > 0) {
     sentences.push(
       `It left out ${count(skipped, "batch", "batches")}, because earlier pull requests for them are still open.`,
+    );
+  }
+  const leftAlone = jobs.filter(({ outcome }) => outcome === "left-alone").length;
+  if (leftAlone > 0) {
+    sentences.push(
+      `It remembered ${count(leftAlone, "decision")} of earlier nights and did not look at that code again.`,
     );
   }
   if (stopReason) sentences.push(`The crew stopped because ${stopReason}.`);

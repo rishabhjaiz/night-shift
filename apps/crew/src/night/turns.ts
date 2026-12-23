@@ -5,13 +5,14 @@ import type { Config } from "../config/config.ts";
 import { isProtected } from "../domain/change-rules.ts";
 import type { Issue, Rule } from "../domain/issue.ts";
 import type { Job } from "../domain/job.ts";
-import { HAS_PR, type JobRecord, newRecord } from "../domain/night.ts";
+import { HAS_PR, type JobRecord, newRecord, type Outcome } from "../domain/night.ts";
 import type { GitHub } from "../integrations/github.ts";
 import type { SonarClient } from "../integrations/sonar.ts";
 import { issueLink } from "../reporting/pull-request.ts";
 import { readTargetFile, type SafeFiles } from "../storage/files.ts";
 import type { StateFile } from "../storage/state-file.ts";
 import type { Note } from "./job-context.ts";
+import type { Memory } from "./memory.ts";
 import { BRANCHES } from "./publisher.ts";
 import { loadQueue } from "./queue.ts";
 import type { Target } from "./target.ts";
@@ -31,6 +32,7 @@ interface TurnsDeps {
   state: StateFile;
   files: SafeFiles;
   note: Note;
+  memory: Memory;
   runDir: string;
 }
 
@@ -52,7 +54,7 @@ export class Turns {
 
   /** Reads SonarQube again and saves the best jobs for the Planner. False when none is left. */
   async next(): Promise<boolean> {
-    const { config, sonar, github, state, files } = this.deps;
+    const { config, sonar, github, state, files, memory } = this.deps;
     const { jobs: records } = state.value;
     const { dir: root } = await this.deps.target.newest();
 
@@ -67,17 +69,22 @@ export class Turns {
     const isWaiting = ({ key }: Issue) =>
       waiting.includes(`${issueLink(config.target.sonarProject, key)})`);
     const isGone = ({ path }: Issue) => readTargetFile(root, path) === null;
+    const known = memory.issues();
     const queue = await loadQueue(config, sonar, {
       done,
-      alone: (issue) => split.has(issue.key) || isWaiting(issue) || isGone(issue),
+      alone: (issue) =>
+        split.has(issue.key) || known.has(issue.key) || isWaiting(issue) || isGone(issue),
     });
     const jobs = queue.jobs.filter((job) => {
-      let why = "";
-      if (job.paths.some(isProtected)) why = "The crew may not change this file";
-      else if (job.issues.some(isGone)) why = "This file is not in the code any more";
-      else if (job.issues.some(isWaiting)) why = HAS_PR;
-      if (why) this.setAside(job, why);
-      return why === "";
+      if (job.paths.some(isProtected)) {
+        return this.setAside(job, "needs-you", "The crew may not change this file");
+      }
+      if (job.issues.some(isGone)) {
+        return this.setAside(job, "needs-you", "This file is not in the code any more");
+      }
+      if (job.issues.some(isWaiting)) return this.setAside(job, "has-pr", HAS_PR);
+      const before = known.has(job.issues[0]?.key ?? "") ? memory.recall(job, root) : null;
+      return before === null || this.setAside(job, "left-alone", before);
     });
     // One rule at a time. A rule that keeps failing has to wait until the others are done.
     const hopeful = jobs.filter((job) => !keepsFailing(job.rule, records));
@@ -104,11 +111,12 @@ export class Turns {
     return true;
   }
 
-  private setAside(job: Job, why: string): void {
-    const outcome = why === HAS_PR ? "has-pr" : "needs-you";
+  /** Always false: the Planner doesn't get this job. */
+  private setAside(job: Job, outcome: Outcome, why: string): false {
     this.deps.note("crew", outcome, why, job);
     this.deps.state.update(({ jobs }) => {
       jobs.push(newRecord(job, { outcome, why, endedAt: Date.now() }));
     });
+    return false;
   }
 }

@@ -49,6 +49,21 @@ function skippedLines(jobs: JobRecord[]): string[] {
   ];
 }
 
+function leftAloneLines(jobs: JobRecord[], project: string): string[] {
+  if (jobs.length === 0) return [];
+  return [
+    `## Left alone, as in an earlier night (${amountOf(jobs)})`,
+    "",
+    "The Planner decided this before, and the code is still the same. If you agree, accept the issue or mark it as a false positive in SonarQube. Then it does not come back.",
+    "",
+    ...jobs.map((job) => {
+      const link = `[${ruleName(job.rule)}](${issueLink(project, job.issues[0] ?? "")})`;
+      return `- ${plainMarkdown(placeOf(job.paths))}, ${link}: ${plainMarkdown(job.why)}`;
+    }),
+    "",
+  ];
+}
+
 export function reportMarkdown(state: NightState, words: Words): string {
   const section = (title: string, empty: string, ...outcomes: Outcome[]): string[] => {
     const jobs = withOutcome(state, ...outcomes);
@@ -76,6 +91,7 @@ export function reportMarkdown(state: NightState, words: Words): string {
       ? section("Split up, each file was tried alone", "", "split")
       : []),
     ...skippedLines(withOutcome(state, "has-pr")),
+    ...leftAloneLines(withOutcome(state, "left-alone"), state.project),
     "## SonarQube",
     "",
     sonarLine(state),

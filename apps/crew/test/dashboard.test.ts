@@ -214,6 +214,9 @@ test("a run from before batches still shows its file, and results are found by i
   const later = new SavedRuns(root);
   assert.equal(later.get("run-2")?.details.jobs[0]?.outcome, "has-pr");
   assert.equal(later.results().get("k1")?.run, "run");
+  const known = { ...state, jobs: [{ ...job, outcome: "left-alone" }] };
+  writeFileSync(join(root, "run-2", "state.json"), JSON.stringify(known));
+  assert.equal(new SavedRuns(root).results().get("k1")?.run, "run");
 });
 
 test("the site has the same answers as files, only of the nights it may show", async (t) => {

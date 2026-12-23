@@ -1,9 +1,18 @@
 import type { Job } from "./job.ts";
 
 /** `split`: a job with several files failed, and each file gets a job of its own.
- * `has-pr`: left out, because a pull request of an earlier night is still open. */
+ * `has-pr`: left out, because a pull request of an earlier night is still open.
+ * `left-alone`: left out, because the Planner left it alone in an earlier night and nothing changed. */
 export type Outcome =
-  "closed" | "merged" | "ready" | "fixed" | "needs-you" | "has-pr" | "split" | "error";
+  | "closed"
+  | "merged"
+  | "ready"
+  | "fixed"
+  | "needs-you"
+  | "has-pr"
+  | "left-alone"
+  | "split"
+  | "error";
 
 export interface Refusal {
   by: string;

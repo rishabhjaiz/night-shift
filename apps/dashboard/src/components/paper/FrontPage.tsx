@@ -7,6 +7,7 @@ import {
   hasPr,
   inPrint,
   isDone,
+  isLeftAlone,
   isReady,
   issuesIn,
   mergingStoppedAt,
@@ -155,6 +156,8 @@ function Figures({ run }: Readonly<{ run: Run }>) {
   ];
   const skipped = issuesIn(jobs.filter(hasPr));
   if (skipped > 0) rows.push(["In earlier pull requests", skipped]);
+  const leftAlone = issuesIn(jobs.filter(isLeftAlone));
+  if (leftAlone > 0) rows.push(["Left alone as before", leftAlone]);
   if (open) rows.push(["Open before", open.before]);
   if (open && open.after !== null) rows.push(["Open now", open.after]);
   if (tirionRuns > 0) rows.push(["Tirion's tries", tirionRuns]);

@@ -5,6 +5,8 @@ export const needsYou = ({ outcome }: RunJob): boolean =>
   outcome === "needs-you" || outcome === "error";
 /** Left out, because of an open pull request of an earlier night. */
 export const hasPr = ({ outcome }: RunJob): boolean => outcome === "has-pr";
+/** Left out, because an earlier night decided so and the code is still the same. */
+export const isLeftAlone = ({ outcome }: RunJob): boolean => outcome === "left-alone";
 export const isReady = ({ outcome }: RunJob): boolean => outcome === "ready";
 export const isDone = ({ outcome }: RunJob): boolean =>
   outcome === "closed" || outcome === "merged" || outcome === "fixed";

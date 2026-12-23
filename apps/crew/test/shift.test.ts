@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { MAX_ANSWER_TOKENS } from "../src/agents/models.ts";
@@ -355,6 +356,85 @@ test("a second night leaves issues alone that have an open pull request", async 
   const skipped = state.jobs.find((job) => job.rule.endsWith("S1"));
   assert.equal(skipped?.outcome, "has-pr");
   assert.match(skipped?.why ?? "", /open already/);
+});
+
+/** The first night leaves everything alone. `later` is another night next to it. */
+async function afterLeaving(t: TestContext) {
+  const root = tempDir(t);
+  const { world, baseUrl } = await startWorld(t);
+  world.issues = [{ key: "k1", path: "src/a.js", rule: "javascript:S1" }];
+  const origin = makeRepo(root);
+  const night = (name: string, answers: Answers = {}, options: Partial<NightOptions> = {}) => {
+    const calls: string[] = [];
+    const models = fakeModels(answers, calls);
+    const runDir = join(root, "runs", name);
+    mkdirSync(runDir, { recursive: true });
+    return {
+      calls,
+      runDir,
+      work: () => makeNight({ baseUrl, runDir, origin, models, ...options }).work(),
+    };
+  };
+  const leave: Answers = { plan: ([job = ""]) => ({ job, action: "leave" }) };
+  assert.deepEqual(outcomes(await night("1", leave).work()), ["needs-you"]);
+  return { world, night, origin, root };
+}
+
+test("what the Planner left alone is remembered in every later night, with the reason", async (t) => {
+  const { night } = await afterLeaving(t);
+  // The third night learns it from the first one, since nobody was asked in the second.
+  for (const name of ["2", "3"]) {
+    const { calls, work } = night(name);
+    const state = await work();
+    assert.deepEqual(outcomes(state), ["left-alone"]);
+    assert.match(state.jobs[0]?.why ?? "", /^Left alone since the night of .* It helps$/);
+    assert.equal(calls.includes("planner"), false);
+  }
+});
+
+test("the Planner looks at a new issue in the same file, and at everything when the code changes", async (t) => {
+  const { night, origin, world } = await afterLeaving(t);
+  world.issues.push({ key: "k2", path: "src/a.js", rule: "javascript:S1" });
+  assert.deepEqual(outcomes(await night("2", {}, { local: true }).work()), ["left-alone", "fixed"]);
+  world.issues.pop();
+  writeFileSync(join(origin, "src/a.js"), "something new\n");
+  execFileSync("git", [
+    "-C",
+    origin,
+    "-c",
+    "user.name=t",
+    "-c",
+    "user.email=t@t",
+    "commit",
+    "-qam",
+    "x",
+  ]);
+  assert.deepEqual(outcomes(await night("3", {}, { local: true }).work()), ["fixed"]);
+});
+
+test("a remembered file doesn't keep the others of its rule from being fixed", async (t) => {
+  const { night, world } = await afterLeaving(t);
+  world.issues.push({ key: "k2", path: "keep.js", rule: "javascript:S1" });
+  assert.deepEqual(outcomes(await night("2", {}, obedient()).work()), ["left-alone", "closed"]);
+});
+
+test("a fix that failed is not remembered, and neither is another project", async (t) => {
+  const { night, root } = await afterLeaving(t);
+  const runs = join(root, "runs");
+  const file = join(runs, "1", "state.json");
+  const saved = JSON.parse(readFileSync(file, "utf8"));
+  const asked = async (name: string, state: object | string) => {
+    writeFileSync(file, typeof state === "string" ? state : JSON.stringify(state));
+    const { calls, work } = night(name, {}, { local: true });
+    await work();
+    rmSync(join(runs, name), { recursive: true });
+    return calls.includes("planner");
+  };
+  assert.equal(await asked("2", saved), false);
+  assert.equal(await asked("2", { ...saved, project: "other" }), true);
+  assert.equal(await asked("2", { ...saved, jobs: [{ ...saved.jobs[0], tries: 3 }] }), true);
+  // A broken file of an old night never stops a new one.
+  assert.equal(await asked("2", "{"), true);
 });
 
 const batch = (rule: string, ...paths: string[]) =>

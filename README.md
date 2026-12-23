@@ -139,7 +139,7 @@ Each job is one run of an [Omega workflow](apps/crew/src/night/workflow.ts). Ome
 8. If you allow it, the pull request is **merged**. Then SonarQube has to confirm that the issues are closed on `main`.
 9. The next job starts, until no issues are left, the time is up or a limit is reached. The **Reporter** then writes the words of the morning report.
 
-If any check says no, Tirion gets the reason and tries again, 2 more times by default. A batch that still fails is split, and each file is tried alone. A single file that still fails is marked **Needs you**. The Planner, Reviewer, Skeptic and Reporter are Omega agents. Plain code decides the order, the limits and what counts as passed.
+If any check says no, Tirion gets the reason and tries again, 2 more times by default. A batch that still fails is split, and each file is tried alone. A single file that still fails is marked **Needs you**. What the Planner left alone in an earlier night on your computer is **remembered**: it is not asked again until the code around the issue changes. The Planner, Reviewer, Skeptic and Reporter are Omega agents. Plain code decides the order, the limits and what counts as passed.
 
 Two rules are risky, because the tests can miss a wrong fix: `S2871` (sorting) and `S9383` (promises). They come last, one file at a time, and the crew never merges them. You do.
 

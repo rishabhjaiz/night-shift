@@ -138,8 +138,8 @@ export class SavedRuns {
       const run = this.get(name);
       // Within a night the last one counts: a job that was split comes again.
       for (const { issues, outcome, pr } of run?.details.jobs.toReversed() ?? []) {
-        // The night that opened the pull request says more.
-        if (outcome === "has-pr") continue;
+        // The night that opened the pull request, or decided to leave it alone, says more.
+        if (outcome === "has-pr" || outcome === "left-alone") continue;
         const result = { run: name, running: run?.summary.endedAt === null, outcome, pr };
         for (const key of issues) if (!results.has(key)) results.set(key, result);
       }

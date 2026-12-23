@@ -37,6 +37,7 @@ import { StateFile } from "../storage/state-file.ts";
 import { GATE_TIMES, type GateTimes } from "./gate.ts";
 import type { Note } from "./job-context.ts";
 import { JobWork } from "./job-work.ts";
+import { Memory } from "./memory.ts";
 import { Merger } from "./merger.ts";
 import { isOutage, PAUSES, type Pauses } from "./outages.ts";
 import { loadQueue } from "./queue.ts";
@@ -82,6 +83,7 @@ export class Shift {
   private models!: Models;
   private traceFile: FileTraceSink | null = null;
   private trouble: Trouble | null = null;
+  private memory: Memory | null = null;
 
   constructor(deps: ShiftDeps) {
     this.deps = deps;
@@ -266,9 +268,12 @@ export class Shift {
   }
 
   private turns(): Turns {
-    const { config, sonar, github, runDir } = this.deps;
+    const { config, sonar, github, runDir, redact } = this.deps;
     const { target, state, files, note } = this;
-    return new Turns({ config, sonar, github, runDir, target, state, files, note });
+    const { repo, sonarProject: project } = config.target;
+    this.memory ??= new Memory({ runDir, repo, project, redact });
+    const { memory } = this;
+    return new Turns({ config, sonar, github, runDir, target, state, files, note, memory });
   }
 
   private async workOnTurn(continued: boolean): Promise<Ending> {

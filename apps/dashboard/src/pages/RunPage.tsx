@@ -72,7 +72,9 @@ function Numbers({ summary, time }: Readonly<{ summary: RunSummary; time: number
   const { fixed, outcomes } = summary;
   const each = timePerIssue(fixed, time);
   const needsYou = needsYouCount(outcomes);
-  const worked = outcomes.filter((outcome) => outcome !== "has-pr").length;
+  const worked = outcomes.filter(
+    (outcome) => outcome !== "has-pr" && outcome !== "left-alone",
+  ).length;
   return (
     <div className={styles.numbers}>
       <BigNumber

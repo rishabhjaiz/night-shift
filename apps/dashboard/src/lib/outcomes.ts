@@ -9,6 +9,7 @@ const STATES: Record<Outcome, [string, Tone]> = {
   fixed: ["Fixed", "good"],
   "needs-you": ["Needs you", "bad"],
   "has-pr": ["Already has a pull request", "soft"],
+  "left-alone": ["Left alone as before", "soft"],
   split: ["Split up", "soft"],
   error: ["Error", "bad"],
 };
@@ -35,6 +36,7 @@ export function resultLine(
     [total("ready"), "ready to merge"],
     [needsYou, needsYou === 1 ? "needs you" : "need you"],
     [total("has-pr"), "already in a pull request"],
+    [total("left-alone"), "left alone as before"],
     [total(null), running ? "in progress" : "unfinished"],
   ];
   const shown = parts.filter(([n]) => n > 0).map(([n, text]) => `${n} ${text}`);
