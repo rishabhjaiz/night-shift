@@ -34,6 +34,7 @@ function setUp(t: TestContext) {
 test("only the useful files of finished runs are added", async (t) => {
   const { runs, write, staged } = setUp(t);
   write("done/report.md");
+  write("done/plug-test.md");
   write("done/jobs/a/try-1/change.diff");
   write("done/screenshots/x.png");
   for (const name of ["slack.json", "crew.pid", "code/report.md", "jobs/a/copy/x.js"]) {
@@ -47,6 +48,7 @@ test("only the useful files of finished runs are added", async (t) => {
   assert.deepEqual(await addRuns(runs, redact, exec), ["done"]);
   assert.deepEqual(staged(), [
     "runs/done/jobs/a/try-1/change.diff",
+    "runs/done/plug-test.md",
     "runs/done/report.md",
     "runs/done/screenshots/x.png",
     "runs/done/state.json",

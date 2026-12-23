@@ -1,0 +1,149 @@
+{
+  "repo": "rishabhjaiz/ghostfolio",
+  "project": "rishabhjaiz_ghostfolio",
+  "local": false,
+  "startedAt": 1798026296169,
+  "stopAt": 1798026896169,
+  "before": {
+    "open": 147,
+    "gate": "ERROR"
+  },
+  "endedAt": 1798027070057,
+  "stopReason": "the time is up",
+  "turn": 1,
+  "turnActive": false,
+  "jobs": [
+    {
+      "id": "s9383-8d384241",
+      "paths": [
+        "apps/api/src/app/endpoints/activities/activities.controller.ts"
+      ],
+      "rule": "typescript:S9383",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzTTbnYECTRkYIr7"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "A pull request for this is open already",
+      "plan": "",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0,
+      "startedAt": 1798026297690,
+      "endedAt": 1798026297690
+    },
+    {
+      "id": "s9383-3cad9799",
+      "paths": [
+        "apps/api/src/app/endpoints/admin/admin.controller.ts"
+      ],
+      "rule": "typescript:S9383",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzS-bnYECTRkYIr3",
+        "AaKfFzS-bnYECTRkYIr4",
+        "AaKfFzS-bnYECTRkYIr5"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "A pull request for this is open already",
+      "plan": "",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0,
+      "startedAt": 1798026297691,
+      "endedAt": 1798026297691
+    },
+    {
+      "id": "s9383-2e4a5f03",
+      "paths": [
+        "apps/api/src/app/portfolio/calculator/portfolio-calculator.ts"
+      ],
+      "rule": "typescript:S9383",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzVjbnYECTRkYIsj"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "If queueing this background job fails, nothing catches the error, which can stop the whole API process. Logging it fixes that without making the request wait.",
+      "plan": "At line 2443, keep the call to addJobToQueue without await and end it with a .catch that logs the error. Use the logger the file already uses, or NestJS Logger if it has none. The message should say that queueing the background snapshot calculation failed and include the user id. Do not rethrow, and do not just add `void`, which would hide the warning but leave the rejection unhandled.",
+      "review": "The diff keeps addJobToQueue unawaited, attaches a .catch that logs via the file's existing this.logger with the user id, and does not rethrow, which matches the brief. The change is limited to the one call site and leaves the job data, options, and cached snapshot return unchanged.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 35,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/35"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.0937425,
+      "startedAt": 1798026307936,
+      "endedAt": 1798027065284
+    }
+  ],
+  "activeSession": null,
+  "tirionRuns": 2,
+  "tirionUsd": 0.191354,
+  "tirionUnknown": 0,
+  "spend": {
+    "inputTokens": 81810,
+    "outputTokens": 1700,
+    "totalTokens": 83510,
+    "usd": 0.6023527999999999
+  },
+  "usdByAgent": {
+    "planner": 0.010898000000000001,
+    "reviewer": 0.0041025,
+    "skeptic": 0.078742,
+    "reporter": 0.00044649999999999996
+  },
+  "mergingStopped": null,
+  "after": {
+    "open": 147,
+    "gate": "ERROR"
+  },
+  "restarts": [
+    {
+      "lastSeen": "2026-12-23T11:44:57.691Z",
+      "at": "2026-12-23T11:45:01.756Z",
+      "step": "crew apps/api/src/app/endpoints/admin/admin.controller.ts S9383 A pull request for this is open already"
+    },
+    {
+      "lastSeen": "2026-12-23T11:45:08.300Z",
+      "at": "2026-12-23T11:45:16.771Z",
+      "step": "tirion apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383 try 1 started"
+    },
+    {
+      "lastSeen": "2026-12-23T11:45:44.438Z",
+      "at": "2026-12-23T11:46:08.188Z",
+      "step": "tirion apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383 try 1 finished in 27s"
+    },
+    {
+      "lastSeen": "2026-12-23T11:50:46.462Z",
+      "at": "2026-12-23T11:50:50.327Z",
+      "step": "checks apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383 tests, lint and limits passed"
+    },
+    {
+      "lastSeen": "2026-12-23T11:50:52.341Z",
+      "at": "2026-12-23T11:50:55.757Z",
+      "step": "reviewer apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383 approved: The diff keeps addJobToQueue unawaited, attaches a .catch that logs via the file's existing this.logger with the user id, and does not rethrow, which matches the brief. The change is limited to the one call site and leaves the job data, options, and cached snapshot return unchanged."
+    },
+    {
+      "lastSeen": "2026-12-23T11:51:06.531Z",
+      "at": "2026-12-23T11:51:29.872Z",
+      "step": "crew apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383 opened draft pull request 35"
+    }
+  ],
+  "words": {
+    "best_catch": "No check stopped a bad change. No changes were refused, so there is no catch to report.",
+    "headline": "Nothing got fixed last night: open issues stayed at 147, the quality gate still failed, and the run ran out of time.",
+    "went_wrong": "The run stopped because the time was up, after 6 restarts and 2 Tirion tries, with 0 issues fixed. Ready for you: 1 issue in 1 batch. Needs you: 4 issues in 2 batches, including S9383 in apps/api/src/app/endpoints/activities/activities.controller.ts and apps/api/src/app/endpoints/admin/admin.controller.ts, where a pull request is already open."
+  }
+}

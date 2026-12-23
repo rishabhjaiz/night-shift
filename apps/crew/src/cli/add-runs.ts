@@ -8,7 +8,7 @@ import { readJson } from "../storage/files.ts";
 
 /** What is worth sharing. Everything else stays here, such as the copies of the target's code. */
 const SHARED = [
-  /^(?:report\.md|night-shift\.log|events\.jsonl|settings\.json|state\.json|traces\.json)$/,
+  /^(?:report\.md|plug-test\.md|night-shift\.log|events\.jsonl|settings\.json|state\.json|traces\.json)$/,
   /^jobs\/[^/]+\/try-\d+\/(?:task\.md|change\.diff|decision\.json|reasoning\.(?:json|md)|pr\.json)$/,
   /^screenshots\/[^/]+\.png$/,
 ];

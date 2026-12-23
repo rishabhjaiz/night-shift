@@ -10,7 +10,7 @@ A night shift for technical debt. You choose which [SonarQube](https://sonarclou
 
 ![The dashboard near the end of a 7-hour night](runs/2026-12-22T23-58-49-595Z/screenshots/2026-12-23T07-08-49.png)
 
-**Contents:** [Links](#links) · [A real night](#a-real-night) · [Architecture](#architecture) · [How it works](#how-it-works) · [Set it up](#set-it-up) · [Use it](#use-it) · [Safety](#how-it-stays-safe) · [Code](#how-the-code-is-built) · [Development](#development) · [AI tools used](#ai-tools-used)
+**Contents:** [Links](#links) · [A real night](#a-real-night) · [Architecture](#architecture) · [How it works](#how-it-works) · [Pull the plug](#pull-the-plug) · [Set it up](#set-it-up) · [Use it](#use-it) · [Safety](#how-it-stays-safe) · [Code](#how-the-code-is-built) · [Development](#development) · [AI tools used](#ai-tools-used)
 
 ## Links
 
@@ -48,6 +48,19 @@ Shorter trial nights: [67 minutes](runs/2026-12-22T20-45-07-540Z/report.md) and 
 ![From SonarQube's issues to jobs, through the Omega workflow with Tirion, to the runs folder, Slack and the dashboard](assets/architecture.svg)
 
 Each job is one run of an [Omega workflow](apps/crew/src/night/workflow.ts). Omega decides which step is next and saves a checkpoint after each one, so `npm run crew -- --resume` goes on from the last finished step. Tirion is the only one that changes code.
+
+## Pull the plug
+
+Kill the crew at any moment of a job, start it again, and it goes on where it was. Try it yourself, without keys, accounts or Docker:
+
+```bash
+npm ci --ignore-scripts
+npm run plug-test
+```
+
+It kills the crew at nine places, from the Planner to the report, and compares each night with one that nobody touched. All nine end the same, without a second pull request or merge. GitHub, SonarQube, Slack, Tirion and the models are pretended there.
+
+We also did it for real: [six kills during one job](docs/pull-the-plug.md#result-with-the-real-tools), and the crew was back at work after 3 to 4 seconds each time. [The guide](docs/pull-the-plug.md) has all results, and shows how to do it with your own repo or by hand.
 
 ## How it works
 
@@ -106,6 +119,8 @@ To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack
 | `npm run slack:bot` | Answers `/crew` commands in Slack, until you stop it |
 | `npm run crew` | **The night.** Opens pull requests, and merges them if `merge: when_green` is set |
 | `npm run crew -- --resume` | Goes on after a crash or a stop, from the last finished step |
+| `npm run plug-test` | Kills the crew at nine places in pretended nights. Needs no keys |
+| `npm run plug-test:real` | Kills it five times during one real job on this computer. Pushes nothing |
 | `npm run dashboard` | Shows the open SonarQube issues, your saved runs and the morning briefs in your browser |
 | `npm run runs:add` | Checks finished nights for keys and private paths, and stages them for a git commit |
 
@@ -140,6 +155,7 @@ Everything lands in `runs/<time>/`:
 | `jobs/<job>/try-1/reasoning.md` | How Tirion got there: its thinking, commands and edits |
 | `traces.json` | The trace of the Omega agents |
 | `state.json` | Where the night is, for `--resume` |
+| `plug-test.md` | Only after `npm run plug-test:real`: what happened at each kill |
 
 `runs/` is ignored by git. `npm run runs:add` adds the log, report, changes, reasoning, traces and screenshots of finished nights, and leaves out the copies of the target's code. If one file has a key in it, nothing is added. Screenshots are not checked. Then commit and push as usual, and anyone who has the repo can look at those nights with `npm run dashboard`.
 

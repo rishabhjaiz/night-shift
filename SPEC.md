@@ -242,6 +242,7 @@ After a merge, the crew waits for SonarQube first. If no CI run starts on `main`
 - Before it creates a branch, PR or merge, the code checks whether it already exists.
 - Money and tries are saved **before** the call, so a crash can't reset a limit.
 - A Tirion process that outlived the crash is found by its session ID and stopped. The half-finished edit is thrown away.
+- `npm run plug-test` shows it to anyone, without keys: it kills the crew at nine places and compares each night with an untouched one. `npm run plug-test:real` does it with the real tools.
 - When a service is down, the job waits and goes on later, for up to about 3 hours. After 3 jobs in a row with an error, the night ends with a report.
 
 ## Morning report
