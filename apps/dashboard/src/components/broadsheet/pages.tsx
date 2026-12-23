@@ -9,6 +9,7 @@ import {
   rosterOf,
   type Sheet,
   scoresOf,
+  teasersOf,
 } from "../../lib/edition.ts";
 import { capitalize, clock, count, duration, longDate, shorten, usd } from "../../lib/format.ts";
 import { sonarIssue } from "../../lib/links.ts";
@@ -74,9 +75,13 @@ export function makePages(run: Run, number: number | null, sizes: number[]): Rea
   return plan.map((sheet, place) => {
     const part = "parts" in sheet && sheet.parts > 1 ? `, part ${sheet.part}` : "";
     return (
-      <article key={`${sheet.kind}${part}`} className={styles.page} data-kind={sheet.kind}>
+      <article
+        key={`${sheet.kind}${part}`}
+        className={styles.page}
+        data-side={place % 2 === 1 ? "left" : "right"}
+      >
         {place === 0 ? (
-          <Masthead repo={run.summary.repo} number={number} date={date} />
+          <Masthead run={run} number={number} date={date} />
         ) : (
           <header className={styles.running} data-side={place % 2 === 1 ? "left" : "right"}>
             <b>{place + 1}</b>
@@ -93,24 +98,34 @@ export function makePages(run: Run, number: number | null, sizes: number[]): Rea
   });
 }
 
-type MastheadProps = Readonly<{ repo: string; number: number | null; date: string }>;
+type MastheadProps = Readonly<{ run: Run; number: number | null; date: string }>;
 
-const Masthead = ({ repo, number, date }: MastheadProps) => (
+const Masthead = ({ run: { summary, details }, number, date }: MastheadProps) => (
   <header>
-    <h1 className={styles.title}>The Nocturnal Times</h1>
+    <div className={styles.masthead}>
+      <p>
+        <b>Night edition</b>
+        {clock(summary.startedAt)}
+        {summary.endedAt !== null && ` to ${clock(summary.endedAt)}`}
+      </p>
+      <h1 className={styles.title}>The Nocturnal Times</h1>
+      <p>
+        <b>{details.usd === null ? details.tirionRuns : usd(details.usd)}</b>
+        {details.usd === null ? "tries by Tirion" : "for Omega"}
+      </p>
+    </div>
     <div className={styles.folio}>
       <span>{number === null ? "Morning edition" : `No. ${number}`}</span>
       <span>{date}</span>
-      <span>{repo}</span>
+      <span>{summary.repo}</span>
     </div>
   </header>
 );
 
 function Front({ run, plan }: Readonly<{ run: Run; plan: Sheet[] }>) {
   const { summary, details } = run;
-  const { startedAt, endedAt } = summary;
   const { brief, restarts, jobs } = details;
-  const end = endedAt ?? startedAt;
+  const teasers = teasersOf(plan);
   const figures: [string, ReactNode][] = [
     ["Issues fixed", summary.fixed],
     ["Ready to merge", issuesIn(jobs.filter(isReady))],
@@ -126,12 +141,13 @@ function Front({ run, plan }: Readonly<{ run: Run; plan: Sheet[] }>) {
       <h2 className={styles.banner}>{bannerOf(run)}</h2>
       {brief && <p className={styles.deck}>{inPrint(brief.headline)}</p>}
       <div className={styles.frontTop}>
-        <NightChart
-          progress={progressOf(details)}
-          from={startedAt}
-          to={end}
-          stoppedAt={mergingStoppedAt(details)}
-        />
+        <figure className={styles.photo}>
+          <img src={owl} alt="An owl with a hard hat in front of a city at night" />
+          <figcaption>
+            The owl of the night shift, on duty. The crew itself is software and could not be
+            photographed.
+          </figcaption>
+        </figure>
         <dl className={styles.figures}>
           {figures.map(([name, value]) => (
             <div key={name}>
@@ -161,6 +177,14 @@ function Front({ run, plan }: Readonly<{ run: Run; plan: Sheet[] }>) {
             </section>
           </>
         )}
+        {teasers.map(({ job, text, page }) => (
+          <section key={job.id}>
+            <h3>{titleOf(job.paths)}</h3>
+            <p>
+              {text} <i>{`${isDone(job) ? "Fixed" : "Left for a person"}, page\u00a0${page}.`}</i>
+            </p>
+          </section>
+        ))}
         <section className={styles.inside}>
           <h3>Inside</h3>
           <ul>
@@ -204,31 +228,24 @@ function HourNews({ hour }: Readonly<{ hour: Hour }>) {
 }
 
 function Hours({ run }: Readonly<{ run: Run }>) {
-  const shares = timeShares(run.details.segments);
-  const all = shares.reduce((sum, { ms }) => sum + ms, 0);
+  const { startedAt, endedAt } = run.summary;
   const hours = hoursOf(run);
   return (
     <>
+      <div className={styles.chart}>
+        <NightChart
+          progress={progressOf(run.details)}
+          from={startedAt}
+          to={endedAt ?? startedAt}
+          stoppedAt={mergingStoppedAt(run.details)}
+        />
+      </div>
       {hours.length === 0 && <p>No job was finished in this night.</p>}
       <ol className={styles.hours}>
         {hours.map((hour) => (
           <HourNews key={hour.from} hour={hour} />
         ))}
       </ol>
-      {all > 0 && (
-        <section className={styles.shares}>
-          <h3>Where the time went</h3>
-          <ul>
-            {shares.map(({ name, ms }) => (
-              <li key={name}>
-                <span>{name}</span>
-                <i style={{ "--share": ms / all }} />
-                <span>{duration(ms)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </>
   );
 }
@@ -251,12 +268,10 @@ const quoteOf = (message: string): string => {
 
 function Crew({ segments }: Readonly<{ segments: Segment[] }>) {
   const refusals = segments.filter(({ refused }) => refused).slice(0, 2);
+  const shares = timeShares(segments);
+  const all = shares.reduce((sum, { ms }) => sum + ms, 0);
   return (
     <>
-      <figure className={styles.photo}>
-        <img src={owl} alt="An owl with a hard hat in front of a city at night" />
-        <figcaption>The owl of the night shift, on duty. Drawing: The Nocturnal Times.</figcaption>
-      </figure>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -280,6 +295,20 @@ function Crew({ segments }: Readonly<{ segments: Segment[] }>) {
           ))}
         </tbody>
       </table>
+      {all > 0 && (
+        <section className={styles.shares}>
+          <h3>Where the time went</h3>
+          <ul>
+            {shares.map(({ name, ms }) => (
+              <li key={name}>
+                <span>{name}</span>
+                <i style={{ "--share": ms / all }} />
+                <span>{duration(ms)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className={styles.refusals}>
         <h3>{refusals.length > 0 ? "Sent back" : "Nothing was sent back"}</h3>
         {refusals.map(({ lane, job, from, message, subject }) => (

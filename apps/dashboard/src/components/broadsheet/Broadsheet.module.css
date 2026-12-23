@@ -3,18 +3,15 @@
   --em: min(calc((100vw - 72px) / 100), max(calc((100svh - 92px) / 71), 11.5px));
 }
 
-/* The paper lies on a desk by a window. */
+/* The paper lies on a desk. The lamp stands behind it on the left. */
 .desk {
-  --edge: 6px;
-
   color-scheme: light;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
   overflow: clip;
   background:
-    radial-gradient(ellipse 75% 85% at 32% 22%, rgb(255 214 160 / 24%), transparent 70%),
-    radial-gradient(ellipse 120% 120% at 50% 40%, transparent 55%, rgb(0 0 0 / 55%)),
+    radial-gradient(ellipse 120% 120% at 40% 35%, transparent 50%, rgb(0 0 0 / 50%)),
     url("./desk.webp") center / cover fixed,
     #33271f;
   user-select: text;
@@ -49,35 +46,31 @@
 .side[data-side="left"] {
   left: 0;
 }
-.side,
-.flap > div {
-  /* The saw at the mill leaves small teeth at the top and the bottom. */
-  mask:
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--edge) 51%
-    repeat-x,
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--edge)
-    51% repeat-x;
-}
 /* The shadow on the desk, and the sheets below. A closed paper covers half of the book. */
 .book::before,
 .book::after {
   position: absolute;
   z-index: -1;
-  top: 1em;
-  right: calc(max(0, var(--shift, -0.5)) * 100% + 0.4em);
-  bottom: var(--low, -0.5em);
-  left: calc(max(0, -1 * var(--shift, -0.5)) * 100% + 0.4em);
-  background: rgb(0 0 0 / 60%);
+  top: 0.3em;
+  right: calc(max(0, var(--shift, -0.5)) * 100% + 0.25em);
+  bottom: var(--low, 0.2em);
+  left: calc(max(0, -1 * var(--shift, -0.5)) * 100% + 0.25em);
+  background: rgb(0 0 0 / 30%);
+  box-shadow:
+    0.2em 0.35em 0.5em rgb(0 0 0 / 55%),
+    0.9em 1.4em 2em rgb(0 0 0 / 50%),
+    2em 3.2em 5em rgb(0 0 0 / 40%);
   content: "";
-  filter: blur(1.6em);
 }
 .book::after {
-  top: 0.3em;
-  bottom: calc(var(--low, -0.5em) + 0.25em);
-  background: #cfc7b6;
-  box-shadow: 0 0 0 1px rgb(60 48 34 / 35%);
-  filter: none;
-  rotate: 0.12deg;
+  background: #c9c1b0;
+  box-shadow:
+    1px 1px #6f6656,
+    0.14em 0.14em #d6cebd,
+    calc(0.14em + 1px) calc(0.14em + 1px) #675e4f,
+    0.28em 0.24em #c4bcab,
+    calc(0.28em + 1px) calc(0.24em + 1px) #574e41;
+  rotate: 0.14deg;
 }
 /* The paper bends into the spine, and the page above throws a shadow. */
 .side > i {
@@ -96,7 +89,7 @@
 .blank {
   width: 100vw;
   height: 100svh;
-  background: #e2dccd;
+  background: #d9d2c2;
 }
 
 /* The outer margin. Its lower corner is a little dog-eared, and lifts under the pointer. */
@@ -123,10 +116,10 @@
 .edge::after {
   position: absolute;
   right: 0;
-  bottom: var(--edge);
+  bottom: 0.2em;
   width: 1.8em;
   height: 1.8em;
-  background: linear-gradient(135deg, #cfc7b5, #efe9da 44%, #a79f8d 49%, #4a3b2f 50%, #33271f);
+  background: linear-gradient(135deg, #bfb7a6, #e4ddcd 44%, #978f7e 49%, transparent 50%);
   box-shadow: -0.2em -0.2em 0.5em rgb(30 22 12 / 22%);
   content: "";
   transform-origin: bottom right;
@@ -148,7 +141,7 @@
 
 /* As it was delivered: folded once across the middle. */
 .book[data-fold="folded"] {
-  rotate: -2.2deg;
+  rotate: -4deg;
   translate: 0 17.75em;
 }
 .book {
@@ -157,9 +150,12 @@
     translate 1000ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .book[data-fold="folded"] {
-  --low: calc(50% - 0.5em);
+  --low: calc(50% + 0.1em);
 }
+/* While paper moves, only what lies on the desk throws a shadow. */
+.book[data-fold="opening"]::before,
 .book[data-fold="opening"]::after,
+.book:has(.hand)::before,
 .book:has(.hand)::after {
   opacity: 0;
 }
@@ -190,19 +186,26 @@
   height: 35.5em;
   overflow: hidden;
 }
-.half {
-  box-shadow: inset 0 -1.6em 1.6em -1.2em rgb(30 22 12 / 45%);
-  mask:
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--edge) 100%
-    repeat-x;
-}
 .half::after {
   position: absolute;
   inset: auto 0 0;
-  height: 2.4em;
-  background: linear-gradient(to top, rgb(30 22 12 / 50%), rgb(30 22 12 / 12%) 30%, transparent);
+  height: 2.2em;
+  /* The paper is round where it is folded. */
+  background: linear-gradient(
+    to top,
+    rgb(30 22 12 / 62%),
+    rgb(30 22 12 / 24%) 22%,
+    rgb(255 248 232 / 26%) 48%,
+    transparent
+  );
   content: "";
   transition: opacity 900ms;
+}
+.book[data-fold="opening"] .half,
+.book:has(.hand) .side {
+  box-shadow:
+    0.2em 0.35em 0.5em rgb(0 0 0 / 45%),
+    0.9em 1.4em 2em rgb(0 0 0 / 40%);
 }
 .book[data-fold="opening"] .half::after {
   opacity: 0;
@@ -260,7 +263,7 @@
     500 max(1.25em, 15px) / 1.3 "Newsreader Variable",
     Georgia,
     serif;
-  rotate: 2.2deg;
+  rotate: 4deg;
   translate: -50% 0;
 }
 .folded > button:hover > span {
