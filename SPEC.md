@@ -231,6 +231,8 @@ Haiku 5.5 costs more for longer prompts, so refuse Haiku prompts over 100,000 to
 | `fixed` | Only with `--one`: passed all local checks, nothing pushed |
 | `error` | The crew itself failed, with the reason |
 
+Before a merge, the crew adds up the copied lines itself. SonarQube does not count them in a pull request with fewer than 20 new lines, but on `main` the lines of all merges come together, and there they count. If a pull request brings copied lines and `main` would then be over the gate's own limit, it is not merged. It stays open as `ready`, with the numbers as the reason, and the night goes on.
+
 If `main` breaks after a merge (CI or gate red), the crew stops merging for the night, tells you in the last Slack message, and only opens PRs.
 
 After a merge, the crew waits for SonarQube first. If no CI run starts on `main` within a minute, it doesn't wait for one.

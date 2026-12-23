@@ -278,6 +278,42 @@ test("when main breaks after a merge, the crew stops merging and says so", async
   assert.match(JSON.stringify(world.posts.at(-1)?.blocks), /No more merges: CI failed on main/);
 });
 
+test("a green pull request that would turn main red with copied lines is not merged", async (t) => {
+  // The numbers of ghostfolio's pull request 13. SonarQube passed it, and then main failed at 8.2%.
+  const { night, world, events } = await setUp(t);
+  world.mainLines = { lines: 90, copied: 0 };
+  world.prLines = (number) => ({ lines: 8, copied: number === 1 ? 8 : 0 });
+  const state = await night.work();
+  // The next one has no copies, so it is merged as always.
+  assert.deepEqual(outcomes(state), ["needs-you", "ready", "closed"]);
+  assert.deepEqual(
+    world.prs.map((pr) => pr.mergeSha),
+    [null, "merge2"],
+  );
+  assert.match(state.jobs[1]?.why ?? "", /Not merged: on main, 8\.2% .* allows 3%/);
+  assert.equal(state.mergingStopped, null);
+  assert.equal(events().filter((event) => event.type === "not-merged").length, 1);
+});
+
+test("small pull requests are added up, until the next one would be too much", async (t) => {
+  const { night, world } = await setUp(t);
+  world.mainLines = { lines: 100, copied: 0 };
+  world.prLines = () => ({ lines: 3, copied: 2 });
+  // 2 of 103 is allowed. 4 of 106 is not.
+  assert.deepEqual(outcomes(await night.work()), ["needs-you", "closed", "ready"]);
+});
+
+test("copies don't stop a merge when main is over the limit already or has none", async (t) => {
+  const red = await setUp(t);
+  red.world.mainLines = { lines: 10, copied: 9 };
+  assert.deepEqual(outcomes(await red.night.work(true)), ["needs-you", "closed"]);
+
+  const free = await setUp(t);
+  free.world.copyLimit = null;
+  free.world.prLines = () => ({ lines: 8, copied: 8 });
+  assert.deepEqual(outcomes(await free.night.work(true)), ["needs-you", "closed"]);
+});
+
 test("when an answer gets lost, no second pull request or merge is made", async (t) => {
   for (const lost of [/^POST .*\/pulls$/, /^PUT .*\/merge$/, /^POST .*\/git\/refs$/]) {
     const { night, world } = await setUp(t);

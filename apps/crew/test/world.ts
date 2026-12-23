@@ -42,6 +42,10 @@ export class World {
   ci: (sha: string) => "success" | "failure" = () => "success";
   gate: (prNumber: number, sha: string) => "OK" | "ERROR" = () => "OK";
   mainGate = "OK";
+  /** New lines and copied ones, of `main` and of every pull request. */
+  mainLines = { lines: 90, copied: 0 };
+  prLines = (_prNumber: number) => ({ lines: 8, copied: 0 });
+  copyLimit: string | null = "3";
   ciOnMain = true;
   closesIssues = true;
   slackDown = false;
@@ -129,7 +133,24 @@ export class World {
           actualValue: "1",
           errorThreshold: "0",
         };
-        return { projectStatus: { conditions: [failed] } };
+        // As SonarQube does it for a small change: the copies are over the limit, and still "OK".
+        const copies = {
+          status: "OK",
+          metricKey: "new_duplicated_lines_density",
+          actualValue: "100.0",
+          errorThreshold: this.copyLimit,
+        };
+        return { projectStatus: { conditions: this.copyLimit ? [failed, copies] : [failed] } };
+      }
+      case "/api/measures/component": {
+        const number = query.get("pullRequest");
+        const { lines, copied } = number ? this.prLines(Number(number)) : this.mainLines;
+        const show = (metric: string, value: number) => ({
+          metric,
+          periods: [{ index: 1, value: String(value) }],
+        });
+        const measures = [show("new_lines", lines), show("new_duplicated_lines", copied)];
+        return { component: { measures } };
       }
       default:
         return null;
@@ -214,6 +235,9 @@ export class World {
       if (body.sha !== this.branches.get(pr.branch)) return null;
       pr.mergeSha = `merge${pr.number}`;
       this.mainSha = pr.mergeSha;
+      const { lines, copied } = this.prLines(pr.number);
+      this.mainLines.lines += lines;
+      this.mainLines.copied += copied;
       const fixed = this.issues.filter((i) => pr.body.includes(`open=${i.key})`));
       for (const { key } of this.closesIssues ? fixed : []) this.closed.add(key);
       return { sha: pr.mergeSha };
