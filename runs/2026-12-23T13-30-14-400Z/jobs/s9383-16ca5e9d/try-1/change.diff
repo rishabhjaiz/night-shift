@@ -1,0 +1,107 @@
+diff --git a/apps/api/src/services/activities/activities.service.ts b/apps/api/src/services/activities/activities.service.ts
+index 419d46e..4b3d285 100644
+--- a/apps/api/src/services/activities/activities.service.ts
++++ b/apps/api/src/services/activities/activities.service.ts
+@@ -48,7 +48,7 @@ import {
+ } from '@ghostfolio/common/interfaces';
+ import { OrderWithAccount } from '@ghostfolio/common/types';
+ 
+-import { Injectable } from '@nestjs/common';
++import { Injectable, Logger } from '@nestjs/common';
+ import { EventEmitter2 } from '@nestjs/event-emitter';
+ import {
+   AssetClass,
+@@ -66,6 +66,8 @@ import { randomUUID } from 'node:crypto';
+ 
+ @Injectable()
+ export class ActivitiesService {
++  private readonly logger = new Logger(ActivitiesService.name);
++
+   public constructor(
+     private readonly accountBalanceService: AccountBalanceService,
+     private readonly accountService: AccountService,
+@@ -265,23 +267,30 @@ export class ActivitiesService {
+     }
+ 
+     if (connectOrCreateSymbolProfile.create.dataSource !== 'MANUAL') {
+-      this.dataGatheringService.addJobToQueue({
+-        data: {
+-          dataSource: connectOrCreateSymbolProfile.create.dataSource,
+-          symbol: connectOrCreateSymbolProfile.create.symbol
+-        },
+-        name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+-        opts: {
+-          ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
+-          jobId: getAssetProfileIdentifier({
+-            dataSource: connectOrCreateSymbolProfile.create.dataSource,
+-            symbol: connectOrCreateSymbolProfile.create.symbol
+-          }),
+-          priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
+-          removeOnComplete: {
+-            age: GATHER_ASSET_PROFILE_COOLDOWN_IN_MS / 1000
++      const { dataSource, symbol } = connectOrCreateSymbolProfile.create;
++
++      // Add the job in the background, a failure must not affect the request
++      Promise.resolve(
++        this.dataGatheringService.addJobToQueue({
++          data: {
++            dataSource,
++            symbol
++          },
++          name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
++          opts: {
++            ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
++            jobId: getAssetProfileIdentifier({ dataSource, symbol }),
++            priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
++            removeOnComplete: {
++              age: GATHER_ASSET_PROFILE_COOLDOWN_IN_MS / 1000
++            }
+           }
+-        }
++        })
++      ).catch((error) => {
++        this.logger.error(
++          `Could not add the job to gather the asset profile ${symbol} (${dataSource}) to the queue`,
++          error?.stack ?? error
++        );
+       });
+     }
+ 
+@@ -1019,18 +1028,27 @@ export class ActivitiesService {
+           !isActivityInFuture({ date: data.date as Date }) &&
+           data.SymbolProfile.connect.dataSource_symbol
+         ) {
++          const { dataSource, symbol } =
++            data.SymbolProfile.connect.dataSource_symbol;
++
+           // Gather symbol data of order in the background, if the date is not in
+           // the future
+-          this.dataGatheringService.gatherSymbols({
+-            dataGatheringItems: [
+-              {
+-                dataSource:
+-                  data.SymbolProfile.connect.dataSource_symbol.dataSource,
+-                date: data.date as Date,
+-                symbol: data.SymbolProfile.connect.dataSource_symbol.symbol
+-              }
+-            ],
+-            priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
++          Promise.resolve(
++            this.dataGatheringService.gatherSymbols({
++              dataGatheringItems: [
++                {
++                  dataSource,
++                  symbol,
++                  date: data.date as Date
++                }
++              ],
++              priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
++            })
++          ).catch((error) => {
++            this.logger.error(
++              `Could not gather the symbol data of ${symbol} (${dataSource})`,
++              error?.stack ?? error
++            );
+           });
+         }
+       }

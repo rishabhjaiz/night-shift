@@ -4,9 +4,13 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { MAX_ANSWER_TOKENS } from "../src/agents/models.ts";
+import { GitHub } from "../src/integrations/github.ts";
+import { SonarClient } from "../src/integrations/sonar.ts";
 import { TirionUnavailable } from "../src/integrations/tirion.ts";
+import { crewPrs, findWork } from "../src/night/open-prs.ts";
 import { readEvents } from "../src/storage/run-log.ts";
-import { makeRepo, tempDir } from "./helpers.ts";
+import { askToStop } from "../src/storage/stop-request.ts";
+import { makeRepo, tempDir, testConfig } from "./helpers.ts";
 import {
   type Answers,
   answerLimits,
@@ -268,6 +272,63 @@ test("no new job starts after the time is up", async (t) => {
   const state = await night.work();
   assert.equal(state.stopReason, "the time is up");
   assert.ok(!calls.includes("planner"));
+});
+
+test("a night that is asked to stop finishes its batch and reports", async (t) => {
+  const setup: { runDir: string } = { runDir: "" };
+  const { night, runDir, tasks, world } = await setUp(t, {
+    work: (copy) => {
+      askToStop(setup.runDir);
+      writeFileSync(join(copy, "src/a.js"), "one\nfixed\n");
+      return {};
+    },
+  });
+  setup.runDir = runDir;
+  const state = await night.work();
+  assert.equal(tasks.length, 1);
+  // The first file is protected, so it is set aside.
+  assert.deepEqual(outcomes(state), ["needs-you", "closed"]);
+  assert.equal(state.stopReason, "someone asked for it in Slack");
+  assert.match(JSON.stringify(world.posts.at(-1)), /Night shift finished.*asked for it in Slack/);
+});
+
+test("a night that waits for a service stops waiting when it is asked to stop", async (t) => {
+  const setup: { runDir: string } = { runDir: "" };
+  const { night, runDir, calls } = await setUp(t, {
+    tirion: async () => {
+      askToStop(setup.runDir);
+      throw new Error("fetch failed");
+    },
+  });
+  setup.runDir = runDir;
+  const state = await night.work();
+  // The first file is protected, so it is set aside.
+  assert.deepEqual(outcomes(state), ["needs-you", "error"]);
+  assert.equal(state.stopReason, "someone asked for it in Slack");
+  assert.equal(calls.filter((name) => name === "planner").length, 1);
+});
+
+test("what a next night would work on leaves out issues with a pull request", async (t) => {
+  const { world, baseUrl } = await startWorld(t);
+  const sonar = new SonarClient("token", { baseUrl });
+  const github = new GitHub("token", "me/app", { baseUrl, retryMs: 1 });
+  const body = "(https://sonarcloud.io/project/issues?id=me_app&open=k1)";
+  const pr = { title: "", draft: true, mergeSha: null, body };
+  world.prs.push({ ...pr, number: 8, branch: "mine" });
+  world.prs.push({ ...pr, number: 9, branch: "nocturnal-workers/s1-2025" });
+  const prs = await crewPrs(github);
+  assert.deepEqual(
+    prs.map(({ number }) => number),
+    [9],
+  );
+  const all = await findWork(testConfig(), sonar, null);
+  const free = await findWork(testConfig(), sonar, prs);
+  assert.equal(all.inPr, null);
+  assert.equal(free.inPr, 1);
+  assert.equal(free.jobs.length, all.jobs.length - 1);
+  const keys = all.jobs.flatMap((job) => job.issues.map((issue) => issue.key));
+  const none = await findWork(testConfig(), sonar, prs, new Set(keys));
+  assert.deepEqual([none.jobs.length, none.inPr, none.alone], [0, 1, keys.length - 1]);
 });
 
 test("when main breaks after a merge, the crew stops merging and says so", async (t) => {

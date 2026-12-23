@@ -1,0 +1,16 @@
+diff --git a/apps/api/src/services/benchmark/benchmark.service.ts b/apps/api/src/services/benchmark/benchmark.service.ts
+index 10ca7ad..454904b 100644
+--- a/apps/api/src/services/benchmark/benchmark.service.ts
++++ b/apps/api/src/services/benchmark/benchmark.service.ts
+@@ -98,6 +98,11 @@ export class BenchmarkService {
+           if (isPast(new Date(expiration))) {
+             this.calculateAndCacheBenchmarks({
+               enableSharing
++            }).catch((error) => {
++              this.logger.error(
++                'Could not refresh the benchmarks cache',
++                error.stack
++              );
+             });
+           }
+ 

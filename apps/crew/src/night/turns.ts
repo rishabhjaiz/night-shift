@@ -8,12 +8,11 @@ import type { Job } from "../domain/job.ts";
 import { HAS_PR, type JobRecord, newRecord, type Outcome } from "../domain/night.ts";
 import type { GitHub } from "../integrations/github.ts";
 import type { SonarClient } from "../integrations/sonar.ts";
-import { issueLink } from "../reporting/pull-request.ts";
 import { readTargetFile, type SafeFiles } from "../storage/files.ts";
 import type { StateFile } from "../storage/state-file.ts";
 import type { Note } from "./job-context.ts";
 import type { Memory } from "./memory.ts";
-import { BRANCHES } from "./publisher.ts";
+import { crewPrs, isInPr } from "./open-prs.ts";
 import { loadQueue } from "./queue.ts";
 import type { Target } from "./target.ts";
 
@@ -62,12 +61,8 @@ export class Turns {
     const done = keysOf(records.filter((job) => job.outcome !== "split"));
     const split = keysOf(records.filter((job) => job.outcome === "split"));
     const mine = new Set(records.map((job) => job.pr?.number));
-    const waiting = (github ? await github.openPrs() : [])
-      .filter((pr) => pr.branch.startsWith(BRANCHES) && !mine.has(pr.number))
-      .map((pr) => pr.body)
-      .join("\n");
-    const isWaiting = ({ key }: Issue) =>
-      waiting.includes(`${issueLink(config.target.sonarProject, key)})`);
+    const earlier = (github ? await crewPrs(github) : []).filter((pr) => !mine.has(pr.number));
+    const isWaiting = isInPr(earlier, config.target.sonarProject);
     const isGone = ({ path }: Issue) => readTargetFile(root, path) === null;
     const known = memory.issues();
     const queue = await loadQueue(config, sonar, {

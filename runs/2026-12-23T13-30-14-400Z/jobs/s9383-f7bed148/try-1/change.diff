@@ -1,0 +1,62 @@
+diff --git a/apps/api/src/services/data-provider/data-provider.service.ts b/apps/api/src/services/data-provider/data-provider.service.ts
+index bf491e6..3bbf9f1 100644
+--- a/apps/api/src/services/data-provider/data-provider.service.ts
++++ b/apps/api/src/services/data-provider/data-provider.service.ts
+@@ -769,14 +769,20 @@ export class DataProviderService implements OnModuleInit {
+                 })
+               ] = quote;
+ 
+-              this.redisCacheService.set(
+-                this.redisCacheService.getQuoteKey({
+-                  symbol,
+-                  dataSource: DataSource[dataSource]
+-                }),
+-                JSON.stringify(dataProviderResponse),
+-                this.configurationService.get('CACHE_QUOTES_TTL')
+-              );
++              this.redisCacheService
++                .set(
++                  this.redisCacheService.getQuoteKey({
++                    symbol,
++                    dataSource: DataSource[dataSource]
++                  }),
++                  JSON.stringify(dataProviderResponse),
++                  this.configurationService.get('CACHE_QUOTES_TTL')
++                )
++                .catch((error) => {
++                  this.logger.error(
++                    `Failed to cache the quote for ${symbol} (${dataSource}): ${error?.message}`
++                  );
++                });
+ 
+               for (const {
+                 currency,
+@@ -809,14 +815,20 @@ export class DataProviderService implements OnModuleInit {
+                     })
+                   ] = derivedQuote;
+ 
+-                  this.redisCacheService.set(
+-                    this.redisCacheService.getQuoteKey({
+-                      dataSource: DataSource[dataSource],
+-                      symbol: `${DEFAULT_CURRENCY}${currency}`
+-                    }),
+-                    JSON.stringify(derivedDataProviderResponse),
+-                    this.configurationService.get('CACHE_QUOTES_TTL')
+-                  );
++                  this.redisCacheService
++                    .set(
++                      this.redisCacheService.getQuoteKey({
++                        dataSource: DataSource[dataSource],
++                        symbol: `${DEFAULT_CURRENCY}${currency}`
++                      }),
++                      JSON.stringify(derivedDataProviderResponse),
++                      this.configurationService.get('CACHE_QUOTES_TTL')
++                    )
++                    .catch((error) => {
++                      this.logger.error(
++                        `Failed to cache the quote for ${DEFAULT_CURRENCY}${currency} (${dataSource}): ${error?.message}`
++                      );
++                    });
+                 }
+               }
+             }

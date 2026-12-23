@@ -1,0 +1,13 @@
+diff --git a/apps/api/src/app/app.controller.ts b/apps/api/src/app/app.controller.ts
+index f8b8c43..8ea5293 100644
+--- a/apps/api/src/app/app.controller.ts
++++ b/apps/api/src/app/app.controller.ts
+@@ -9,7 +9,7 @@ export class AppController implements OnModuleInit {
+   ) {}
+ 
+   public onModuleInit() {
+-    this.initialize();
++    void this.initialize();
+   }
+ 
+   private async initialize() {

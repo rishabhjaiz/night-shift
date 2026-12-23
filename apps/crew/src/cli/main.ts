@@ -1,12 +1,14 @@
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import { ConfigError } from "../config/config.ts";
 import { loadConfig } from "../config/load.ts";
 import { startDashboard } from "../dashboard/server.ts";
 import { writeSite } from "../dashboard/site.ts";
+import type { NightState } from "../domain/night.ts";
 import { loadQueue } from "../night/queue.ts";
 import { exec, stopAll } from "../platform/exec.ts";
 import { createRedactor } from "../platform/redact.ts";
 import { summaryMessage } from "../reporting/slack-messages.ts";
+import { readJson } from "../storage/files.ts";
 import { addRuns, sharedRuns } from "./add-runs.ts";
 import { readArgs } from "./args.ts";
 import { slackClient, sonarClient } from "./credentials.ts";
@@ -14,7 +16,7 @@ import { followParent } from "./helper.ts";
 import { runNight } from "./night.ts";
 import { openIssues } from "./open-issues.ts";
 import { previewText } from "./preview.ts";
-import { findRun, lastRun, newestNight, RUNS } from "./run-folders.ts";
+import { findRun, lastRun, RUNS } from "./run-folders.ts";
 import { runSlackBot } from "./slack-bot.ts";
 
 /** Another port than a running night uses, so both can be open. */
@@ -32,7 +34,8 @@ async function main(): Promise<void> {
   } else if (mode === "slack-test") {
     const slack = slackClient(loadConfig(configFile));
     if (!slack) throw new ConfigError(`There is no slack section in ${configFile}`);
-    const last = newestNight()?.state;
+    const run = findRun(() => true);
+    const last = run === null ? null : readJson<NightState>(join(run, "state.json"));
     const hello = { text: "Nocturnal Workers can write here. This is a test.", blocks: [] };
     // The report of the last night shows how it will look.
     await slack.post(last?.words ? summaryMessage(last, last.words) : hello);

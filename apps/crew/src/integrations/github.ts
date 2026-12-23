@@ -51,6 +51,14 @@ const toPr = (raw: RawPr): PullRequest => ({
 });
 
 /** Only ever talks about the one repo in the settings. There is no way to name another. */
+export interface OpenPr {
+  number: number;
+  title: string;
+  url: string;
+  branch: string;
+  body: string;
+}
+
 export class GitHub {
   readonly repo: string;
   private readonly token: string;
@@ -146,12 +154,17 @@ export class GitHub {
   }
 
   /** All open pull requests, so that a second night doesn't repeat the first. */
-  async openPrs(): Promise<{ number: number; branch: string; body: string }[]> {
-    const open = await this.json<{ number: number; body: string | null; head: { ref: string } }[]>(
-      "GET",
-      "/pulls?state=open&per_page=100",
-    );
-    return open.map(({ number, body, head }) => ({ number, branch: head.ref, body: body ?? "" }));
+  async openPrs(): Promise<OpenPr[]> {
+    const open = await this.json<
+      { number: number; title: string; body: string | null; head: { ref: string } }[]
+    >("GET", "/pulls?state=open&per_page=100");
+    return open.map(({ number, title, body, head }) => ({
+      number,
+      title,
+      url: `https://github.com/${this.repo}/pull/${number}`,
+      branch: head.ref,
+      body: body ?? "",
+    }));
   }
 
   /** The branch stays, so nothing is lost. */

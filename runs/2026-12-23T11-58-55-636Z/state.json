@@ -1,0 +1,95 @@
+{
+  "repo": "rishabhjaiz/ghostfolio",
+  "project": "rishabhjaiz_ghostfolio",
+  "local": true,
+  "startedAt": 1798027446262,
+  "stopAt": 1798028046262,
+  "before": {
+    "open": 147,
+    "gate": "ERROR"
+  },
+  "endedAt": 1798027818693,
+  "stopReason": "one job was asked for",
+  "turn": 1,
+  "turnActive": false,
+  "jobs": [
+    {
+      "id": "s9383-3cad9799",
+      "paths": [
+        "apps/api/src/app/endpoints/admin/admin.controller.ts"
+      ],
+      "rule": "typescript:S9383",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzS-bnYECTRkYIr3",
+        "AaKfFzS-bnYECTRkYIr4",
+        "AaKfFzS-bnYECTRkYIr5"
+      ],
+      "outcome": "fixed",
+      "step": "",
+      "why": "Three admin actions start data gathering without handling failures, so a rejected promise could go unhandled and even stop the API process. Logging the error fixes this while the requests still return right away.",
+      "plan": "In apps/api/src/app/endpoints/admin/admin.controller.ts, add a .catch to each of the three background calls: gatherRecentMarketData() (line 81), gatherMax() (line 108) and gatherSymbol(...) (line 179). Each handler should log the error with the NestJS Logger, naming the failed operation and using 'AdminController' as context. For gatherSymbol, include dataSource and symbol in the message. Import Logger from @nestjs/common if the file does not already have it, or use the project's existing logger if the file already uses one. Do not add await, and do not just prefix the calls with void, because that would leave failures unhandled.",
+      "review": "Each of the three background calls now ends in a .catch that logs through the existing AdminController Logger, with the operation named and symbol and dataSource included for gatherSymbol. The handlers still return without awaiting, and the call arguments, guards, and the pre-gatherMax work are unchanged.",
+      "tries": 1,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.0352204,
+      "startedAt": 1798027459508,
+      "endedAt": 1798027814130
+    }
+  ],
+  "activeSession": null,
+  "tirionRuns": 2,
+  "tirionUsd": 0.16821,
+  "tirionUnknown": 0,
+  "spend": {
+    "inputTokens": 15970,
+    "outputTokens": 2665,
+    "totalTokens": 18635,
+    "usd": 0.34066070000000004
+  },
+  "usdByAgent": {
+    "planner": 0.01538,
+    "reviewer": 0.0008384,
+    "skeptic": 0.019002,
+    "reporter": 0.000372
+  },
+  "mergingStopped": null,
+  "after": {
+    "open": 147,
+    "gate": "ERROR"
+  },
+  "restarts": [
+    {
+      "lastSeen": "2026-12-23T12:04:06.261Z",
+      "at": "2026-12-23T12:04:10.874Z",
+      "step": "checks Tests and lint pass on the untouched code"
+    },
+    {
+      "lastSeen": "2026-12-23T12:04:19.938Z",
+      "at": "2026-12-23T12:04:28.323Z",
+      "step": "tirion apps/api/src/app/endpoints/admin/admin.controller.ts S9383 try 1 started"
+    },
+    {
+      "lastSeen": "2026-12-23T12:04:47.865Z",
+      "at": "2026-12-23T12:05:14.395Z",
+      "step": "tirion apps/api/src/app/endpoints/admin/admin.controller.ts S9383 try 1 finished in 19s"
+    },
+    {
+      "lastSeen": "2026-12-23T12:09:57.132Z",
+      "at": "2026-12-23T12:10:00.893Z",
+      "step": "checks apps/api/src/app/endpoints/admin/admin.controller.ts S9383 tests, lint and limits passed"
+    },
+    {
+      "lastSeen": "2026-12-23T12:10:04.263Z",
+      "at": "2026-12-23T12:10:07.416Z",
+      "step": "reviewer apps/api/src/app/endpoints/admin/admin.controller.ts S9383 approved: Each of the three background calls now ends in a .catch that logs through the existing AdminController Logger, with the operation named and symbol and dataSource included for gatherSymbol. The handlers still return without awaiting, and the call arguments, guards, and the pre-gatherMax work are unchanged."
+    }
+  ],
+  "words": {
+    "best_catch": "No check stopped a bad change: 0 tries were refused and no changes were refused.",
+    "headline": "The night fixed 3 issues in 1 batch, but SonarQube still shows 147 open issues and the quality gate failed.",
+    "went_wrong": "The open issue count stayed at 147 (down by 0) despite the 3 fixes, the quality gate failed, and the run stopped because 1 job was asked for, after 5 restarts and 2 Tirion tries."
+  }
+}

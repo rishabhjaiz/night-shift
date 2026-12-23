@@ -1,0 +1,6 @@
+{
+  "changed": "In apps/client/src/main.ts, line 130, the async startup function call now ends with `.catch((error) => console.error(error))`. Nothing inside the function changed.",
+  "why": "A failed info request, response parse, or awaited bootstrap previously left an unhandled rejection. It now has a real handler that logs the error to the browser console. The handler does not start the app another way, and the startup order and successful path are unchanged. It uses the same `console.error(error)` as the existing catch block in this file.",
+  "considered": "Prefixing the call with `void` would only hide the finding, and the brief rules it out. I also added no retry, fallback values or user-facing message, as the brief asks.",
+  "unsure": "I did not run the tests, lint, type check, build or a SonarQube scan, as instructed. One small side effect: a startup failure is now logged through console.error instead of being reported as an unhandled rejection, so any global `unhandledrejection` listener would no longer see it. I did not search the repository for such a listener."
+}

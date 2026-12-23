@@ -1,0 +1,88 @@
+2026-12-23 21:42:05 sonar     99 open issues match, in 38 batches
+2026-12-23 21:42:08 crew      Copied rishabhjaiz/ghostfolio at 124ea87f8f
+2026-12-23 21:46:44 checks    Tests and lint pass on the untouched code
+2026-12-23 21:46:46 crew      apps/client/src/app/pages/about/changelog/changelog-page.scss S4670  Left alone since the night of 23 December, and the code is still the same. `markdown` looks like a custom Angular element rather than a typo, so the rule is most likely raising a false alarm. Renaming or removing the selector could break the page's styling.
+2026-12-23 21:46:46 crew      apps/client/src/app/pages/about/privacy-policy/privacy-policy-page.scss S4670  Left alone since the night of 23 December, and the code is still the same. `markdown` looks like an Angular component's element name rather than a typo, so SonarQube is probably raising a false alarm. Renaming or removing the selector could break the link styling.
+2026-12-23 21:46:46 crew      apps/client/src/app/pages/about/terms-of-service/terms-of-service-page.scss S4670  Left alone since the night of 23 December, and the code is still the same. This looks like a false alarm: `markdown` is most likely a custom Angular element, not a typo. Renaming or removing the selector would break the link styling.
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S7059  Left alone since the night of 23 December, and the code is still the same. The constructor starts this work on purpose: it keeps the promise for consumers to await and handles unawaited rejections. Moving it out would change when the work starts and could require changes outside this file.
+2026-12-23 21:46:46 crew      libs/ui/src/lib/currency-selector/currency-selector.component.html InputWithoutLabelCheck  Left alone since the night of 23 December, and the code is still the same. Adding an id alone would not label the input, and a fixed aria-label here could override the caller's label or be wrong or untranslated. The right label cannot be determined from the code shown.
+2026-12-23 21:46:46 crew      libs/ui/src/lib/symbol-autocomplete/symbol-autocomplete.component.html InputWithoutLabelCheck  Left alone since the night of 23 December, and the code is still the same. This looks like a reusable Angular Material autocomplete input, so its label probably depends on where it is used. A fixed `id` or `aria-label` added here could repeat across instances or override the parent's label, and the snippet doesn't show which text is right.
+2026-12-23 21:46:46 crew      libs/ui/src/lib/carousel/carousel.component.html S6845  Left alone since the night of 23 December, and the code is still the same. The tabindex="0" on the carousel list looks deliberate, so keyboard users can focus it. Removing it would change keyboard navigation, and the template alone does not show that this is safe.
+2026-12-23 21:46:46 crew      apps/api/src/app/endpoints/symbols/symbols.controller.ts S4822  Left alone since the night of 23 December, and the code is still the same. The finding looks real, but adding `await` would send rejected lookups through a catch block that they currently seem to skip, which could change API error responses. The catch body and the lookup method are not shown, so a behaviour-preserving fix cannot be confirmed.
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur-in-base-currency-eur.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-fee.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-googl-buy.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-jnug-buy-and-sell-and-buy-and-sell.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-liability.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-msft-buy-from-two-data-sources.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-msft-buy-with-dividend.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-novn-buy-and-sell-partially.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-novn-buy-and-sell.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-valuable.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-buy-and-buy.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-buy-and-sell.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-buy.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-sell-and-buy-on-same-day.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts S6426  A pull request for this is open already
+2026-12-23 21:46:46 crew      libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts S6534  A pull request for this is open already
+2026-12-23 21:46:46 crew      libs/ui/src/lib/value/value.component.stories.ts S6534  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/subscription/subscription.service.ts S6959  Left alone since the night of 23 December, and the code is still the same. Both reduce() calls sit inside `if (subscriptions.length > 0)`, so they never run on an empty array and cannot throw the error this rule warns about.
+2026-12-23 21:46:46 crew      apps/api/src/services/user/user.service.ts S7737  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/client/src/app/components/admin-market-data/admin-market-data.component.ts S7737  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/client/src/app/pages/portfolio/activities/activities-page.component.ts S7737  A pull request for this is open already
+2026-12-23 21:46:46 crew      libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts S7737  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/endpoints/data-providers/ghostfolio/ghostfolio.service.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/data-provider/financial-modeling-prep/financial-modeling-prep.service.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/data-provider/google-sheets/google-sheets.service.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/queues/data-gathering/data-gathering.processor.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.module.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.processor.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/queues/statistics-gathering/statistics-gathering.processor.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/client/src/app/components/portfolio-summary/portfolio-summary.component.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      libs/common/src/lib/helper.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      libs/ui/src/lib/line-chart/line-chart.component.ts S7773  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/endpoints/auth/oidc.helper.ts S8786  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/helper/mcp-oauth.helper.ts S8786  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/i18n/i18n.service.ts S8786  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S2871  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts S2871  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/data-provider/data-provider.service.ts S2871  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts S2871  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/user/user.service.ts S2871  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/client/src/app/components/admin-market-data/create-asset-profile-dialog/create-asset-profile-dialog.component.ts S2871  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/client/src/app/components/user-account-settings/user-account-settings.component.ts S2871  A pull request for this is open already
+2026-12-23 21:46:46 crew      libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts S2871  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/app.controller.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/endpoints/activities/activities.controller.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/endpoints/admin/admin.controller.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/main.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/activities/activities.service.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/benchmark/benchmark.service.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/cron/cron.service.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/data-provider/data-provider.service.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/api/src/services/import/import.service.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  A pull request for this is open already
+2026-12-23 21:46:46 crew      apps/client/src/main.ts S9383  A pull request for this is open already
+2026-12-23 21:46:52 planner   libs/common/src/lib/routes/routes.ts S9383  picked: The browser loads @angular/localize without handling a failure. Adding a .catch reports a failed load clearly and leaves a successful load as it is.
+2026-12-23 21:46:53 tirion    libs/common/src/lib/routes/routes.ts S9383  try 1 started
+2026-12-23 21:47:08 tirion    libs/common/src/lib/routes/routes.ts S9383  try 1 finished in 15s
+2026-12-23 21:51:35 checks    libs/common/src/lib/routes/routes.ts S9383  tests, lint and limits passed
+2026-12-23 21:51:36 reviewer  libs/common/src/lib/routes/routes.ts S9383  approved: The change keeps the dynamic import in the browser branch and attaches a .catch that logs the failure with console.error, which removes the unhandled promise instead of hiding it with void. The server branch, exports and non-blocking behavior are unchanged, and the diff stays within the brief's scope.
+2026-12-23 21:51:39 skeptic   libs/common/src/lib/routes/routes.ts S9383  found no case that breaks it
+2026-12-23 21:51:44 crew      libs/common/src/lib/routes/routes.ts S9383  opened draft pull request 46
+2026-12-23 22:00:04 sonar     libs/common/src/lib/routes/routes.ts S9383  CI passed, quality gate passed
+2026-12-23 22:00:04 crew      libs/common/src/lib/routes/routes.ts S9383  ready: The browser loads @angular/localize without handling a failure. Adding a .catch reports a failed load clearly and leaves a successful load as it is. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 22:00:06 crew      Stopping: no matching issues are left
+2026-12-23 22:00:10 reporter  A quiet night: 0 issues fixed, open issues stayed at 147, and the quality gate passed.
+2026-12-23 22:00:10 crew      The night is over: no matching issues are left

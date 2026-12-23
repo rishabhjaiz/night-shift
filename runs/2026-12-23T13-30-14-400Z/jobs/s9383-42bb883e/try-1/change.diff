@@ -1,0 +1,10 @@
+diff --git a/apps/client/src/main.ts b/apps/client/src/main.ts
+index 57595e7..d25773c 100644
+--- a/apps/client/src/main.ts
++++ b/apps/client/src/main.ts
+@@ -127,4 +127,4 @@ import { environment } from './environments/environment';
+       }
+     ]
+   });
+-})();
++})().catch((error) => console.error(error));

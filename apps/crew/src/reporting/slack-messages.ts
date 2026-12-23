@@ -10,43 +10,24 @@ import {
 } from "../domain/night.ts";
 import type { SlackMessage } from "../domain/slack-message.ts";
 import { clock, count, countsLine, issuesIn, usd } from "./format.ts";
-import { escapeSlack, slackLink } from "./slack-markup.ts";
+import {
+  type Block,
+  context,
+  DIVIDER,
+  duration,
+  escapeSlack,
+  header,
+  MAX_SECTION,
+  repoLink,
+  row,
+  section,
+  short,
+  slackLink,
+} from "./slack-markup.ts";
 
-type Block = SlackMessage["blocks"][number];
-
-/** Slack takes at most 3000 characters in one section. */
-const MAX_SECTION = 2900;
-const MAX_HEADER = 150;
 const SHOWN_RULES = 8;
 const SHOWN_LINKS = 5;
 const SHOWN_FILES = 2;
-
-const markdown = (text: string) => ({ type: "mrkdwn", text });
-const header = (text: string): Block => ({
-  type: "header",
-  text: { type: "plain_text", text: text.slice(0, MAX_HEADER) },
-});
-const section = (text: string): Block => ({ type: "section", text: markdown(text) });
-const context = (text: string): Block => ({ type: "context", elements: [markdown(text)] });
-const DIVIDER: Block = { type: "divider" };
-
-/** Facts side by side. Slack's own columns fall apart into a long list in a thread. */
-const row = (...facts: (string | false)[]): string => facts.filter(Boolean).join("  ·  ");
-
-function duration(ms: number): string {
-  const minutes = Math.round(ms / 60_000);
-  const hours = Math.floor(minutes / 60);
-  return [hours > 0 && `${hours} h`, (minutes % 60 > 0 || hours === 0) && `${minutes % 60} min`]
-    .filter(Boolean)
-    .join(" ");
-}
-
-function short(text: string, length: number): string {
-  const [sentence = ""] = text.split(/(?<=[.!?])\s/);
-  const line = sentence.length > length ? `${sentence.slice(0, length).trimEnd()}…` : sentence;
-  return escapeSlack(line);
-}
-const repoLink = (repo: string): string => slackLink(`https://github.com/${repo}`, repo);
 
 export function startMessage(config: Config, issues: number, jobs: number): SlackMessage {
   const { target, budget } = config;
@@ -144,22 +125,32 @@ export function statusLines(state: NightState): string {
   ].join("\n");
 }
 
+/** What a night did so far, for the report and for `/crew status`. */
+export function nightBlocks(state: NightState): Block[] {
+  const { mergingStopped } = state;
+  const of = (...outcomes: Outcome[]) => withOutcome(state, ...outcomes);
+  const lists = [
+    ...list("🔎  Needs you", of("needs-you", "error"), true),
+    ...list("👀  Ready to merge", of("ready")),
+    ...list("✅  Fixed", of("closed", "merged", "fixed")),
+  ];
+  return [
+    section(statusLines(state)),
+    ...(mergingStopped ? [section(`⚠️  No more merges: ${short(mergingStopped, 200)}`)] : []),
+    ...(lists.length > 0 ? [DIVIDER, ...lists] : []),
+  ];
+}
+
 export function summaryMessage(state: NightState, words: Words): SlackMessage {
   const { startedAt, restarts, mergingStopped, tirionUsd, tirionUnknown } = state;
   const end = state.endedAt ?? Date.now();
-  const of = (...outcomes: Outcome[]) => withOutcome(state, ...outcomes);
-  const fixed = of("closed", "merged", "fixed");
+  const fixed = withOutcome(state, "closed", "merged", "fixed");
   const unknown = tirionUnknown > 0 && `, ${count(tirionUnknown, "run")} unknown`;
   return {
     text: `Night shift finished. ${countsLine(state)}`,
     blocks: [
       header(`☀️  Night shift finished: ${count(issuesIn(fixed), "issue")} fixed`),
-      section(statusLines(state)),
-      ...(mergingStopped ? [section(`⚠️  No more merges: ${short(mergingStopped, 200)}`)] : []),
-      DIVIDER,
-      ...list("🔎  Needs you", of("needs-you", "error"), true),
-      ...list("👀  Ready to merge", of("ready")),
-      ...list("✅  Fixed", fixed),
+      ...nightBlocks(state),
       section(
         [
           `*Best catch:* ${short(words.best_catch, 200)}`,
