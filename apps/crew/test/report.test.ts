@@ -176,3 +176,16 @@ test("what already has a pull request is told in short, and never needs you", ()
   assert.doesNotMatch(message, /🔎|z\.js/);
   assert.doesNotMatch(JSON.stringify(summaryMessage(night(), plainWords(night()))), /already in/);
 });
+
+test("what is left alone as before is told apart, with the reason, and never needs you", () => {
+  const why = "Left alone since the night of 1 May, and the code is still the same. False alarm";
+  const state = night({
+    jobs: [job({ outcome: "left-alone", why, tries: 0, paths: ["src/z.js"] })],
+  });
+  assert.match(countsLine(state), /Needs you 0, Left alone as before 1 issue in 1 batch$/);
+  const text = reportMarkdown(state, plainWords(state));
+  assert.match(text, /^- src\/z\.js, \[S1\]\(https:.*\): Left alone since .* False alarm$/m);
+  const message = JSON.stringify(summaryMessage(state, plainWords(state)));
+  assert.match(message, /1 left alone as before/);
+  assert.doesNotMatch(message, /🔎/);
+});

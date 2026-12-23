@@ -117,6 +117,7 @@ One job = **one SonarQube rule in up to 5 files**, at most 10 issues. A bigger g
 - **A rule that keeps failing has to wait** for the other rules: when 3 or more of its jobs need you, and that is more than half of those tried.
 - **Risky rules:** for `S2871` (sorting) and `S9383` (promises), the tests can miss a wrong fix. They come last, one file at a time, and stay `ready` for you even with `merge: when_green`.
 - Issues that are named in an open pull request of the crew from an earlier night are left alone.
+- **The crew remembers what it left alone.** When the Planner left a file alone in an earlier night on this computer, it is not asked again, as long as it would be shown exactly the same issues and code. Any change there means a new look, and so does a new issue in the same file. Fixes that failed are not remembered, because another try can work. Code does this, not Omega's memory.
 
 ## Tirion's reasoning
 
@@ -228,6 +229,7 @@ Haiku 5.5 costs more for longer prompts, so refuse Haiku prompts over 100,000 to
 | `split` | Failed for several files together. Each file is tried alone |
 | `needs-you` | Failed after 2 repair tries with a single file, left alone by the Planner, or still open after the merge |
 | `has-pr` | Left out, because a pull request of an earlier night is still open. Shown apart and in short, never as `needs-you` |
+| `left-alone` | Left out, because the Planner left it alone in an earlier night and the code is still the same. Shown apart, with the reason |
 | `merged` | Merged, but SonarQube has not scanned `main` yet. Looked at again at the end of the night |
 | `fixed` | Only with `--one`: passed all local checks, nothing pushed |
 | `error` | The crew itself failed, with the reason |
@@ -365,4 +367,4 @@ If time runs short, cut in this order: the dashboard, the Planner (code picks th
 
 ## Later
 
-Evals, Vortex (not enabled for your SonarQube organization today), learning between nights, several fixes at once, talking to the running night in Slack.
+Evals, Vortex (not enabled for your SonarQube organization today), learning lessons for new fixes from earlier nights, several fixes at once, talking to the running night in Slack.

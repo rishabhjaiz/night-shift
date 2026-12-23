@@ -28,6 +28,7 @@ export const OUTCOMES: Record<Outcome, string> = {
   fixed: "Fixed on this computer",
   "needs-you": "Needs you",
   "has-pr": "Already has a pull request",
+  "left-alone": "Left alone, as in an earlier night",
   split: "Split up, each file is tried alone",
   error: "Error",
 };
@@ -55,6 +56,7 @@ export function countsLine(state: NightState): string {
   if (state.local) parts.push(`Fixed here ${amount("fixed")}`);
   parts.push(`Ready for you ${amount("ready")}`, `Needs you ${amount("needs-you", "error")}`);
   if (amount("has-pr") !== "0") parts.push(`Already has a pull request ${amount("has-pr")}`);
+  if (amount("left-alone") !== "0") parts.push(`Left alone as before ${amount("left-alone")}`);
   return parts.join(", ");
 }
 

@@ -49,7 +49,7 @@ export function jobsFromEvents(events: CrewEvent[]): RunJob[] {
     };
     if (agent === "tirion" && type === "start") job.tries++;
     if (type === "plan") job.why = message.replace(/^picked: /, "");
-    if (type === "needs-you" || type === "has-pr" || type === "fixed") {
+    if (type === "needs-you" || type === "has-pr" || type === "left-alone" || type === "fixed") {
       job.why ||= message;
       job.outcome = outcomeOf({ outcome: type, why: job.why });
     }

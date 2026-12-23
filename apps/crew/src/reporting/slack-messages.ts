@@ -124,12 +124,14 @@ export function statusLines(state: NightState): string {
   const amount = (...outcomes: Outcome[]) => issuesIn(withOutcome(state, ...outcomes));
   const { before, after, spend, tirionRuns } = state;
   const skipped = amount("has-pr");
+  const leftAlone = amount("left-alone");
   return [
     row(
       `*${amount("closed", "merged", "fixed")}* fixed`,
       `*${amount("ready")}* ready to merge`,
       `*${amount("needs-you", "error")}* need you`,
       skipped > 0 && `${skipped} already in a pull request`,
+      leftAlone > 0 && `${leftAlone} left alone as before`,
     ),
     row(
       after
