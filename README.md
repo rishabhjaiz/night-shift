@@ -8,7 +8,9 @@
 
 A night shift for technical debt. You choose which [SonarQube](https://sonarcloud.io) issues matter. While you sleep, [Tirion](https://github.com/tirioncode/tirion) fixes them and a team of [Omega](https://github.com/future-agi/omega) agents plans and checks the work. In the morning, Slack tells you what happened.
 
-![The dashboard near the end of a 7-hour night](runs/2026-12-22T23-58-49-595Z/screenshots/2026-12-23T07-08-49.png)
+![Time lapse of the dashboard during a 7-hour night, while the number of fixed issues goes from 0 to 25](assets/night-timelapse.gif)
+
+*Seven hours in 15 seconds: the dashboard during [a real night](#a-real-night), one picture every 5 minutes.*
 
 **Contents:** [Links](#links) · [A real night](#a-real-night) · [Architecture](#architecture) · [How it works](#how-it-works) · [Pull the plug](#pull-the-plug) · [Set it up](#set-it-up) · [Use it](#use-it) · [Safety](#how-it-stays-safe) · [Code](#how-the-code-is-built) · [Development](#development) · [AI tools used](#ai-tools-used)
 
@@ -38,6 +40,10 @@ On 23 December 2026 the crew worked alone on the ghostfolio fork, from 05:37 to 
 - Tirion made 30 tries. The Reviewer refused one, and [the second try](https://github.com/rishabhjaiz/ghostfolio/pull/20) passed.
 - The Omega agents cost $1.29.
 - **The crew stopped its own merging.** After [pull request 13](https://github.com/rishabhjaiz/ghostfolio/pull/13), the quality gate on the fork's `main` failed: the edited lines sit in test files that look alike, so SonarQube counted them as duplicated code. From then on the crew only opened pull requests.
+
+This is what Slack said about it, with the report in the thread of the first message:
+
+<img src="assets/slack-report.png" width="720" alt="Slack thread: the night shift started with 124 issues in 44 batches, and finished with 25 issues fixed, 21 pull requests ready to merge and a failed quality gate">
 
 See for yourself: [log](runs/2026-12-22T23-58-49-595Z/night-shift.log) · [morning report](runs/2026-12-22T23-58-49-595Z/report.md) · [agent traces](runs/2026-12-22T23-58-49-595Z/traces.json) · [a picture every 5 minutes](runs/2026-12-22T23-58-49-595Z/screenshots) · [one of Tirion's fixes, with its reasoning](runs/2026-12-22T23-58-49-595Z/jobs/s5256-3a8839e5/try-1)
 
