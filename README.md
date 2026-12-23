@@ -2,7 +2,52 @@
 
 # Nocturnal Workers
 
-A night shift for technical debt. You choose which SonarQube issues matter, and a team of agents fixes them while you sleep. In the morning, Slack tells you what happened.
+[![CI](https://github.com/rishabhjaiz/night-shift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rishabhjaiz/night-shift/actions/workflows/ci.yml)
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=rishabhjaiz_night-shift&metric=alert_status)](https://sonarcloud.io/project/overview?id=rishabhjaiz_night-shift)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-555)](LICENSE)
+
+A night shift for technical debt. You choose which [SonarQube](https://sonarcloud.io) issues matter. While you sleep, [Tirion](https://github.com/tirioncode/tirion) fixes them and a team of [Omega](https://github.com/future-agi/omega) agents plans and checks the work. In the morning, Slack tells you what happened.
+
+![The dashboard near the end of a 7-hour night](runs/2026-12-22T23-58-49-595Z/screenshots/2026-12-23T07-08-49.png)
+
+**Contents:** [Links](#links) · [A real night](#a-real-night) · [Architecture](#architecture) · [How it works](#how-it-works) · [Set it up](#set-it-up) · [Use it](#use-it) · [Safety](#how-it-stays-safe) · [Code](#how-the-code-is-built) · [Development](#development) · [AI tools used](#ai-tools-used)
+
+## Links
+
+| What | Where |
+|---|---|
+| Quality gate of this project | [SonarQube Cloud: night-shift](https://sonarcloud.io/project/overview?id=rishabhjaiz_night-shift) |
+| The repo the crew works on | [rishabhjaiz/ghostfolio](https://github.com/rishabhjaiz/ghostfolio), a fork of [ghostfolio/ghostfolio](https://github.com/ghostfolio/ghostfolio) |
+| Its open issues | [SonarQube Cloud: ghostfolio](https://sonarcloud.io/project/issues?id=rishabhjaiz_ghostfolio&resolved=false) |
+| Everything the crew opened there | [Pull requests](https://github.com/rishabhjaiz/ghostfolio/pulls?q=is%3Apr) |
+| Logs of every night | [`runs/`](runs) |
+| The full design | [SPEC.md](SPEC.md) |
+| Built for | [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift) |
+
+## A real night
+
+On 23 December 2026 the crew worked alone on the ghostfolio fork, from 05:37 to 12:40, until its time was up.
+
+| Result | Issues | Batches |
+|---|---|---|
+| Fixed, merged and confirmed by SonarQube | 25 | 8 |
+| Pull request ready for a person to merge | 74 | 21 |
+| Left for a person, with the reason | 11 | 9 |
+
+- Open issues in SonarQube fell from 172 to 147.
+- Tirion made 30 tries. The Reviewer refused one, and [the second try](https://github.com/rishabhjaiz/ghostfolio/pull/20) passed.
+- The Omega agents cost $1.29.
+- **The crew stopped its own merging.** After [pull request 13](https://github.com/rishabhjaiz/ghostfolio/pull/13), the quality gate on the fork's `main` failed: the edited lines sit in test files that look alike, so SonarQube counted them as duplicated code. From then on the crew only opened pull requests.
+
+See for yourself: [log](runs/2026-12-22T23-58-49-595Z/night-shift.log) · [morning report](runs/2026-12-22T23-58-49-595Z/report.md) · [agent traces](runs/2026-12-22T23-58-49-595Z/traces.json) · [a picture every 5 minutes](runs/2026-12-22T23-58-49-595Z/screenshots) · [one of Tirion's fixes, with its reasoning](runs/2026-12-22T23-58-49-595Z/jobs/s5256-3a8839e5/try-1)
+
+Shorter trial nights: [67 minutes](runs/2026-12-22T20-45-07-540Z/report.md) and [38 minutes](runs/2026-12-22T22-58-26-982Z/report.md).
+
+## Architecture
+
+![From SonarQube's issues to jobs, through the Omega workflow with Tirion, to the runs folder, Slack and the dashboard](assets/architecture.svg)
+
+Each job is one run of an [Omega workflow](apps/crew/src/night/workflow.ts). Omega decides which step is next and saves a checkpoint after each one, so `npm run crew -- --resume` goes on from the last finished step. Tirion is the only one that changes code.
 
 ## How it works
 
@@ -20,11 +65,15 @@ If any check says no, Tirion gets the reason and tries again, 2 more times by de
 
 Two rules are risky, because the tests can miss a wrong fix: `S2871` (sorting) and `S9383` (promises). They come last, one file at a time, and the crew never merges them. You do.
 
-The full design is in [SPEC.md](SPEC.md).
-
 ## Set it up
 
-You need Node 24.8 or newer, git, Docker, the GitHub CLI (`gh`), Tirion with its own sign-in, a SonarQube Cloud token and an Anthropic API key. The repo to fix needs GitHub Actions and the SonarQube Cloud app.
+You need:
+
+- [Node](https://nodejs.org) 24.8 or newer, git and [Docker](https://docs.docker.com/get-started/get-docker/)
+- the [GitHub CLI](https://cli.github.com) (`gh`), signed in
+- [Tirion](https://www.tirioncode.com/docs/quickstart/), with its own sign-in
+- a [SonarQube Cloud](https://sonarcloud.io) token and an Anthropic API key
+- a repo to fix, with GitHub Actions and the SonarQube Cloud app
 
 ```bash
 npm ci --ignore-scripts
@@ -33,9 +82,11 @@ cp .env.example .env
 cp tonight.example.yml tonight.yml
 ```
 
-`npm run build` builds the dashboard. Put your keys in `.env`, and your repo, filters and limits in `tonight.yml`. GitHub uses your `gh` login, or `GITHUB_TOKEN` if you set it.
+`npm run build` builds the dashboard. Put your keys in `.env` (see [`.env.example`](.env.example)), and your repo, filters and limits in `tonight.yml` (see [`tonight.example.yml`](tonight.example.yml)). GitHub uses your `gh` login, or `GITHUB_TOKEN` if you set it.
 
-For Slack, create an app with the bot permission `chat:write`, invite it to your channel, put its token in `.env` and the channel ID in `tonight.yml`. For the app's picture, use [`assets/slack-icon.png`](assets/slack-icon.png).
+### Slack (optional)
+
+Create an app with the bot permission `chat:write`, invite it to your channel, put its token in `.env` and the channel ID in `tonight.yml`. For the app's picture, use [`assets/slack-icon.png`](assets/slack-icon.png).
 
 Slack gets two messages per night: one when the crew starts, and the full status report when it is done, as a reply in the thread of the first.
 
@@ -58,9 +109,13 @@ To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack
 | `npm run dashboard` | Shows the open SonarQube issues, your saved runs and the morning briefs in your browser |
 | `npm run runs:add` | Checks finished nights for keys and private paths, and stages them for a git commit |
 
+### Dashboard
+
 The dashboard has four pages: **Dashboard** shows the last night and the open issues at a glance, **Issues** groups what SonarQube finds by rule and says how the crew's last try went, **Runs** shows each night step by step, and **Morning brief** sums a night up. Issues and runs also work while a night is running.
 
 While the crew works, its dashboard is on `http://127.0.0.1:4310`. With a `screenshots` section in `tonight.yml`, a picture of it is saved at a fixed interval, if Chrome is installed.
+
+### Slack commands
 
 With `npm run slack:bot` open in a second terminal, these work in your Slack channel:
 
@@ -70,6 +125,8 @@ With `npm run slack:bot` open in a second terminal, these work in your Slack cha
 | `/crew settings` | Shows `tonight.yml` |
 | `/crew set severity BLOCKER, HIGH` | Changes one setting for the next night, and tells the channel who did it |
 | `/crew issues` | What the crew would work on with these settings |
+
+### What a night leaves behind
 
 Everything lands in `runs/<time>/`:
 
@@ -93,7 +150,7 @@ Everything lands in `runs/<time>/`:
 - If `main` breaks after a merge, the crew stops merging for the night.
 - Tirion works in a separate copy without a remote, and gets no keys and no GitHub login.
 - The target's own code runs only in Docker, without network after the install.
-- Changes to tests, settings, lock files and GitHub workflows are refused, and so are comments that switch a rule off.
+- Changes to settings, lock files and GitHub workflows are refused. So are comments that switch a rule off, and changes to a test unless the issue is in that test file.
 - The limits on time, Omega dollars and Tirion runs are saved before each call, so a crash can't reset them.
 - Slack can only change filters, merging, limits and how often pictures are taken, and only from the channel in `tonight.yml`. The target repo and its commands can only be changed in the file. Everyone in that channel can use `/crew`.
 - Known keys, token shapes and your home folder path are removed from the log, reasoning, traces, Slack messages and pull requests.
@@ -108,20 +165,20 @@ packages/contract/   the types of the data between the two
 
 The crew only writes files. The dashboard only reads them, through a small server that the crew starts. The server also asks SonarQube for the open issues, at most once a minute, so your token never reaches the browser. So a problem in the dashboard can't stop a night, and it can show a night that ended long ago.
 
-Inside `apps/crew/src`, every folder is a layer and only uses the layers below it. A test checks that.
+Inside `apps/crew/src`, every folder is a layer and only uses the layers below it. [A test](apps/crew/test/layers.test.ts) checks that.
 
 | Layer | What is in it |
 |---|---|
-| `cli` | The commands, your keys, and putting everything together |
-| `night` | The loop of the night, the steps of one job, merging and what to do in an outage |
-| `dashboard` | Reads saved runs, keeps the list of open issues, serves the dashboard and takes pictures of it |
-| `agents` | The Omega agents with their prompts, and the spending limit |
-| `reporting` | The words for Slack, pull requests and the morning report |
-| `integrations` | GitHub, SonarQube, Slack, Docker, git and Tirion |
-| `storage` | The state, the log and other run files, written so that a crash can't break them |
-| `config` | Reads and checks `tonight.yml` |
-| `platform` | Starts programs, and removes secrets from text |
-| `domain` | Issues, jobs, the night's state and the rules for a change. No files, no network |
+| [`cli`](apps/crew/src/cli) | The commands, your keys, and putting everything together |
+| [`night`](apps/crew/src/night) | The loop of the night, the steps of one job, merging and what to do in an outage |
+| [`dashboard`](apps/crew/src/dashboard) | Reads saved runs, keeps the list of open issues, serves the dashboard and takes pictures of it |
+| [`agents`](apps/crew/src/agents) | The Omega agents with their prompts, and the spending limit |
+| [`reporting`](apps/crew/src/reporting) | The words for Slack, pull requests and the morning report |
+| [`integrations`](apps/crew/src/integrations) | GitHub, SonarQube, Slack, Docker, git and Tirion |
+| [`storage`](apps/crew/src/storage) | The state, the log and other run files, written so that a crash can't break them |
+| [`config`](apps/crew/src/config) | Reads and checks `tonight.yml` |
+| [`platform`](apps/crew/src/platform) | Starts programs, and removes secrets from text |
+| [`domain`](apps/crew/src/domain) | Issues, jobs, the night's state and the rules for a change. No files, no network |
 
 ## Development
 
@@ -135,13 +192,13 @@ npm run dashboard:dev
 
 `dashboard:dev` shows changes to the dashboard at once. It needs `npm run dashboard` in a second terminal for the data.
 
-The tests play whole nights against a fake GitHub, SonarQube and Slack, and kill the crew in the middle of an edit.
+The tests play whole nights against a fake GitHub, SonarQube and Slack, and [kill the crew in the middle of an edit](apps/crew/test/crash.test.ts).
 
 ## AI tools used
 
-- An **AI coding assistant** wrote the spec, the code and the tests.
-- **Tirion** is the worker that changes the code of the repo being fixed.
-- **Sonnet 5.6** (Planner, Skeptic) and **Haiku 5.5** (Reviewer, Reporter) run through Omega.
+- **[Tirion](https://github.com/tirioncode/tirion)** writes every fix the crew makes. Its reasoning for each one is saved in [`runs/`](runs).
+- **[Omega](https://github.com/future-agi/omega)** runs the other agents: the Planner and Skeptic on Sonnet 5.6, the Reviewer and Reporter on Haiku 5.5.
+- An **AI coding assistant** wrote the spec, the code and the tests of this project.
 
 ## Licence
 

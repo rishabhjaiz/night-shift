@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"><title id="t">Architecture of Nocturnal Workers</title><desc id="d">SonarQube issues become jobs. For each job an Omega workflow runs: the Planner writes a brief, Tirion changes the code, then checks, the Reviewer, the Skeptic, a draft pull request, CI and the quality gate. The Judge sends refused changes back to Tirion. Everything is written to the runs folder, which feeds the Reporter, Slack and the dashboard.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#52525b"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c4321f"/></marker></defs><rect width="1200" height="790" rx="20" fill="#ffffff"/><rect x="40" y="40" width="200" height="84" rx="12" fill="#ececef" stroke="#ececef" stroke-width="1.5"/>
+<text x="140.0" y="78.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">tonight.yml</text>
+<text x="140.0" y="99.0" text-anchor="middle" font-size="13.5" fill="#52525b">filters, limits, merging</text>
+<rect x="300" y="40" width="220" height="84" rx="12" fill="#ececef" stroke="#ececef" stroke-width="1.5"/>
+<text x="410.0" y="78.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">SonarQube Cloud</text>
+<text x="410.0" y="99.0" text-anchor="middle" font-size="13.5" fill="#52525b">open issues on main</text>
+<rect x="580" y="40" width="260" height="84" rx="12" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.5"/>
+<text x="710.0" y="69.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">Job queue</text>
+<text x="710.0" y="90.0" text-anchor="middle" font-size="13.5" fill="#52525b">one rule, up to 5 files,</text>
+<text x="710.0" y="108.0" text-anchor="middle" font-size="13.5" fill="#52525b">at most 10 issues</text>
+<path d="M240 82H294" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M520 82H574" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="960" y="44" width="15" height="15" rx="4" fill="#18181b" stroke="#18181b"/>
+<text x="985" y="56.5" text-anchor="start" font-size="13.5" font-weight="400" fill="#52525b">Omega agent</text>
+<rect x="960" y="67" width="15" height="15" rx="4" fill="#2f5bea" stroke="#2f5bea"/>
+<text x="985" y="79.5" text-anchor="start" font-size="13.5" font-weight="400" fill="#52525b">Tirion</text>
+<rect x="960" y="90" width="15" height="15" rx="4" fill="#ffffff" stroke="#a1a1aa"/>
+<text x="985" y="102.5" text-anchor="start" font-size="13.5" font-weight="400" fill="#52525b">Plain code</text>
+<rect x="960" y="113" width="15" height="15" rx="4" fill="#ececef" stroke="#c9c9cf"/>
+<text x="985" y="125.5" text-anchor="start" font-size="13.5" font-weight="400" fill="#52525b">Outside the workflow</text>
+<rect x="20" y="170" width="1160" height="390" rx="18" fill="#f6f6f7" stroke="#d4d4d8"/>
+<text x="158" y="202" text-anchor="start" font-size="15" font-weight="600" fill="#18181b">Omega workflow, one run per job</text>
+<text x="1156" y="202" text-anchor="end" font-size="13.5" font-weight="400" fill="#52525b">A checkpoint is saved after each step</text>
+<rect x="44" y="226" width="192" height="92" rx="12" fill="#18181b" stroke="#18181b" stroke-width="1.5"/>
+<text x="140.0" y="268.0" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">Planner</text>
+<text x="140.0" y="289.0" text-anchor="middle" font-size="13.5" fill="#c9c9cf">picks a job, writes a brief</text>
+<rect x="274" y="226" width="192" height="92" rx="12" fill="#2f5bea" stroke="#2f5bea" stroke-width="1.5"/>
+<text x="370.0" y="259.0" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">Tirion</text>
+<text x="370.0" y="280.0" text-anchor="middle" font-size="13.5" fill="#dbe4ff">changes the code</text>
+<text x="370.0" y="298.0" text-anchor="middle" font-size="13.5" fill="#dbe4ff">in its own copy</text>
+<rect x="504" y="226" width="192" height="92" rx="12" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.5"/>
+<text x="600.0" y="259.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">Checks</text>
+<text x="600.0" y="280.0" text-anchor="middle" font-size="13.5" fill="#52525b">size, protected files,</text>
+<text x="600.0" y="298.0" text-anchor="middle" font-size="13.5" fill="#52525b">tests and lint in Docker</text>
+<rect x="734" y="226" width="192" height="92" rx="12" fill="#18181b" stroke="#18181b" stroke-width="1.5"/>
+<text x="830.0" y="259.0" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">Reviewer</text>
+<text x="830.0" y="280.0" text-anchor="middle" font-size="13.5" fill="#c9c9cf">does the change</text>
+<text x="830.0" y="298.0" text-anchor="middle" font-size="13.5" fill="#c9c9cf">match the brief?</text>
+<rect x="964" y="226" width="192" height="92" rx="12" fill="#18181b" stroke="#18181b" stroke-width="1.5"/>
+<text x="1060.0" y="259.0" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">Skeptic</text>
+<text x="1060.0" y="280.0" text-anchor="middle" font-size="13.5" fill="#c9c9cf">tries to prove</text>
+<text x="1060.0" y="298.0" text-anchor="middle" font-size="13.5" fill="#c9c9cf">the change wrong</text>
+<path d="M236 272.0H268" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M466 272.0H498" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M696 272.0H728" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M926 272.0H958" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="964" y="432" width="192" height="92" rx="12" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.5"/>
+<text x="1060.0" y="474.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">Draft pull request</text>
+<text x="1060.0" y="495.0" text-anchor="middle" font-size="13.5" fill="#52525b">on GitHub</text>
+<rect x="504" y="432" width="422" height="92" rx="12" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.5"/>
+<text x="715.0" y="465.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">CI and quality gate</text>
+<text x="715.0" y="486.0" text-anchor="middle" font-size="13.5" fill="#52525b">GitHub Actions and SonarQube</text>
+<text x="715.0" y="504.0" text-anchor="middle" font-size="13.5" fill="#52525b">on exactly this commit</text>
+<rect x="274" y="432" width="192" height="92" rx="12" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.5"/>
+<text x="370.0" y="465.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">Judge</text>
+<text x="370.0" y="486.0" text-anchor="middle" font-size="13.5" fill="#52525b">passed, try again</text>
+<text x="370.0" y="504.0" text-anchor="middle" font-size="13.5" fill="#52525b">or give up</text>
+<rect x="44" y="432" width="192" height="92" rx="12" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.5"/>
+<text x="140.0" y="465.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">Finish</text>
+<text x="140.0" y="486.0" text-anchor="middle" font-size="13.5" fill="#52525b">merge if allowed, confirm</text>
+<text x="140.0" y="504.0" text-anchor="middle" font-size="13.5" fill="#52525b">on main, or needs you</text>
+<path d="M1100.0 318V426" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M964 478.0H932" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M504 478.0H472" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M274 478.0H242" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M600.0 318V375" fill="none" stroke="#c4321f" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M830.0 318V375" fill="none" stroke="#c4321f" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M1014 318V375" fill="none" stroke="#c4321f" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M1014 375H414" fill="none" stroke="#c4321f" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M414 375V426" fill="none" stroke="#c4321f" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#r)"/>
+<path d="M324 432V324" fill="none" stroke="#c4321f" stroke-width="1.8" marker-end="url(#r)"/>
+<text x="710.0" y="397" text-anchor="start" font-size="13.5" font-weight="400" fill="#c4321f">refused, with the reason</text>
+<text x="314" y="369" text-anchor="end" font-size="13.5" font-weight="400" fill="#c4321f">try again,</text>
+<text x="314" y="387" text-anchor="end" font-size="13.5" font-weight="400" fill="#c4321f">up to 2 more times</text>
+<path d="M710 124V147H140V220" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="722" y="151" text-anchor="start" font-size="13.5" font-weight="400" fill="#52525b">until no job is left, the time is up or a limit is reached</text>
+<rect x="40" y="640" width="250" height="100" rx="12" fill="#ececef" stroke="#ececef" stroke-width="1.5"/>
+<text x="165.0" y="677.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">runs/ folder</text>
+<text x="165.0" y="698.0" text-anchor="middle" font-size="13.5" fill="#52525b">state, log, changes,</text>
+<text x="165.0" y="716.0" text-anchor="middle" font-size="13.5" fill="#52525b">traces and pictures</text>
+<rect x="350" y="640" width="220" height="100" rx="12" fill="#18181b" stroke="#18181b" stroke-width="1.5"/>
+<text x="460.0" y="677.0" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">Reporter</text>
+<text x="460.0" y="698.0" text-anchor="middle" font-size="13.5" fill="#c9c9cf">writes the words of</text>
+<text x="460.0" y="716.0" text-anchor="middle" font-size="13.5" fill="#c9c9cf">the morning report</text>
+<rect x="630" y="640" width="250" height="100" rx="12" fill="#ececef" stroke="#ececef" stroke-width="1.5"/>
+<text x="755.0" y="677.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">Slack</text>
+<text x="755.0" y="698.0" text-anchor="middle" font-size="13.5" fill="#52525b">one message at the start,</text>
+<text x="755.0" y="716.0" text-anchor="middle" font-size="13.5" fill="#52525b">the report in its thread</text>
+<rect x="940" y="640" width="220" height="100" rx="12" fill="#ececef" stroke="#ececef" stroke-width="1.5"/>
+<text x="1050.0" y="677.0" text-anchor="middle" font-size="17" font-weight="600" fill="#18181b">Dashboard</text>
+<text x="1050.0" y="698.0" text-anchor="middle" font-size="13.5" fill="#52525b">reads the saved files,</text>
+<text x="1050.0" y="716.0" text-anchor="middle" font-size="13.5" fill="#52525b">never stops a night</text>
+<path d="M165 560V634" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="177" y="604" text-anchor="start" font-size="13.5" font-weight="400" fill="#52525b">every step is written down</text>
+<path d="M290 690H344" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M570 690H624" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M165 740V768H1050V746" fill="none" stroke="#52525b" stroke-width="1.8" marker-end="url(#a)"/></svg>
