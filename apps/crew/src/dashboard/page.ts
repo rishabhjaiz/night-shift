@@ -12,6 +12,7 @@ const TYPES: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
 };
 const DATA_PLACE = "<!--data-->";
 

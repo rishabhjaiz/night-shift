@@ -1,0 +1,7 @@
+.link {
+  white-space: nowrap;
+}
+.link[data-short="true"] {
+  min-width: 48px;
+  text-align: right;
+}

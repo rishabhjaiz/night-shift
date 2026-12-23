@@ -6,6 +6,7 @@ import { count, duration, firstSentence, shorten } from "../src/lib/format.ts";
 import { findRules, issueCount, severitiesOf, splitPath, titleOfRule } from "../src/lib/issues.ts";
 import { needsYouCount, resultLine } from "../src/lib/outcomes.ts";
 import { activity, countTries, ruleBars } from "../src/lib/overview.ts";
+import { bannerOf, inPrint, mergingStoppedAt, progressOf } from "../src/lib/paper.ts";
 import { address, readRoute } from "../src/lib/route.ts";
 import { readSettings } from "../src/lib/settings.ts";
 import {
@@ -271,4 +272,49 @@ test("the map says how much of each piece of time an agent worked", () => {
   assert.deepEqual(busy("tirion"), [0.5, 0.5]);
   assert.deepEqual(busy("gate"), [0.5, 0]);
   assert.deepEqual(busy("skeptic"), [0, 0]);
+});
+
+test("the banner of the front page tells the most important fact first", () => {
+  const banner = (fixed: number, jobs: RunJob[], events: RunDetails["events"] = []) =>
+    bannerOf({
+      summary: {
+        ...{ name: "n", repo: "me/app", startedAt: 0, endedAt: 1, finished: true },
+        ...{ outcomes: [], fixed },
+      },
+      details: details({ jobs, events }),
+    });
+  const ready = job("r", { outcome: "ready", issues: ["1", "2"] });
+  const left = job("l", { outcome: "needs-you", issues: ["3"] });
+  const stop = {
+    time: "1970-01-01T00:05:00Z",
+    agent: "crew",
+    message: "No more merges tonight: x",
+  };
+  assert.equal(banner(1, [ready, left]), "Crew fixes 1 issue");
+  assert.equal(banner(25, [], [stop]), "Crew fixes 25 issues, then stops its own merging");
+  assert.equal(banner(0, [ready, left]), "Fixes for 2 issues wait for your yes");
+  assert.equal(banner(0, [left]), "Crew leaves 1 issue for a person");
+  assert.equal(banner(0, []), "Nothing was fixed");
+  assert.equal(mergingStoppedAt({ events: [stop] }), 5 * MINUTE);
+  assert.equal(mergingStoppedAt({ events: [] }), null);
+  assert.equal(inPrint("`a` is not ``b``"), "“a” is not “b”");
+  assert.equal(
+    inPrint("a change to apps/api/user.service.ts and/or more"),
+    "a change to user.service.ts and/or more",
+  );
+});
+
+test("the chart of the night counts issues when their last step ends", () => {
+  const step = (id: string, to: number) => ({ ...segment("gate", 0, to), job: id });
+  const jobs = [
+    job("late", { outcome: "ready", issues: ["1", "2"] }),
+    job("first", { outcome: "closed", issues: ["3"] }),
+    job("left", { outcome: "needs-you", issues: ["4"] }),
+    job("no-steps", { outcome: "closed", issues: ["5"] }),
+  ];
+  const segments = [step("late", 9), step("first", 2), step("first", 5), step("left", 6)];
+  assert.deepEqual(progressOf({ jobs, segments }), [
+    { at: 5, fixed: 1, ready: 0 },
+    { at: 9, fixed: 1, ready: 2 },
+  ]);
 });

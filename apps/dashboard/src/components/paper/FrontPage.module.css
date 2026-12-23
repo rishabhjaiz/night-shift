@@ -1,0 +1,255 @@
+/* Black ink on newsprint, and red only for what needs a person. */
+.paper {
+  --paper: light-dark(#f7f6f2, #1b1b1a);
+  --print: light-dark(#1b1a18, #eceae4);
+  --faded: light-dark(#5f5c56, #a9a59c);
+  --halftone: light-dark(#c9c6be, #55534e);
+  --rule: light-dark(#bbb8b0, #45433f);
+
+  container-type: inline-size;
+  max-width: 1180px;
+  padding: 28px 36px 44px;
+  background: var(--paper);
+  color: var(--print);
+  font:
+    400 17px / 1.5 "Newsreader Variable",
+    Georgia,
+    serif;
+}
+.paper h2,
+.paper h3,
+.paper h4 {
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.paper h3 {
+  margin-bottom: 8px;
+  font-size: 22px;
+}
+.paper h4 {
+  margin-bottom: 4px;
+  font-size: 19px;
+}
+:where(.paper) a {
+  color: inherit;
+  text-decoration-color: var(--faded);
+  text-underline-offset: 3px;
+}
+:where(.paper) a:hover {
+  text-decoration-color: currentcolor;
+}
+
+.masthead {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 96px;
+  gap: 16px;
+  align-items: center;
+}
+.title {
+  font:
+    400 clamp(36px, 7.6cqi, 84px) / 1.1 "UnifrakturMaguntia",
+    serif;
+  text-align: center;
+}
+.ear {
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: right;
+}
+.folio {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 4px 16px;
+  margin-top: 16px;
+  padding: 6px 0;
+  border-top: 3px double var(--print);
+  border-bottom: 1px solid var(--print);
+  font-size: 14px;
+}
+.folio span:last-child {
+  text-align: right;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  margin-top: 24px;
+}
+.lead {
+  padding-right: 28px;
+  border-right: 1px solid var(--rule);
+}
+.lead h2 {
+  font-size: clamp(34px, 5.6cqi, 62px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+.deck {
+  margin: 14px 0 24px;
+  color: var(--faded);
+  font-size: 20px;
+  line-height: 1.35;
+}
+.story {
+  margin-top: 20px;
+  columns: 2;
+  column-gap: 28px;
+}
+.story::first-letter {
+  float: left;
+  padding: 6px 8px 0 0;
+  font-size: 62px;
+  font-weight: 500;
+  line-height: 0.8;
+}
+.side {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  padding-left: 28px;
+}
+.side section + section {
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.figures div {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-top: 1px solid var(--rule);
+}
+.figures dd {
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 36px;
+}
+.sectionTitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-top: 10px;
+  border-top: 3px double var(--print);
+}
+.sectionTitle h3 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 500;
+}
+.sectionTitle p {
+  color: var(--faded);
+}
+
+.ads,
+.news {
+  columns: 3;
+  column-gap: 28px;
+  column-rule: 1px solid var(--rule);
+}
+.ads li,
+.news li {
+  break-inside: avoid;
+}
+.news li {
+  padding-bottom: 20px;
+}
+.ads {
+  column-gap: 16px;
+  column-rule: none;
+  font-size: 16px;
+}
+.ads li {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--print);
+}
+.ads h4 {
+  color: var(--red);
+}
+.reply {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 8px;
+}
+
+.listing {
+  columns: 2;
+  column-gap: 28px;
+  column-rule: 1px solid var(--rule);
+}
+.listing li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 5px 0;
+  break-inside: avoid;
+}
+.listing b {
+  min-width: 0;
+  font-weight: 500;
+}
+.listing i {
+  flex: 1;
+  min-width: 16px;
+  border-bottom: 1px dotted var(--faded);
+}
+.amount {
+  white-space: nowrap;
+}
+
+@container (max-width: 860px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lead {
+    padding-right: 0;
+    border-right: 0;
+  }
+  .side {
+    margin-top: 28px;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .ads,
+  .news {
+    columns: 2;
+  }
+  .masthead {
+    grid-template-columns: 72px minmax(0, 1fr) 72px;
+  }
+  .ear {
+    visibility: hidden;
+  }
+}
+@container (max-width: 560px) {
+  .masthead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    justify-items: center;
+  }
+  .ear {
+    display: none;
+  }
+  .folio {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .story,
+  .ads,
+  .news,
+  .listing {
+    columns: 1;
+  }
+}
+@media (max-width: 860px) {
+  .paper {
+    padding: 20px 18px 32px;
+  }
+}

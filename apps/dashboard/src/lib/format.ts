@@ -8,6 +8,11 @@ export const clock = (time: number | string): string =>
 export const day = (time: number): string =>
   new Date(time).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
+export const longDate = (time: number): string =>
+  new Date(time).toLocaleDateString("en-GB", {
+    ...{ weekday: "long", day: "numeric", month: "long", year: "numeric" },
+  });
+
 export const shortDay = (time: number): string =>
   new Date(time).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 
