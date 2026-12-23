@@ -4,6 +4,7 @@ import { EventLog } from "../components/log/EventLog.tsx";
 import { RunLimits } from "../components/settings/RunLimits.tsx";
 import { RunSettings } from "../components/settings/RunSettings.tsx";
 import { Night } from "../components/story/Night.tsx";
+import { PowerCuts } from "../components/story/PowerCuts.tsx";
 import { TimeSpent } from "../components/story/TimeSpent.tsx";
 import { BigNumber } from "../components/ui/BigNumber.tsx";
 import { Card } from "../components/ui/Card.tsx";
@@ -51,6 +52,7 @@ function RunView({ run, failed }: Readonly<{ run: Run; failed: boolean }>) {
           <p className={styles.opening}>{opening(run)}</p>
         </Card>
         <Numbers summary={run.summary} time={time} />
+        <PowerCuts run={run} />
         <TimeSpent segments={segments} />
         <Night run={run} />
         <Card>

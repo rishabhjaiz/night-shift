@@ -80,7 +80,8 @@ export interface RunDetails {
   open: { before: number; after: number | null } | null;
   usd: number | null;
   tirionRuns: number;
-  restarts: { lastSeen: string; at: string }[];
+  /** Each time the crew was killed or lost power and came back. `next` is the step it went on with. */
+  restarts: { lastSeen: string; at: string; next: string | null }[];
   events: RunEvent[];
   /** The Reporter's words. Null while it runs, and for runs from before they were saved. */
   brief: { headline: string; bestCatch: string; wentWrong: string } | null;

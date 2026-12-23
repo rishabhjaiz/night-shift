@@ -4,6 +4,7 @@ import type {
   JobResult,
   ReasoningAnswer,
   Run,
+  RunDetails,
   RunJob,
   RunSummary,
 } from "@nocturnal-workers/contract";
@@ -12,7 +13,7 @@ import { configText } from "../config/print.ts";
 import { type JobRecord, type NightState, outcomeOf } from "../domain/night.ts";
 import { createRedactor } from "../platform/redact.ts";
 import { readJson } from "../storage/files.ts";
-import { readEvents } from "../storage/run-log.ts";
+import { type CrewEvent, readEvents } from "../storage/run-log.ts";
 import { jobsFromEvents, workSegments } from "./timeline.ts";
 
 const MAX_EVENTS = 300;
@@ -42,6 +43,20 @@ const fixedIssues = (jobs: RunJob[]): number =>
   jobs
     .filter(({ outcome }) => FIXED.has(outcome))
     .reduce((sum, { issues }) => sum + Math.max(1, issues.length), 0);
+
+/** The first step the log names after each restart, unless the crew was stopped again before it. */
+function restartsOf(state: NightState | null, events: CrewEvent[]): RunDetails["restarts"] {
+  const saved = state?.restarts ?? [];
+  return saved.map(({ lastSeen, at }, place) => {
+    const from = Date.parse(at);
+    const until = Date.parse(saved[place + 1]?.at ?? "") || Number.POSITIVE_INFINITY;
+    const found = events.find(({ type, time }) => {
+      const moment = Date.parse(time);
+      return type === "continue" && moment >= from && moment < until;
+    });
+    return { lastSeen, at, next: /"(.+)"/.exec(found?.message ?? "")?.[1] ?? null };
+  });
+}
 
 /** Null when the folder has no run in it yet. */
 function readRun(root: string, name: string): Run | null {
@@ -81,7 +96,7 @@ function readRun(root: string, name: string): Run | null {
       tirionRuns:
         state?.tirionRuns ??
         events.filter((e) => e.agent === "tirion" && e.type === "start").length,
-      restarts: state?.restarts.map(({ lastSeen, at }) => ({ lastSeen, at })) ?? [],
+      restarts: restartsOf(state, events),
       events: events
         .slice(-MAX_EVENTS)
         .map(({ time, agent, subject = "", message }) => ({ time, agent, subject, message })),
