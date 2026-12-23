@@ -10,7 +10,7 @@ import { summaryMessage } from "../reporting/slack-messages.ts";
 import { addRuns, sharedRuns } from "./add-runs.ts";
 import { readArgs } from "./args.ts";
 import { slackClient, sonarClient } from "./credentials.ts";
-import { endWithParent } from "./helper.ts";
+import { followParent } from "./helper.ts";
 import { runNight } from "./night.ts";
 import { openIssues } from "./open-issues.ts";
 import { previewText } from "./preview.ts";
@@ -38,8 +38,7 @@ async function main(): Promise<void> {
     await slack.post(last?.words ? summaryMessage(last, last.words) : hello);
     console.log("Sent. Look at your channel.");
   } else if (mode === "slack-bot") {
-    endWithParent();
-    await runSlackBot(configFile);
+    await runSlackBot((await followParent()) ?? configFile);
   } else if (mode === "dashboard") {
     const run = findRun(() => true);
     const { url } = await startDashboard({

@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { setTimeout } from "node:timers/promises";
 import { readArgs } from "../src/cli/args.ts";
 import { tempDir } from "./helpers.ts";
 
@@ -27,24 +28,33 @@ test("a helper ends with the crew, even when the crew is killed", {
   const crew = join(dir, "crew.ts");
   writeFileSync(
     helper,
-    `import { endWithParent } from ${module};
-    endWithParent();
+    `import { followParent } from ${module};
+    const file = await followParent();
     setInterval(() => {}, 1000);
-    console.log(process.pid);`,
+    console.log(JSON.stringify([process.pid, file]));`,
   );
   writeFileSync(
     crew,
     `import { startHelper } from ${module};
-    startHelper(${JSON.stringify(helper)}, [], console.error);
+    startHelper([${JSON.stringify(helper)}], "my night.yml", console.error);
     setInterval(() => {}, 1000);`,
   );
   const parent = spawn(process.execPath, [crew], { stdio: ["ignore", "pipe", "inherit"] });
   const [line] = (await once(parent.stdout, "data")) as [Buffer];
-  const pid = Number(line);
+  const [pid, file] = JSON.parse(String(line)) as [number, string];
+  assert.equal(file, "my night.yml");
   assert.ok(process.kill(pid, 0));
   // The helper has the same output, so this closes only when both are gone.
   const closed = once(parent.stdout, "close");
   parent.kill("SIGKILL");
   await closed;
-  assert.throws(() => process.kill(pid, 0));
+  // Linux still lists a dead program for a moment.
+  const listed = () => {
+    try {
+      return process.kill(pid, 0);
+    } catch {
+      return false;
+    }
+  };
+  while (listed()) await setTimeout(20);
 });

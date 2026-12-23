@@ -19,7 +19,7 @@ import { openIssues } from "./open-issues.ts";
 import { claim, lastRun, newRunFolder } from "./run-folders.ts";
 
 const DASHBOARD_PORT = 4310;
-const MAIN = join(import.meta.dirname, "main.ts");
+const BOT = [join(import.meta.dirname, "main.ts"), "--slack-bot"];
 
 /** Dashboard, pictures and staying awake. None of it may stop the night. */
 async function besideTheNight(config: Config, runDir: string): Promise<() => void> {
@@ -85,7 +85,7 @@ export async function runNight(mode: string, configFile: string, useSlack: boole
   // The night itself never listens to Slack. So a problem with the commands can't reach it.
   const stopBot =
     slack && process.env.SLACK_APP_TOKEN
-      ? startHelper(MAIN, ["--slack-bot", "--config", configFile], (error) =>
+      ? startHelper(BOT, configFile, (error) =>
           onLine(redact(`No /crew commands: ${error.message}`)),
         )
       : () => {};
