@@ -2,11 +2,12 @@ import { basename } from "node:path";
 import { ConfigError } from "../config/config.ts";
 import { loadConfig } from "../config/load.ts";
 import { startDashboard } from "../dashboard/server.ts";
+import { writeSite } from "../dashboard/site.ts";
 import { loadQueue } from "../night/queue.ts";
 import { exec, stopAll } from "../platform/exec.ts";
 import { createRedactor } from "../platform/redact.ts";
 import { summaryMessage } from "../reporting/slack-messages.ts";
-import { addRuns } from "./add-runs.ts";
+import { addRuns, sharedRuns } from "./add-runs.ts";
 import { readArgs } from "./args.ts";
 import { slackClient, sonarClient } from "./credentials.ts";
 import { runNight } from "./night.ts";
@@ -17,6 +18,7 @@ import { runSlackBot } from "./slack-bot.ts";
 
 /** Another port than a running night uses, so both can be open. */
 const SAVED_RUNS_PORT = 4311;
+const SITE = "dist/site";
 
 let nightStarted = false;
 
@@ -44,6 +46,11 @@ async function main(): Promise<void> {
       issues: openIssues(() => loadConfig(configFile)),
     });
     console.log(`Dashboard: ${url}\nStop with Ctrl+C`);
+  } else if (mode === "site") {
+    const issues = openIssues(() => loadConfig(configFile));
+    const shared = await sharedRuns(RUNS, exec);
+    const names = await writeSite({ root: RUNS, names: shared, out: SITE, issues });
+    console.log(`Written to ${SITE}, with ${names.length} nights:\n${names.join("\n")}`);
   } else if (mode === "add-runs") {
     lastRun((state) => state.endedAt !== null);
     const names = await addRuns(RUNS, createRedactor(), exec);

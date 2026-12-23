@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { type TestContext, test } from "node:test";
-import { addRuns } from "../src/cli/add-runs.ts";
+import { addRuns, sharedRuns } from "../src/cli/add-runs.ts";
 import { gitEnv } from "../src/integrations/git.ts";
 import { exec } from "../src/platform/exec.ts";
 import { createRedactor } from "../src/platform/redact.ts";
@@ -45,7 +45,9 @@ test("only the useful files of finished runs are added", async (t) => {
   write("running/state.json", '{"endedAt":null}');
   write("broken/events.jsonl");
 
+  assert.deepEqual(await sharedRuns(runs, exec), []);
   assert.deepEqual(await addRuns(runs, redact, exec), ["done"]);
+  assert.deepEqual(await sharedRuns(runs, exec), ["done"]);
   assert.deepEqual(staged(), [
     "runs/done/jobs/a/try-1/change.diff",
     "runs/done/plug-test.md",

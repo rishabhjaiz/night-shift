@@ -7,7 +7,7 @@ import { findRules, issueCount, severitiesOf, splitPath, titleOfRule } from "../
 import { needsYouCount, resultLine } from "../src/lib/outcomes.ts";
 import { activity, countTries, ruleBars } from "../src/lib/overview.ts";
 import { bannerOf, inPrint, mergingStoppedAt, progressOf } from "../src/lib/paper.ts";
-import { address, readRoute } from "../src/lib/route.ts";
+import { address, dataAddress, readRoute } from "../src/lib/route.ts";
 import { readSettings } from "../src/lib/settings.ts";
 import {
   endingOf,
@@ -317,4 +317,12 @@ test("the chart of the night counts issues when their last step ends", () => {
     { at: 5, fixed: 1, ready: 0 },
     { at: 9, fixed: 1, ready: 2 },
   ]);
+});
+
+test("the data comes from the server, or from a file in a saved copy", () => {
+  assert.equal(dataAddress("runs", {}, false), "api/runs?");
+  assert.equal(dataAddress("runs", { run: "a" }, true), "api/runs/a.json");
+  const params = { run: "a", job: "b/..", try: "2" };
+  assert.equal(dataAddress("reasoning", params, false), "api/reasoning?run=a&job=b%2F..&try=2");
+  assert.equal(dataAddress("reasoning", params, true), "api/reasoning/a/b%2F../2.json");
 });
