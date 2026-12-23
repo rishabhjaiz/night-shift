@@ -17,6 +17,16 @@
   border: 1px dashed var(--work);
   background: none;
 }
+.night > li[data-kind="skipped"] {
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--soft);
+}
+.night summary {
+  cursor: pointer;
+}
+.night details :is(p, ul) {
+  margin-top: 12px;
+}
 .night > li > time,
 .break {
   color: var(--soft);

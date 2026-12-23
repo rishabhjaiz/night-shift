@@ -227,6 +227,7 @@ Haiku 5.5 costs more for longer prompts, so refuse Haiku prompts over 100,000 to
 | `ready` | PR open and green, waiting for you |
 | `split` | Failed for several files together. Each file is tried alone |
 | `needs-you` | Failed after 2 repair tries with a single file, left alone by the Planner, or still open after the merge |
+| `has-pr` | Left out, because a pull request of an earlier night is still open. Shown apart and in short, never as `needs-you` |
 | `merged` | Merged, but SonarQube has not scanned `main` yet. Looked at again at the end of the night |
 | `fixed` | Only with `--one`: passed all local checks, nothing pushed |
 | `error` | The crew itself failed, with the reason |

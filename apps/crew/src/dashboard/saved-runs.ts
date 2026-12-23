@@ -9,7 +9,7 @@ import type {
 } from "@nocturnal-workers/contract";
 import type { Config } from "../config/config.ts";
 import { configText } from "../config/print.ts";
-import type { JobRecord, NightState } from "../domain/night.ts";
+import { type JobRecord, type NightState, outcomeOf } from "../domain/night.ts";
 import { createRedactor } from "../platform/redact.ts";
 import { readJson } from "../storage/files.ts";
 import { readEvents } from "../storage/run-log.ts";
@@ -30,9 +30,9 @@ function isRunning(dir: string): boolean {
 type SavedJob = Omit<JobRecord, "paths"> & { paths?: string[]; path?: string };
 
 const publicJob = (saved: SavedJob): RunJob => {
-  const { id, rule, severity, issues, outcome, why, tries, pr } = saved;
+  const { id, rule, severity, issues, why, tries, pr } = saved;
   const paths = saved.paths ?? [saved.path ?? ""];
-  return { id, paths, rule, severity, issues, outcome, why, tries, pr };
+  return { id, paths, rule, severity, issues, outcome: outcomeOf(saved), why, tries, pr };
 };
 
 const FIXED = new Set<RunJob["outcome"]>(["closed", "merged", "fixed"]);
@@ -138,6 +138,8 @@ export class SavedRuns {
       const run = this.get(name);
       // Within a night the last one counts: a job that was split comes again.
       for (const { issues, outcome, pr } of run?.details.jobs.toReversed() ?? []) {
+        // The night that opened the pull request says more.
+        if (outcome === "has-pr") continue;
         const result = { run: name, running: run?.summary.endedAt === null, outcome, pr };
         for (const key of issues) if (!results.has(key)) results.set(key, result);
       }

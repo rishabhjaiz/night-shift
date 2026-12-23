@@ -127,6 +127,7 @@ export function endingOf({ outcome, tries, pr }: RunJob): string | null {
     ready: `${fixed}. ${pr ? `Pull request ${pr.number}` : "It"} waits for you to merge it.`,
     fixed: `${fixed}. No pull request was opened.`,
     "needs-you": tries > 0 ? `Not solved after ${count(tries, "try", "tries")}.` : "Not tried.",
+    "has-pr": "A pull request of an earlier night is still open.",
     split: "This did not work for all files together, so each one is tried alone.",
     error: "Something broke while the crew worked on it.",
   };
@@ -155,7 +156,7 @@ export function headline(
 /** What someone should know before reading on. */
 export function opening({ summary, details }: Run): string {
   const { repo, startedAt, endedAt } = summary;
-  const { stopReason, open, tirionRuns, segments } = details;
+  const { stopReason, open, tirionRuns, segments, jobs } = details;
   const start = `${day(startedAt)}, ${clock(startedAt)}`;
   const sentences = [
     endedAt === null
@@ -169,6 +170,12 @@ export function opening({ summary, details }: Run): string {
   if (tirionRuns > 0) {
     const back = sentBack > 0 ? `, and ${sentBack} did not get through` : "";
     sentences.push(`Tirion made ${count(tirionRuns, "try", "tries")}${back}.`);
+  }
+  const skipped = jobs.filter(({ outcome }) => outcome === "has-pr").length;
+  if (skipped > 0) {
+    sentences.push(
+      `It left out ${count(skipped, "batch", "batches")}, because earlier pull requests for them are still open.`,
+    );
   }
   if (stopReason) sentences.push(`The crew stopped because ${stopReason}.`);
   else if (endedAt !== null) sentences.push("The run was cut off before its end.");

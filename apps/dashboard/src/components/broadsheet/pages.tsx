@@ -14,6 +14,7 @@ import { capitalize, clock, count, duration, longDate, shorten, usd } from "../.
 import { sonarIssue } from "../../lib/links.ts";
 import {
   bannerOf,
+  hasPr,
   inPrint,
   isDone,
   isReady,
@@ -115,6 +116,8 @@ function Front({ run, plan }: Readonly<{ run: Run; plan: Sheet[] }>) {
     ["Ready to merge", issuesIn(jobs.filter(isReady))],
     ["Left for you", issuesIn(jobs.filter(needsYou))],
   ];
+  const skipped = issuesIn(jobs.filter(hasPr));
+  if (skipped > 0) figures.push(["In earlier pull requests", skipped]);
   const inside = plan.flatMap((sheet, place) =>
     place > 0 && !("part" in sheet && sheet.part > 1) ? [{ kind: sheet.kind, place }] : [],
   );

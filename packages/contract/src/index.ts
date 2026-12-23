@@ -3,8 +3,10 @@
  * crew ends up in the browser. The server's answers are checked against these when it compiles.
  */
 
-/** `split`: a job with several files failed, and each file got a job of its own. */
-export type Outcome = "closed" | "merged" | "ready" | "fixed" | "needs-you" | "split" | "error";
+/** `split`: a job with several files failed, and each file got a job of its own.
+ * `has-pr`: left out, because a pull request of an earlier night is still open. */
+export type Outcome =
+  "closed" | "merged" | "ready" | "fixed" | "needs-you" | "has-pr" | "split" | "error";
 
 /** Who can be at work. Each has its own row in the timeline. */
 export type Lane = "planner" | "tirion" | "checks" | "reviewer" | "skeptic" | "gate";
