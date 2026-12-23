@@ -35,3 +35,10 @@ export const paperAddress = (name: string, page = 1): string => `#paper/${name}/
 
 export const address = (tab: Tab, item?: string): string =>
   item === undefined ? `#${tab}` : `#${tab}/${encodeURIComponent(item)}`;
+
+/** Where the page finds its data: a question to the server, or a file in a saved copy. */
+export function dataAddress(name: string, params: Record<string, string>, saved: boolean): string {
+  if (saved)
+    return `api/${[name, ...Object.values(params)].map(encodeURIComponent).join("/")}.json`;
+  return `api/${name}?${new URLSearchParams(params)}`;
+}

@@ -276,6 +276,7 @@ A Vite + React + TypeScript app in `apps/dashboard`. The crew serves the built a
 - An entry says what was wrong and how it ended. Opened, it shows the code change, Tirion's reasons, and what each agent said
 - Below the story: the limits and how much of them was used, the settings, and the full log
 - Runs next to the night on `localhost`, or later with `npm run dashboard`. Read only
+- `npm run site` writes the dashboard and all its data as plain files, for GitHub Pages. Everybody can read it, so it only has nights that `npm run runs:add` checked and git knows, and all text goes through the redactor again. It never updates by itself
 - Optional `screenshots` section in `tonight.yml`: a picture every `every` minutes or hours in `runs/<run>/screenshots/`
 
 ## Starting from scratch

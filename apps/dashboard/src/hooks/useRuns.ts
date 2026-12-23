@@ -1,6 +1,6 @@
 import type { RunsAnswer } from "@nocturnal-workers/contract";
 import { useEffect, useRef, useState } from "react";
-import { embeddedRuns, fetchRuns } from "../api/client.ts";
+import { embeddedRuns, fetchRuns, isSavedCopy } from "../api/client.ts";
 
 const EVERY_MS = 3000;
 
@@ -30,7 +30,7 @@ export function useRuns(picked: string | null): { answer: RunsAnswer | null; fai
       }
     };
     void load();
-    const timer = setInterval(load, EVERY_MS);
+    const timer = isSavedCopy() ? undefined : setInterval(load, EVERY_MS);
     return () => {
       clearInterval(timer);
       stop.abort();

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -7,6 +7,7 @@ import type { IssuesAnswer, JobResult, Run } from "@nocturnal-workers/contract";
 import { IssueBoard, type LoadIssues } from "../src/dashboard/open-issues.ts";
 import { SavedRuns } from "../src/dashboard/saved-runs.ts";
 import { startDashboard } from "../src/dashboard/server.ts";
+import { writeSite } from "../src/dashboard/site.ts";
 import { jobsFromEvents, workSegments } from "../src/dashboard/timeline.ts";
 import { makeJobs } from "../src/domain/job.ts";
 import { makeRepo, tempDir } from "./helpers.ts";
@@ -203,4 +204,45 @@ test("a run from before batches still shows its file, and results are found by i
   const runs = new SavedRuns(root);
   assert.deepEqual(runs.get("run")?.details.jobs[1]?.paths, ["src/a.js"]);
   assert.equal(runs.results().get("k1")?.outcome, "closed");
+});
+
+test("the site has the same answers as files, only of the nights it may show", async (t) => {
+  const root = tempDir(t);
+  const { baseUrl } = await startWorld(t);
+  const runs = join(root, "runs");
+  const models = fakeModels();
+  const options = { baseUrl, runDir: join(runs, "night"), origin: makeRepo(root), models };
+  const state = await makeNight(options).work();
+  cpSync(join(runs, "night"), join(runs, "private"), { recursive: true });
+  const secret = `ghp_${"a1".repeat(18)}`;
+  const id = state.jobs[1]?.id ?? "";
+  writeFileSync(join(runs, "night/jobs", id, "try-1/reasoning.json"), JSON.stringify([secret]));
+
+  const pageDir = join(root, "page");
+  mkdirSync(pageDir);
+  writeFileSync(join(pageDir, "index.html"), "<head><!--saved-copy--></head><!--data-->");
+  writeFileSync(join(pageDir, "app.js"), "run()");
+  const out = join(root, "site");
+  mkdirSync(out);
+  writeFileSync(join(out, "old.js"), "from the last time");
+  const issues = async () => {
+    const all = state.jobs.flatMap((job) =>
+      job.issues.map((key) => ({ key, line: 1, message: "m", severity: "HIGH" as const })),
+    );
+    const jobs = makeJobs(all.map((issue) => ({ ...issue, path: "src/a.js", rule: "js:S1" })));
+    return { project: "me_app", total: all.length, skipped: 0, jobs, names: new Map() };
+  };
+  const site = { root: runs, names: ["night"], out, issues, pageDir };
+  assert.deepEqual(await writeSite(site), ["night"]);
+
+  const read = (path: string) => readFileSync(join(out, path), "utf8");
+  assert.match(read("index.html"), /Content-Security-Policy.*name="saved-copy".*id="data"/s);
+  assert.equal(read("app.js"), "run()");
+  assert.ok(!existsSync(join(out, "old.js")));
+  const { run } = JSON.parse(read("api/runs/night.json")) as { run: Run };
+  assert.equal(run.details.jobs.length, state.jobs.length);
+  assert.ok(!existsSync(join(out, "api/runs/private.json")));
+  assert.match(read(`api/reasoning/night/${id}/1.json`), /\[removed\]/);
+  const { list } = JSON.parse(read("api/issues.json")) as IssuesAnswer;
+  assert.ok(list?.rules.every(({ files }) => files.every(({ last }) => last?.run === "night")));
 });

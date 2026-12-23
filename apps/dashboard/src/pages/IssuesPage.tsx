@@ -1,7 +1,7 @@
 import type { IssuesAnswer } from "@nocturnal-workers/contract";
 import { RuleGroup } from "../components/issues/RuleGroup.tsx";
 import { Note, Page, Problem } from "../components/ui/Page.tsx";
-import { capitalize, clock, count } from "../lib/format.ts";
+import { capitalize, clock, count, shortDay } from "../lib/format.ts";
 import { type Filter, findRules, issueCount, severitiesOf } from "../lib/issues.ts";
 
 type Props = Readonly<{
@@ -71,7 +71,7 @@ export function IssuesPage({ answer, open, filter, onFilter }: Props) {
       ))}
       <Note>
         {found.length === 0 && (rules.length === 0 ? "No open issues. " : "Nothing found. ")}
-        {`Read from SonarQube at ${clock(readAt)} with the filters in tonight.yml${left}.`}
+        {`Read from SonarQube on ${shortDay(readAt)} at ${clock(readAt)} with the filters in tonight.yml${left}.`}
       </Note>
     </Page>
   );

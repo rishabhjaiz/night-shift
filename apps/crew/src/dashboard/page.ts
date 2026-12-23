@@ -14,7 +14,13 @@ const TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
 };
+export const BUILT_PAGE = join(import.meta.dirname, "../../../dashboard/dist");
 const DATA_PLACE = "<!--data-->";
+const SAVED_COPY_PLACE = "<!--saved-copy-->";
+
+/** The page may only load what comes from its own address, and talk to nobody else. */
+export const POLICY =
+  "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'";
 
 /** The dashboard app as `npm run build` made it. Read once: a new build needs a new start. */
 export class Page {
@@ -40,5 +46,12 @@ export class Page {
     const json = JSON.stringify(data).replaceAll("<", "\\u003c");
     const script = `<script type="application/json" id="data">${json}</script>`;
     return this.html.replace(DATA_PLACE, () => script);
+  }
+
+  /** For a place without this server: the page then reads files, and brings its policy along. */
+  renderSavedCopy(data: RunsAnswer): string {
+    if (!this.html.includes(SAVED_COPY_PLACE)) throw new Error("The built page is too old");
+    const mark = `<meta http-equiv="Content-Security-Policy" content="${POLICY}" /><meta name="saved-copy" />`;
+    return this.render(data).replace(SAVED_COPY_PLACE, () => mark);
   }
 }

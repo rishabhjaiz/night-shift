@@ -8,6 +8,7 @@ const USAGE = `Usage: npm run crew -- [option] [--config tonight.yml]
   --preview      Show the issues and jobs that match your filters. Changes nothing.
   --one          Fix one job on this computer. Pushes nothing.
   --dashboard    Show open issues, saved nights and morning briefs in your browser.
+  --site         Write the dashboard as plain files to dist/site, for any web server.
   --add-runs     Check finished nights for secrets, and get them ready for a git commit.
   --slack-test   Send one test message to your Slack channel.
   --slack-bot    Answer /crew commands in your Slack channel, until you stop it.`;
@@ -21,6 +22,7 @@ export function readArgs() {
         one: flag,
         resume: flag,
         dashboard: flag,
+        site: flag,
         "add-runs": flag,
         "slack-test": flag,
         "slack-bot": flag,

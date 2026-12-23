@@ -1,6 +1,6 @@
 import type { IssuesAnswer } from "@nocturnal-workers/contract";
 import { useEffect, useState } from "react";
-import { fetchIssues } from "../api/client.ts";
+import { fetchIssues, isSavedCopy } from "../api/client.ts";
 
 const EVERY_MS = 60_000;
 const NO_ANSWER = "The dashboard does not answer. Is it still running?";
@@ -18,7 +18,7 @@ export function useIssues(): IssuesAnswer | null {
           setAnswer((last) => ({ list: last?.list ?? null, problem: NO_ANSWER }));
         });
     void load();
-    const timer = setInterval(load, EVERY_MS);
+    const timer = isSavedCopy() ? undefined : setInterval(load, EVERY_MS);
     return () => {
       clearInterval(timer);
       stop.abort();

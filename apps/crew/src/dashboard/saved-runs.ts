@@ -97,8 +97,11 @@ export class SavedRuns {
   private readonly root: string;
   private readonly ended = new Map<string, Run>();
 
-  constructor(root: string) {
+  private readonly shown: (name: string) => boolean;
+
+  constructor(root: string, shown: (name: string) => boolean = () => true) {
     this.root = root;
+    this.shown = shown;
   }
 
   names(): string[] {
@@ -106,6 +109,7 @@ export class SavedRuns {
     return readdirSync(this.root, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
+      .filter(this.shown)
       .sort()
       .reverse()
       .slice(0, MAX_RUNS);

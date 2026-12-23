@@ -15,6 +15,7 @@
     "slack:test": "npm run --silent crew -- --slack-test",
     "slack:bot": "npm run --silent crew -- --slack-bot",
     "dashboard": "npm run --silent build && npm run --silent crew -- --dashboard",
+    "site": "npm run --silent build && npm run --silent crew -- --site",
     "dashboard:dev": "npm run --silent dev --workspace apps/dashboard",
     "plug-test": "node apps/crew/test/plug/main.ts",
     "plug-test:real": "node apps/crew/test/plug/real.ts",

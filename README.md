@@ -18,6 +18,8 @@ A night shift for technical debt. You choose which [SonarQube](https://sonarclou
 
 | What | Where |
 |---|---|
+| The dashboard, with the saved nights | [rishabhjaiz.github.io/night-shift](https://rishabhjaiz.github.io/night-shift/) |
+| The 7-hour night as a newspaper | [The Nocturnal Times](https://rishabhjaiz.github.io/night-shift/#paper/2026-12-22T23-58-49-595Z/1) |
 | Quality gate of this project | [SonarQube Cloud: night-shift](https://sonarcloud.io/project/overview?id=rishabhjaiz_night-shift) |
 | The repo the crew works on | [rishabhjaiz/ghostfolio](https://github.com/rishabhjaiz/ghostfolio), a fork of [ghostfolio/ghostfolio](https://github.com/ghostfolio/ghostfolio) |
 | Its open issues | [SonarQube Cloud: ghostfolio](https://sonarcloud.io/project/issues?id=rishabhjaiz_ghostfolio&resolved=false) |
@@ -128,6 +130,7 @@ To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack
 | `npm run plug-test` | Kills the crew at nine places in pretended nights. Needs no keys |
 | `npm run plug-test:real` | Kills it five times during one real job on this computer. Pushes nothing |
 | `npm run dashboard` | Shows the open SonarQube issues, your saved runs and the morning briefs in your browser |
+| `npm run site` | Writes the dashboard as plain files to `dist/site`, for any web server |
 | `npm run runs:add` | Checks finished nights for keys and private paths, and stages them for a git commit |
 
 ### Dashboard
@@ -135,6 +138,10 @@ To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack
 The dashboard has four pages: **Dashboard** shows the last night and the open issues at a glance, **Issues** groups what SonarQube finds by rule and says how the crew's last try went, **Runs** shows each night step by step, and **Morning brief** sums a night up as the front page of a newspaper. **Read the full paper** there opens the whole night as a newspaper on a desk: unfold it, then turn its pages with a click, the arrow keys or by pulling the edge. Issues and runs also work while a night is running.
 
 While the crew works, its dashboard is on `http://127.0.0.1:4310`. With a `screenshots` section in `tonight.yml`, a picture of it is saved at a fixed interval, if Chrome is installed.
+
+### On the web
+
+The [dashboard on GitHub Pages](https://rishabhjaiz.github.io/night-shift/) is a saved copy without a server. It has the nights that are in this repo, and SonarQube's open issues from the moment it was made. It does not update by itself: `npm run site` makes a new one in `dist/site`, and the branch `gh-pages` holds the files that are online. It is made on your computer, so your keys never go to GitHub.
 
 ### Slack commands
 
