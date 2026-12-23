@@ -52,7 +52,7 @@ export function HomePage({ answer, issues, failed }: Props) {
       </div>
       {answer && !run && (
         <Note>
-          No runs yet. Start one with <code>npm run crew</code>.
+          No runs yet. Start one with <code>npm start</code>.
         </Note>
       )}
     </Page>

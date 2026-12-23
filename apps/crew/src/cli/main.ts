@@ -10,6 +10,7 @@ import { summaryMessage } from "../reporting/slack-messages.ts";
 import { addRuns, sharedRuns } from "./add-runs.ts";
 import { readArgs } from "./args.ts";
 import { slackClient, sonarClient } from "./credentials.ts";
+import { endWithParent } from "./helper.ts";
 import { runNight } from "./night.ts";
 import { openIssues } from "./open-issues.ts";
 import { previewText } from "./preview.ts";
@@ -23,7 +24,7 @@ const SITE = "dist/site";
 let nightStarted = false;
 
 async function main(): Promise<void> {
-  const { mode, config: configFile } = readArgs();
+  const { mode, config: configFile, useSlack } = readArgs();
   if (mode === "preview") {
     const config = loadConfig(configFile);
     const sonar = sonarClient();
@@ -36,8 +37,10 @@ async function main(): Promise<void> {
     // The report of the last night shows how it will look.
     await slack.post(last?.words ? summaryMessage(last, last.words) : hello);
     console.log("Sent. Look at your channel.");
-  } else if (mode === "slack-bot") await runSlackBot(configFile);
-  else if (mode === "dashboard") {
+  } else if (mode === "slack-bot") {
+    endWithParent();
+    await runSlackBot(configFile);
+  } else if (mode === "dashboard") {
     const run = findRun(() => true);
     const { url } = await startDashboard({
       root: RUNS,
@@ -57,7 +60,7 @@ async function main(): Promise<void> {
     console.log(`Checked and ready to commit:\n${names.join("\n")}`);
   } else {
     nightStarted = true;
-    await runNight(mode, configFile);
+    await runNight(mode, configFile, useSlack);
   }
 }
 
@@ -72,7 +75,6 @@ try {
   await main();
 } catch (error) {
   console.error(createRedactor()((error as Error).message));
-  if (nightStarted && !(error instanceof ConfigError))
-    console.error("Go on with: npm run crew -- --resume");
+  if (nightStarted && !(error instanceof ConfigError)) console.error("Go on with: npm run resume");
   process.exitCode = error instanceof ConfigError ? 2 : 1;
 }

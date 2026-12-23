@@ -44,7 +44,7 @@ export function statusAnswer(
   if (!state) return { text: "There has been no night yet." };
   const { startedAt, endedAt, stopReason } = state;
   const current = running ? state.jobs.find((job) => job.outcome === null) : undefined;
-  let title = `*Stopped before it finished*, started at ${clock(startedAt)}. Go on with \`npm run crew -- --resume\``;
+  let title = `*Stopped before it finished*, started at ${clock(startedAt)}. Go on with \`npm run resume\``;
   if (endedAt !== null) {
     title = `*The last night is done*, ${clock(startedAt)} to ${clock(endedAt)}. Why it stopped: ${escapeSlack(stopReason ?? "unknown")}`;
   } else if (running) {
