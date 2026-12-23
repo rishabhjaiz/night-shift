@@ -1,0 +1,6 @@
+{
+  "changed": "Replaced `it.only(` with `it(` at all 9 flagged lines in the 5 spec files: valuable line 55; baln-buy-and-buy line 53; baln-buy-and-sell line 54; baln-buy lines 53, 171, 198 and 225; baln-sell-and-buy-on-same-day lines 109 and 209. The diff is 9 lines added and 9 removed. Test names, setup, fake system times, test data and expected values are unchanged.",
+  "why": "Removing `.only` removes the cause the rule reports. A search of the five files for `it`, `test` and `describe` calls showed that every test in them was marked `.only`. So no test was being skipped, and the same tests should run as before.",
+  "considered": "I looked for other tests that `.only` had been hiding, and for other `.only`, `.skip`, `xit` or `fit` calls in these five files. There were none, so nothing else needed changing. I did not look for `.only` in other spec files, because they are out of scope.",
+  "unsure": "I did not run the five spec files: the brief asks for it, but the limits forbid running tests and the dependencies are not installed, so the crew needs to run them. The brief also says 10 changes in all, but it names only 9 lines, the SonarQube data lists the same 9, and the files contained exactly 9 `it.only(` calls. I take the 10 to be a miscount."
+}

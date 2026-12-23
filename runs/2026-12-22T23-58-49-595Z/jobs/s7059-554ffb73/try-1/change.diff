@@ -1,0 +1,22 @@
+diff --git a/apps/api/src/app/app.controller.ts b/apps/api/src/app/app.controller.ts
+index 2843739..f8b8c43 100644
+--- a/apps/api/src/app/app.controller.ts
++++ b/apps/api/src/app/app.controller.ts
+@@ -1,12 +1,14 @@
+ import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+ 
+-import { Controller } from '@nestjs/common';
++import { Controller, OnModuleInit } from '@nestjs/common';
+ 
+ @Controller()
+-export class AppController {
++export class AppController implements OnModuleInit {
+   public constructor(
+     private readonly exchangeRateDataService: ExchangeRateDataService
+-  ) {
++  ) {}
++
++  public onModuleInit() {
+     this.initialize();
+   }
+ 

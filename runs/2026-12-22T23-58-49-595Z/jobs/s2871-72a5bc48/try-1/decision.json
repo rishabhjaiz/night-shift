@@ -1,0 +1,6 @@
+{
+  "changed": "In apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts, `prepareCurrencies()` now passes an explicit compare function to `sort`: it returns -1 if a < b, 1 if a > b, otherwise 0, using plain `if` statements. The chain is split over several lines, and a two-line comment explains the ordering. Deduplication and filtering are unchanged.",
+  "why": "For strings, `<` and `>` compare UTF-16 code units, which is the order the default `sort()` uses, so the returned list stays the same and GBP still comes before GBp. A `node -e` check on nine sample codes, including GBP/GBp and ZAR/ZAc, gave the same order as the default sort.",
+  "considered": "`localeCompare`, which the Sonar message suggests, was not used because the brief rules it out: it can reorder codes that differ only in case. Nested ternaries were avoided, also as the brief asks. A shared helper was not added because only this one call needed fixing.",
+  "unsure": "The tests, lint, type check, build and SonarQube scan were not run, as instructed. The Sonar message specifically mentions `String.localeCompare`; I expect any explicit compare function to satisfy the rule, but could not confirm that here."
+}

@@ -1,0 +1,24 @@
+diff --git a/apps/api/src/services/user/user.service.ts b/apps/api/src/services/user/user.service.ts
+index a86c785..f7c36c8 100644
+--- a/apps/api/src/services/user/user.service.ts
++++ b/apps/api/src/services/user/user.service.ts
+@@ -583,7 +583,18 @@ export class UserService {
+         .localeCompare((b.name ?? '').toLowerCase());
+     });
+ 
+-    user.permissions = currentPermissions.sort();
++    // Sort by code units (not by locale) to keep uppercase before lowercase
++    user.permissions = currentPermissions.sort((a, b) => {
++      if (a < b) {
++        return -1;
++      }
++
++      if (a > b) {
++        return 1;
++      }
++
++      return 0;
++    });
+ 
+     return user;
+   }

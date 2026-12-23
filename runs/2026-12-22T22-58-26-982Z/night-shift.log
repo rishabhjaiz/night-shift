@@ -1,0 +1,30 @@
+2026-12-23 04:28:28 sonar     130 open issues match, in 46 batches
+2026-12-23 04:28:32 crew      Copied rishabhjaiz/ghostfolio at b6d6aca7ad
+2026-12-23 04:35:47 checks    Tests and lint pass on the untouched code
+2026-12-23 04:35:53 planner   apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  picked: Five components define `ngOnInit` without declaring `OnInit`. Adding the interface is a type-only change that fixes all five findings with no runtime effect.
+2026-12-23 04:35:54 tirion    apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  try 1 started
+2026-12-23 04:36:19 tirion    apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  try 1 finished in 25s
+2026-12-23 04:41:15 checks    apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  tests, lint and limits passed
+2026-12-23 04:41:17 reviewer  apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  approved: Each of the five components adds OnInit to its implements clause and to the @angular/core import, matching the brief and the rule without touching method bodies, constructors or other members. The change is the same in every file and the import ordering is kept.
+2026-12-23 04:41:20 skeptic   apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  found no case that breaks it
+2026-12-23 04:41:27 crew      apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  opened draft pull request 4
+2026-12-23 04:47:26 sonar     apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  CI passed, quality gate passed
+2026-12-23 04:47:29 crew      apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  merged pull request 4
+2026-12-23 04:49:06 sonar     apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  5 issues closed on main
+2026-12-23 04:49:06 crew      apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts and 4 more files S7655  closed: Five components define `ngOnInit` without declaring `OnInit`. Adding the interface is a type-only change that fixes all five findings with no runtime effect.
+2026-12-23 04:49:10 crew      Copied rishabhjaiz/ghostfolio at 3853d70cbc
+2026-12-23 04:51:40 planner   apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  picked: The component defines ngOnInit without declaring OnInit. Adding the interface is a type-only change that removes the issue without changing runtime behaviour.
+2026-12-23 04:51:40 tirion    apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  try 1 started
+2026-12-23 04:51:55 tirion    apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  try 1 finished in 14s
+2026-12-23 04:56:51 checks    apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  tests, lint and limits passed
+2026-12-23 04:56:52 reviewer  apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  approved: The change adds OnInit to the existing @angular/core import and to the implements clause, which resolves S7655 by declaring the lifecycle interface without touching ngOnInit's body, template, or services. The diff is limited to the brief's scope, with no unrelated edits.
+2026-12-23 04:56:54 skeptic   apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  found no case that breaks it
+2026-12-23 04:57:00 crew      apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  opened draft pull request 5
+2026-12-23 05:04:48 sonar     apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  CI passed, quality gate passed
+2026-12-23 05:04:53 crew      apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  merged pull request 5
+2026-12-23 05:06:46 sonar     apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  1 issues closed on main
+2026-12-23 05:06:46 crew      apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts S7655  closed: The component defines ngOnInit without declaring OnInit. Adding the interface is a type-only change that removes the issue without changing runtime behaviour.
+2026-12-23 05:06:46 crew      Stopping: the time is up
+2026-12-23 05:06:49 reporter  Plain report instead: the Reporter used a number that isn't in the facts
+2026-12-23 05:06:49 reporter  Closed 2 Ready for you 0 Needs you 0.
+2026-12-23 05:06:50 crew      The night is over: the time is up

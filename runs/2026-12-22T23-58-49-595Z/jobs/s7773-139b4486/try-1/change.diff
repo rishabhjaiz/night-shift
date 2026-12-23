@@ -1,0 +1,43 @@
+diff --git a/libs/common/src/lib/helper.ts b/libs/common/src/lib/helper.ts
+index 0b3a4f9..01ecbdc 100644
+--- a/libs/common/src/lib/helper.ts
++++ b/libs/common/src/lib/helper.ts
+@@ -601,9 +601,9 @@ export function getUtc(aDateString: string) {
+ 
+   return new Date(
+     Date.UTC(
+-      parseInt(yearString, 10),
+-      parseInt(monthString, 10) - 1,
+-      parseInt(dayString, 10)
++      Number.parseInt(yearString, 10),
++      Number.parseInt(monthString, 10) - 1,
++      Number.parseInt(dayString, 10)
+     )
+   );
+ }
+diff --git a/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts b/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts
+index d120597..95ad4dc 100644
+--- a/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts
++++ b/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts
+@@ -164,7 +164,7 @@ export class GfHistoricalMarketDataEditorComponent
+     this.marketDataByMonth = {};
+ 
+     for (const marketDataItem of marketDataItems) {
+-      const currentDay = parseInt(format(marketDataItem.date, 'd'), 10);
++      const currentDay = Number.parseInt(format(marketDataItem.date, 'd'), 10);
+       const key = format(marketDataItem.date, 'yyyy-MM');
+ 
+       if (!this.marketDataByMonth[key]) {
+diff --git a/libs/ui/src/lib/line-chart/line-chart.component.ts b/libs/ui/src/lib/line-chart/line-chart.component.ts
+index 2d1316b..b4a6114 100644
+--- a/libs/ui/src/lib/line-chart/line-chart.component.ts
++++ b/libs/ui/src/lib/line-chart/line-chart.component.ts
+@@ -295,7 +295,7 @@ export class GfLineChartComponent
+       },
+       duration: delayBetweenPoints,
+       easing: 'linear',
+-      from: NaN,
++      from: Number.NaN,
+       type: 'number'
+     };
+   }

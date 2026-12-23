@@ -1,0 +1,13 @@
+diff --git a/libs/ui/src/lib/tags-selector/tags-selector.component.html b/libs/ui/src/lib/tags-selector/tags-selector.component.html
+index 6e60ecf..70df000 100644
+--- a/libs/ui/src/lib/tags-selector/tags-selector.component.html
++++ b/libs/ui/src/lib/tags-selector/tags-selector.component.html
+@@ -39,6 +39,8 @@
+           }
+           <input
+             #tagInput
++            aria-label="Tags"
++            i18n-aria-label
+             [formControl]="tagInputControl"
+             [matAutocomplete]="autocompleteTags"
+             [matChipInputFor]="tagsChipList"

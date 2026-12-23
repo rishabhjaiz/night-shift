@@ -1,0 +1,93 @@
+diff --git a/apps/api/src/services/user/user.service.ts b/apps/api/src/services/user/user.service.ts
+index a86c785..ea79e82 100644
+--- a/apps/api/src/services/user/user.service.ts
++++ b/apps/api/src/services/user/user.service.ts
+@@ -605,15 +605,13 @@ export class UserService {
+     });
+   }
+ 
+-  public async createUser(
+-    {
+-      data,
+-      languageCode
+-    }: {
+-      data: Prisma.UserCreateInput;
+-      languageCode?: string;
+-    } = { data: {} }
+-  ): Promise<User> {
++  public async createUser({
++    data = {},
++    languageCode
++  }: {
++    data?: Prisma.UserCreateInput;
++    languageCode?: string;
++  } = {}): Promise<User> {
+     data.provider ??= 'ANONYMOUS';
+ 
+     if (!data.role) {
+diff --git a/apps/client/src/app/components/admin-market-data/admin-market-data.component.ts b/apps/client/src/app/components/admin-market-data/admin-market-data.component.ts
+index e1a17fd..c8f6e12 100644
+--- a/apps/client/src/app/components/admin-market-data/admin-market-data.component.ts
++++ b/apps/client/src/app/components/admin-market-data/admin-market-data.component.ts
+@@ -326,17 +326,15 @@ export class GfAdminMarketDataComponent implements AfterViewInit, OnInit {
+     );
+   }
+ 
+-  private loadData(
+-    {
+-      pageIndex,
+-      sortColumn,
+-      sortDirection
+-    }: {
+-      pageIndex: number;
+-      sortColumn?: string;
+-      sortDirection?: SortDirection;
+-    } = { pageIndex: 0 }
+-  ) {
++  private loadData({
++    pageIndex = 0,
++    sortColumn,
++    sortDirection
++  }: {
++    pageIndex?: number;
++    sortColumn?: string;
++    sortDirection?: SortDirection;
++  } = {}) {
+     this.isLoading = true;
+ 
+     this.pageSize =
+diff --git a/apps/client/src/app/pages/portfolio/activities/activities-page.component.ts b/apps/client/src/app/pages/portfolio/activities/activities-page.component.ts
+index 2c442f0..c4444ac 100644
+--- a/apps/client/src/app/pages/portfolio/activities/activities-page.component.ts
++++ b/apps/client/src/app/pages/portfolio/activities/activities-page.component.ts
+@@ -235,7 +235,7 @@ export class GfActivitiesPageComponent implements OnInit {
+     dialogRef
+       .afterClosed()
+       .pipe(takeUntilDestroyed(this.destroyRef))
+-      .subscribe(({ withRefresh } = { withRefresh: false }) => {
++      .subscribe(({ withRefresh = false }: { withRefresh?: boolean } = {}) => {
+         if (withRefresh) {
+           this.userService
+             .get(true)
+@@ -268,7 +268,7 @@ export class GfActivitiesPageComponent implements OnInit {
+     dialogRef
+       .afterClosed()
+       .pipe(takeUntilDestroyed(this.destroyRef))
+-      .subscribe(({ withRefresh } = { withRefresh: false }) => {
++      .subscribe(({ withRefresh = false }: { withRefresh?: boolean } = {}) => {
+         if (withRefresh) {
+           this.userService
+             .get(true)
+diff --git a/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts b/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts
+index d120597..cb0d1e5 100644
+--- a/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts
++++ b/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts
+@@ -250,7 +250,7 @@ export class GfHistoricalMarketDataEditorComponent
+     dialogRef
+       .afterClosed()
+       .pipe(takeUntilDestroyed(this.destroyRef))
+-      .subscribe(({ withRefresh } = { withRefresh: false }) => {
++      .subscribe(({ withRefresh = false }: { withRefresh?: boolean } = {}) => {
+         this.marketDataChanged.emit(withRefresh);
+       });
+   }

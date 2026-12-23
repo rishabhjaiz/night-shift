@@ -1,0 +1,6 @@
+{
+  "changed": "In libs/ui/src/lib/world-map-chart/world-map-chart.component.ts, replaced `.map` with `.forEach` on the three `Object.keys(this.countries)` loops in `initialize()` (lines 55, 59 and 66). The callback bodies and everything else are unchanged.",
+  "why": "The loops run only for their side effects (adding to `sum` and updating each country value in place), and the arrays returned by `map` were thrown away. `forEach` states that intent and removes the cause of the issue. It is synchronous and visits the keys in the same order, so the sum is still complete before any percentage is calculated. `toFixed(2)` rounding, empty `countries` and a sum of zero behave as before.",
+  "considered": "Did not use `reduce` for the sum or `for...of` loops, because the brief asks for `forEach` with the callback bodies left as they are. Left the `Object.keys(...).reduce(...)` for `countryNames` alone, because its result is used and it was not reported.",
+  "unsure": "I did not run the tests, lint, type check or SonarQube, as the task instructed, so the fix is confirmed only by reading the code."
+}

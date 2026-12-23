@@ -1,0 +1,45 @@
+2026-12-23 02:15:08 sonar     133 open issues match, in 99 jobs
+2026-12-23 02:15:12 crew      Copied rishabhjaiz/ghostfolio at 5d7aee4d55
+2026-12-23 02:19:50 checks    Tests and lint pass on the untouched code
+2026-12-23 02:19:56 planner   apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  picked: The dialog has an ngOnInit method but Sonar reports that it does not declare OnInit (rated BLOCKER). Adding the interface only affects type checking, so the dialog behaves the same.
+2026-12-23 02:19:57 tirion    apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  try 1 started
+2026-12-23 02:20:17 tirion    apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  try 1 failed: A command needed an approval that nobody can give at night, such as deleting a file
+2026-12-23 02:20:17 tirion    apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  refused: A command needed an approval that nobody can give at night, such as deleting a file
+2026-12-23 02:20:17 tirion    apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  try 2 started
+2026-12-23 02:20:26 tirion    apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  try 2 finished in 9s
+2026-12-23 02:25:11 checks    apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  tests, lint and limits passed
+2026-12-23 02:25:13 reviewer  apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  approved: The diff adds OnInit to the existing Angular import and to the class's implements clause, which is exactly what the brief and rule S7655 ask for. ngOnInit's body and signature are untouched, and nothing else in the file changed.
+2026-12-23 02:25:15 skeptic   apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  found no case that breaks it
+2026-12-23 02:25:21 crew      apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  opened draft pull request 1
+2026-12-23 02:34:11 sonar     apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  CI passed, quality gate passed
+2026-12-23 02:34:15 crew      apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  merged pull request 1
+2026-12-23 02:39:26 sonar     apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  1 issues closed on main
+2026-12-23 02:39:26 crew      apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts S7655  closed: The dialog has an ngOnInit method but Sonar reports that it does not declare OnInit (rated BLOCKER). Adding the interface only affects type checking, so the dialog behaves the same.
+2026-12-23 02:39:29 crew      Copied rishabhjaiz/ghostfolio at d4364e08d0
+2026-12-23 02:41:59 planner   apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  picked: The component has an ngOnInit method but does not declare OnInit. Adding it clears this blocker finding and lets TypeScript check the method, with no change at runtime.
+2026-12-23 02:41:59 tirion    apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  try 1 started
+2026-12-23 02:42:17 tirion    apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  try 1 finished in 17s
+2026-12-23 02:46:53 checks    apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  tests, lint and limits passed
+2026-12-23 02:46:55 reviewer  apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  approved: The diff adds OnInit to the existing @angular/core import and to the class's implements clause, which resolves S7655 without touching ngOnInit's body or any other code. Nothing outside the brief's scope changed, and the file stays in its existing style.
+2026-12-23 02:46:57 skeptic   apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  found no case that breaks it
+2026-12-23 02:47:04 crew      apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  opened draft pull request 2
+2026-12-23 02:56:25 sonar     apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  CI passed, quality gate passed
+2026-12-23 02:56:29 crew      apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  merged pull request 2
+2026-12-23 03:01:40 sonar     apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  1 issues closed on main
+2026-12-23 03:01:40 crew      apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts S7655  closed: The component has an ngOnInit method but does not declare OnInit. Adding it clears this blocker finding and lets TypeScript check the method, with no change at runtime.
+2026-12-23 03:01:43 crew      Copied rishabhjaiz/ghostfolio at c329a39351
+2026-12-23 03:04:07 planner   apps/client/src/app/pages/demo/demo-page.component.ts S7655  picked: This is one of the BLOCKER findings, and the fix is very small: declare that the class implements OnInit. It only adds a type check and does not change what the page does.
+2026-12-23 03:04:08 tirion    apps/client/src/app/pages/demo/demo-page.component.ts S7655  try 1 started
+2026-12-23 03:04:24 tirion    apps/client/src/app/pages/demo/demo-page.component.ts S7655  try 1 finished in 16s
+2026-12-23 03:09:08 checks    apps/client/src/app/pages/demo/demo-page.component.ts S7655  tests, lint and limits passed
+2026-12-23 03:09:10 reviewer  apps/client/src/app/pages/demo/demo-page.component.ts S7655  approved: The change adds OnInit to the import and the implements list, which resolves S7655 for ngOnInit without touching the constructor or the method body. Behavior is unchanged and the diff contains nothing beyond the brief.
+2026-12-23 03:09:11 skeptic   apps/client/src/app/pages/demo/demo-page.component.ts S7655  found no case that breaks it
+2026-12-23 03:09:17 crew      apps/client/src/app/pages/demo/demo-page.component.ts S7655  opened draft pull request 3
+2026-12-23 03:17:07 sonar     apps/client/src/app/pages/demo/demo-page.component.ts S7655  CI passed, quality gate passed
+2026-12-23 03:17:11 crew      apps/client/src/app/pages/demo/demo-page.component.ts S7655  merged pull request 3
+2026-12-23 03:22:23 sonar     apps/client/src/app/pages/demo/demo-page.component.ts S7655  1 issues closed on main
+2026-12-23 03:22:23 crew      apps/client/src/app/pages/demo/demo-page.component.ts S7655  closed: This is one of the BLOCKER findings, and the fix is very small: declare that the class implements OnInit. It only adds a type check and does not change what the page does.
+2026-12-23 03:22:23 crew      Stopping: the time is up
+2026-12-23 03:22:26 reporter  Plain report instead: the Reporter used a number that isn't in the facts
+2026-12-23 03:22:26 reporter  Closed 3 Ready for you 0 Needs you 0.
+2026-12-23 03:22:26 crew      The night is over: the time is up

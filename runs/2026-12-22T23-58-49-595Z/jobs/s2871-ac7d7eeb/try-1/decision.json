@@ -1,0 +1,6 @@
+{
+  "changed": "In apps/api/src/services/user/user.service.ts, line 586, `currentPermissions.sort()` now has an explicit compare function. It returns -1 if a < b, 1 if a > b, otherwise 0, using plain if statements. I also added a one-line comment above it saying the order is by code units, not locale. No other code changed.",
+  "why": "`getPermissions()` returns `string[]`, and `<` and `>` on strings compare UTF-16 code units, which is also what the default `.sort()` does. So the order stays the same (uppercase before lowercase) and duplicates are kept. The sorted array is still assigned to `user.permissions`. The comment is there so nobody later swaps in `localeCompare` without noticing that it can change the order.",
+  "considered": "`localeCompare`, which the Sonar message suggests: not used, because it can order mixed-case names differently and the brief rules it out. A nested ternary: also ruled out by the brief. The two `accounts` sorts in the same file already have compare functions, so I left them alone.",
+  "unsure": "I did not run the tests, lint, type check or a SonarQube scan, as instructed. The Sonar message asks for `localeCompare` specifically, but the rule is about a missing compare function, so I expect the issue to clear; I could not confirm that."
+}

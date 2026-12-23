@@ -1,0 +1,15 @@
+diff --git a/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts b/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts
+index d120597..f574490 100644
+--- a/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts
++++ b/libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts
+@@ -181,7 +181,9 @@ export class GfHistoricalMarketDataEditorComponent
+     }
+ 
+     // Fill up missing months
+-    const dates = Object.keys(this.marketDataByMonth).sort();
++    const dates = Object.keys(this.marketDataByMonth).sort((a, b) =>
++      a.localeCompare(b)
++    );
+     const startDateString = dates[0];
+     const endDateString = dates.at(-1);
+ 

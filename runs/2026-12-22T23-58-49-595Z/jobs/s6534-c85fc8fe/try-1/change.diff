@@ -1,0 +1,50 @@
+diff --git a/libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts b/libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts
+index c9a2512..c2629f0 100644
+--- a/libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts
++++ b/libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts
+@@ -25,12 +25,12 @@ export const Default: Story = {
+   args: {
+     baseCurrency: 'USD',
+     data: {
+-      Africa: { name: 'Africa', value: 983.22461479889288 },
++      Africa: { name: 'Africa', value: 983.2246147988928 },
+       Asia: { name: 'Asia', value: 12074.754633964973 },
+       Europe: { name: 'Europe', value: 34432.837085290535 },
+       'North America': { name: 'North America', value: 26539.89987780503 },
+       Oceania: { name: 'Oceania', value: 1402.220605072031 },
+-      'South America': { name: 'South America', value: 4938.25202180719859 }
++      'South America': { name: 'South America', value: 4938.252021807199 }
+     },
+     keys: ['name'],
+     locale: 'en-US'
+diff --git a/libs/ui/src/lib/value/value.component.stories.ts b/libs/ui/src/lib/value/value.component.stories.ts
+index 50e3f3d..ae346f0 100644
+--- a/libs/ui/src/lib/value/value.component.stories.ts
++++ b/libs/ui/src/lib/value/value.component.stories.ts
+@@ -82,7 +82,7 @@ export const PerformancePositive: Story = {
+     colorizeSign: true,
+     isPercent: true,
+     locale: 'en-US',
+-    value: 0.0136810853673890378
++    value: 0.013681085367389038
+   },
+   name: 'Performance (positive)'
+ };
+@@ -92,7 +92,7 @@ export const PerformanceNegative: Story = {
+     colorizeSign: true,
+     isPercent: true,
+     locale: 'en-US',
+-    value: -0.0136810853673890378
++    value: -0.013681085367389038
+   },
+   name: 'Performance (negative)'
+ };
+@@ -111,7 +111,7 @@ export const Precision: Story = {
+   args: {
+     locale: 'en-US',
+     precision: 3,
+-    value: 7.2534802394809285309
++    value: 7.253480239480928
+   }
+ };
+ 

@@ -1,0 +1,6 @@
+{
+  "changed": "Changed `it.only(` to `it(` at lines 73 and 283 of apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts and at line 54 of apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts. Nothing else on those lines or in those files changed.",
+  "why": "Removing the `.only` modifier is the fix the rule asks for. Test names, data, fake dates and assertions are the same. These three are the only tests in the two files, so each one was already running and no previously skipped test starts to run.",
+  "considered": "The same `.only` pattern appears in other spec files under apps/api/src/app/portfolio/calculator (the roai folder and the BALN specs in roi). I left them alone because they are outside this task's two files.",
+  "unsure": "I did not run the tests, lint or type check, as instructed, so I have not confirmed that the three tests pass."
+}

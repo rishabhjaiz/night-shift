@@ -1,0 +1,107 @@
+diff --git a/apps/api/src/app/endpoints/data-providers/ghostfolio/ghostfolio.service.ts b/apps/api/src/app/endpoints/data-providers/ghostfolio/ghostfolio.service.ts
+index d531ff7..fc544dd 100644
+--- a/apps/api/src/app/endpoints/data-providers/ghostfolio/ghostfolio.service.ts
++++ b/apps/api/src/app/endpoints/data-providers/ghostfolio/ghostfolio.service.ts
+@@ -452,7 +452,7 @@ export class GhostfolioService {
+   }
+ 
+   private async getMaxDailyRequests() {
+-    return parseInt(
++    return Number.parseInt(
+       (await this.propertyService.getByKey<string>(
+         PROPERTY_DATA_SOURCES_GHOSTFOLIO_DATA_PROVIDER_MAX_REQUESTS
+       )) || '0',
+diff --git a/apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts b/apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts
+index 799f128..37e6b1a 100644
+--- a/apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts
++++ b/apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts
+@@ -94,7 +94,7 @@ export class AlphaVantageService
+           isBefore(to, parse(key, DATE_FORMAT, new Date()))
+         ) {
+           response[key] = {
+-            marketPrice: parseFloat(timeSeries['4a. close (USD)'])
++            marketPrice: Number.parseFloat(timeSeries['4a. close (USD)'])
+           };
+         }
+       }
+diff --git a/apps/api/src/services/data-provider/financial-modeling-prep/financial-modeling-prep.service.ts b/apps/api/src/services/data-provider/financial-modeling-prep/financial-modeling-prep.service.ts
+index 2afdee3..b0a0813 100644
+--- a/apps/api/src/services/data-provider/financial-modeling-prep/financial-modeling-prep.service.ts
++++ b/apps/api/src/services/data-provider/financial-modeling-prep/financial-modeling-prep.service.ts
+@@ -185,7 +185,7 @@ export class FinancialModelingPrepService
+                   dataSource: this.getName(),
+                   name: countryName
+                 }),
+-                weight: parseFloat(`${weightPercentage}`) / 100
++                weight: Number.parseFloat(`${weightPercentage}`) / 100
+               };
+             })
+             .filter(({ code }) => {
+diff --git a/apps/api/src/services/data-provider/google-sheets/google-sheets.service.ts b/apps/api/src/services/data-provider/google-sheets/google-sheets.service.ts
+index 339ecab..43c07a7 100644
+--- a/apps/api/src/services/data-provider/google-sheets/google-sheets.service.ts
++++ b/apps/api/src/services/data-provider/google-sheets/google-sheets.service.ts
+@@ -80,7 +80,7 @@ export class GoogleSheetsService implements DataProviderInterface {
+         })
+         .forEach((row) => {
+           const date = parseDate(row._rawData[0]);
+-          const close = parseFloat(row._rawData[1]);
++          const close = Number.parseFloat(row._rawData[1]);
+ 
+           if (date) {
+             historicalData[format(date, DATE_FORMAT)] = { marketPrice: close };
+@@ -129,7 +129,7 @@ export class GoogleSheetsService implements DataProviderInterface {
+       const rows = await sheet.getRows();
+ 
+       for (const row of rows) {
+-        const marketPrice = parseFloat(row['marketPrice']);
++        const marketPrice = Number.parseFloat(row['marketPrice']);
+         const symbol = row['symbol'];
+ 
+         if (symbols.includes(symbol)) {
+diff --git a/apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts b/apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts
+index ac42682..d290ffd 100644
+--- a/apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts
++++ b/apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts
+@@ -113,8 +113,12 @@ export class ExchangeRateDataService {
+ 
+         // Check if the exchange rate for the current date is missing
+         if (
+-          isNaN(
+-            exchangeRatesByCurrency[`${currency}${targetCurrency}`][dateString]
++          Number.isNaN(
++            Number(
++              exchangeRatesByCurrency[`${currency}${targetCurrency}`][
++                dateString
++              ]
++            )
+           )
+         ) {
+           // If missing, fill with the previous exchange rate
+@@ -372,7 +376,7 @@ export class ExchangeRateDataService {
+       }
+     }
+ 
+-    if (isNumber(factor) && !isNaN(factor)) {
++    if (isNumber(factor) && !Number.isNaN(factor)) {
+       return factor * aValue;
+     }
+ 
+@@ -405,7 +409,7 @@ export class ExchangeRateDataService {
+       factor = factor1 * factor2;
+     }
+ 
+-    return isNumber(factor) && !isNaN(factor) ? factor : undefined;
++    return isNumber(factor) && !Number.isNaN(factor) ? factor : undefined;
+   }
+ 
+   private async getExchangeRates({
+@@ -524,7 +528,7 @@ export class ExchangeRateDataService {
+               marketPriceBaseCurrencyFromCurrency[format(date, DATE_FORMAT)]) *
+             marketPriceBaseCurrencyToCurrency[format(date, DATE_FORMAT)];
+ 
+-          if (isNaN(factor)) {
++          if (Number.isNaN(factor)) {
+             throw new Error('Exchange rate is not a number');
+           } else {
+             factors[format(date, DATE_FORMAT)] = factor;

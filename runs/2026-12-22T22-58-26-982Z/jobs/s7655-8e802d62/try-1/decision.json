@@ -1,0 +1,6 @@
+{
+  "changed": "In apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts, added OnInit to the existing @angular/core import and declared the class as `GfXRayPageComponent implements OnInit`. The diff is 3 lines added and 2 removed.",
+  "why": "The class defines ngOnInit without declaring the matching lifecycle interface, which is what typescript:S7655 reports. Implementing OnInit fixes the cause and lets TypeScript check the method signature. The interface is erased at compile time, so runtime behaviour does not change. The body of ngOnInit, including the impersonation subscription and its takeUntilDestroyed cleanup, is untouched.",
+  "considered": "Checked the whole class for other lifecycle methods: ngOnInit is the only one, and cleanup goes through takeUntilDestroyed, so no other interface is needed. The class had no existing implements clause to keep and extends no base class, so the `override` form does not apply. I did not add an explicit `: void` return type, because the signature had to stay the same.",
+  "unsure": "Tests, lint, build, type check and the SonarQube scan were not run, as the task instructed, so the fix is confirmed only by reading the code."
+}

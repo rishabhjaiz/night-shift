@@ -1,0 +1,35 @@
+diff --git a/apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts b/apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts
+index ee71503..7bc8ebb 100644
+--- a/apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts
+@@ -70,7 +70,7 @@ describe('PortfolioCalculator (ROI)', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BTCUSD buy and sell partially', async () => {
++    it('with BTCUSD buy and sell partially', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2018-01-01').getTime());
+@@ -280,7 +280,7 @@ describe('PortfolioCalculator (ROI)', () => {
+       expect(chart[0].date).toBe('2016-12-31');
+     });
+ 
+-    it.only('with BTCUSD buy and sell partially and fewer chart items', async () => {
++    it('with BTCUSD buy and sell partially and fewer chart items', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2018-01-01').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts b/apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts
+index 6a4841d..4c60bf2 100644
+--- a/apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts
+@@ -51,7 +51,7 @@ describe('PortfolioCalculator (ROI)', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with MSFT buy', async () => {
++    it('with MSFT buy', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2023-07-10').getTime());

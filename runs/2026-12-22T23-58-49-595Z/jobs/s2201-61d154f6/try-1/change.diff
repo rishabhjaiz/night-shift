@@ -1,0 +1,26 @@
+diff --git a/libs/ui/src/lib/world-map-chart/world-map-chart.component.ts b/libs/ui/src/lib/world-map-chart/world-map-chart.component.ts
+index 30849e0..dea3bf9 100644
+--- a/libs/ui/src/lib/world-map-chart/world-map-chart.component.ts
++++ b/libs/ui/src/lib/world-map-chart/world-map-chart.component.ts
+@@ -52,18 +52,18 @@ export class GfWorldMapChartComponent implements OnChanges, OnDestroy {
+     if (this.isInPercentage) {
+       // Convert value of countries to percentage
+       let sum = 0;
+-      Object.keys(this.countries).map((country) => {
++      Object.keys(this.countries).forEach((country) => {
+         sum += this.countries[country].value;
+       });
+ 
+-      Object.keys(this.countries).map((country) => {
++      Object.keys(this.countries).forEach((country) => {
+         this.countries[country].value = Number(
+           ((this.countries[country].value * 100) / sum).toFixed(2)
+         );
+       });
+     } else {
+       // Convert value to fixed-point notation
+-      Object.keys(this.countries).map((country) => {
++      Object.keys(this.countries).forEach((country) => {
+         this.countries[country].value = Number(
+           this.countries[country].value.toFixed(2)
+         );

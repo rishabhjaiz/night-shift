@@ -1,0 +1,92 @@
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-buy.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-buy.spec.ts
+index db5093f..c396a49 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-buy.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-buy.spec.ts
+@@ -50,7 +50,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BALN.SW buy and buy', async () => {
++    it('with BALN.SW buy and buy', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-12-18').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-before-buy-on-same-day.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-before-buy-on-same-day.spec.ts
+index 08ec1e9..fb59c78 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-before-buy-on-same-day.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-before-buy-on-same-day.spec.ts
+@@ -52,7 +52,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BALN.SW buy and sell before buy on the same day', async () => {
++    it('with BALN.SW buy and sell before buy on the same day', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-12-18').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-in-two-activities.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-in-two-activities.spec.ts
+index 1500ecc..0d0af86 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-in-two-activities.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-in-two-activities.spec.ts
+@@ -52,7 +52,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BALN.SW buy and sell in two activities', async () => {
++    it('with BALN.SW buy and sell in two activities', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-12-18').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell.spec.ts
+index fc41cc7..94e879a 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell.spec.ts
+@@ -51,7 +51,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BALN.SW buy and sell', async () => {
++    it('with BALN.SW buy and sell', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-12-18').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy.spec.ts
+index 1bd921b..eeb376e 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy.spec.ts
+@@ -50,7 +50,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BALN.SW buy', async () => {
++    it('with BALN.SW buy', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-12-18').getTime());
+@@ -168,7 +168,7 @@ describe('PortfolioCalculator', () => {
+       ]);
+     });
+ 
+-    it.only('with BALN.SW buy (with unit price lower than closing price)', async () => {
++    it('with BALN.SW buy (with unit price lower than closing price)', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-12-18').getTime());
+@@ -195,7 +195,7 @@ describe('PortfolioCalculator', () => {
+       expect(snapshotOnBuyDate?.netPerformanceWithCurrencyEffect).toEqual(1.65); // 2 * (136.6 - 135.0) - 1.55 = 1.65
+     });
+ 
+-    it.only('with BALN.SW buy (with unit price lower than closing price), calculated on buy date', async () => {
++    it('with BALN.SW buy (with unit price lower than closing price), calculated on buy date', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-11-30').getTime());
+@@ -222,7 +222,7 @@ describe('PortfolioCalculator', () => {
+       expect(snapshotOnBuyDate?.netPerformanceWithCurrencyEffect).toEqual(1.65); // 2 * (136.6 - 135.0) - 1.55 = 1.65
+     });
+ 
+-    it.only('with BALN.SW buy (on a date without historical market data)', async () => {
++    it('with BALN.SW buy (on a date without historical market data)', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-12-18').getTime());

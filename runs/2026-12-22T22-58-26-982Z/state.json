@@ -1,0 +1,104 @@
+{
+  "repo": "rishabhjaiz/ghostfolio",
+  "project": "rishabhjaiz_ghostfolio",
+  "local": false,
+  "startedAt": 1797980747336,
+  "stopAt": 1797982547336,
+  "before": {
+    "open": 178,
+    "gate": "OK"
+  },
+  "endedAt": 1797982609825,
+  "stopReason": "the time is up",
+  "turn": 2,
+  "turnActive": false,
+  "jobs": [
+    {
+      "id": "s7655-e173e97b",
+      "paths": [
+        "apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts",
+        "apps/client/src/app/pages/faq/saas/saas-page.component.ts",
+        "apps/client/src/app/pages/features/features-page.component.ts",
+        "apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.component.ts",
+        "apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts"
+      ],
+      "rule": "typescript:S7655",
+      "severity": "BLOCKER",
+      "issues": [
+        "AaKfFzYqbnYECTRkYIs8",
+        "AaKfFzYrbnYECTRkYIs9",
+        "AaKfFzYtbnYECTRkYIs-",
+        "AaKfFzXfbnYECTRkYIs2",
+        "AaKfFzXbbnYECTRkYIs1"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "Five components define `ngOnInit` without declaring `OnInit`. Adding the interface is a type-only change that fixes all five findings with no runtime effect.",
+      "plan": "In each of the five components, add `OnInit` to the class's `implements` clause and import `OnInit` from `@angular/core`. If a class already implements other interfaces, append `OnInit` to that list. If there is already an import from `@angular/core`, add `OnInit` to it, keeping the file's import ordering. This applies to the FAQ overview, FAQ SaaS, features page, create-or-update activity dialog and import activities dialog components. Do not touch the method bodies or comments.",
+      "review": "Each of the five components adds OnInit to its implements clause and to the @angular/core import, matching the brief and the rule without touching method bodies, constructors or other members. The change is the same in every file and the import ordering is kept.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 4,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/4"
+      },
+      "mergeSha": "3853d70cbc21400e234678d43082b8dd4ddaa48d",
+      "omegaUsd": 0.0364077,
+      "startedAt": 1797980753894,
+      "endedAt": 1797981546983
+    },
+    {
+      "id": "s7655-8e802d62",
+      "paths": [
+        "apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts"
+      ],
+      "rule": "typescript:S7655",
+      "severity": "BLOCKER",
+      "issues": [
+        "AaKfFzXnbnYECTRkYIs5"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "The component defines ngOnInit without declaring OnInit. Adding the interface is a type-only change that removes the issue without changing runtime behaviour.",
+      "plan": "In apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts, import OnInit from @angular/core, adding it to the existing import from that package, and add it to the component class's implements clause. Keep any interfaces the class already implements, and leave the body of ngOnInit unchanged.",
+      "review": "The change adds OnInit to the existing @angular/core import and to the implements clause, which resolves S7655 by declaring the lifecycle interface without touching ngOnInit's body, template, or services. The diff is limited to the brief's scope, with no unrelated edits.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 5,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/5"
+      },
+      "mergeSha": "1c139547a3c308f682a730e90248063c090fd780",
+      "omegaUsd": 0.016426599999999996,
+      "startedAt": 1797981700335,
+      "endedAt": 1797982606747
+    }
+  ],
+  "activeSession": null,
+  "tirionRuns": 2,
+  "tirionUsd": 0.407509,
+  "tirionUnknown": 0,
+  "spend": {
+    "inputTokens": 34898,
+    "outputTokens": 1489,
+    "totalTokens": 36387,
+    "usd": 0.05296170000000001
+  },
+  "usdByAgent": {
+    "planner": 0.01927,
+    "reviewer": 0.0015423000000000001,
+    "skeptic": 0.032022,
+    "reporter": 0.0001274
+  },
+  "mergingStopped": null,
+  "after": {
+    "open": 172,
+    "gate": "OK"
+  },
+  "restarts": [],
+  "words": {
+    "headline": "Closed 2   Ready for you 0   Needs you 0.",
+    "best_catch": "No change had to be stopped",
+    "went_wrong": "Nothing"
+  }
+}

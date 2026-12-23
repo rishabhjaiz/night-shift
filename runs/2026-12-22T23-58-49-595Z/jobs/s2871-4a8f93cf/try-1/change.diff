@@ -1,0 +1,15 @@
+diff --git a/apps/client/src/app/components/user-account-settings/user-account-settings.component.ts b/apps/client/src/app/components/user-account-settings/user-account-settings.component.ts
+index 5a2e072..3152de7 100644
+--- a/apps/client/src/app/components/user-account-settings/user-account-settings.component.ts
++++ b/apps/client/src/app/components/user-account-settings/user-account-settings.component.ts
+@@ -233,7 +233,9 @@ export class GfUserAccountSettingsComponent implements OnInit {
+             this.locales.push(this.user.settings.locale);
+           }
+ 
+-          this.locales = Array.from(new Set(this.locales)).sort();
++          this.locales = Array.from(new Set(this.locales)).sort((a, b) =>
++            a.localeCompare(b)
++          );
+ 
+           this.isLoading = false;
+ 

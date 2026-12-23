@@ -1,0 +1,13 @@
+diff --git a/apps/client/src/app/components/admin-market-data/create-asset-profile-dialog/create-asset-profile-dialog.component.ts b/apps/client/src/app/components/admin-market-data/create-asset-profile-dialog/create-asset-profile-dialog.component.ts
+index e2a830b..19f6a71 100644
+--- a/apps/client/src/app/components/admin-market-data/create-asset-profile-dialog/create-asset-profile-dialog.component.ts
++++ b/apps/client/src/app/components/admin-market-data/create-asset-profile-dialog/create-asset-profile-dialog.component.ts
+@@ -130,7 +130,7 @@ export class GfCreateAssetProfileDialogComponent implements OnInit {
+ 
+       const currencies = Array.from(
+         new Set([...this.customCurrencies, currency])
+-      ).sort();
++      ).sort((a, b) => (a ?? '').localeCompare(b ?? ''));
+ 
+       this.isSubmitting.set(true);
+ 

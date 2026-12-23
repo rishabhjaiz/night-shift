@@ -1,0 +1,74 @@
+diff --git a/apps/api/src/services/queues/data-gathering/data-gathering.processor.ts b/apps/api/src/services/queues/data-gathering/data-gathering.processor.ts
+index 13ed73c..876a15c 100644
+--- a/apps/api/src/services/queues/data-gathering/data-gathering.processor.ts
++++ b/apps/api/src/services/queues/data-gathering/data-gathering.processor.ts
+@@ -39,7 +39,7 @@ export class DataGatheringProcessor {
+   ) {}
+ 
+   @Process({
+-    concurrency: parseInt(
++    concurrency: Number.parseInt(
+       process.env.PROCESSOR_GATHER_ASSET_PROFILE_CONCURRENCY ??
+         DEFAULT_PROCESSOR_GATHER_ASSET_PROFILE_CONCURRENCY.toString(),
+       10
+@@ -85,7 +85,7 @@ export class DataGatheringProcessor {
+   }
+ 
+   @Process({
+-    concurrency: parseInt(
++    concurrency: Number.parseInt(
+       process.env.PROCESSOR_GATHER_HISTORICAL_MARKET_DATA_CONCURRENCY ??
+         DEFAULT_PROCESSOR_GATHER_HISTORICAL_MARKET_DATA_CONCURRENCY.toString(),
+       10
+diff --git a/apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.module.ts b/apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.module.ts
+index 566f916..4c513b1 100644
+--- a/apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.module.ts
++++ b/apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.module.ts
+@@ -35,7 +35,7 @@ import { PortfolioSnapshotProcessor } from './portfolio-snapshot.processor';
+     BullModule.registerQueue({
+       name: PORTFOLIO_SNAPSHOT_COMPUTATION_QUEUE,
+       settings: {
+-        lockDuration: parseInt(
++        lockDuration: Number.parseInt(
+           process.env.PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_TIMEOUT ??
+             DEFAULT_PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_TIMEOUT.toString(),
+           10
+diff --git a/apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.processor.ts b/apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.processor.ts
+index ae07fc2..4944287 100644
+--- a/apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.processor.ts
++++ b/apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.processor.ts
+@@ -32,7 +32,7 @@ export class PortfolioSnapshotProcessor {
+   ) {}
+ 
+   @Process({
+-    concurrency: parseInt(
++    concurrency: Number.parseInt(
+       process.env.PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_CONCURRENCY ??
+         DEFAULT_PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_CONCURRENCY.toString(),
+       10
+diff --git a/apps/api/src/services/queues/statistics-gathering/statistics-gathering.processor.ts b/apps/api/src/services/queues/statistics-gathering/statistics-gathering.processor.ts
+index d9aa34c..9f4672d 100644
+--- a/apps/api/src/services/queues/statistics-gathering/statistics-gathering.processor.ts
++++ b/apps/api/src/services/queues/statistics-gathering/statistics-gathering.processor.ts
+@@ -27,7 +27,7 @@ import { format, subDays } from 'date-fns';
+ 
+ import { BetterStackUptimeSlaResponse } from './interfaces/interfaces';
+ 
+-const GATHER_STATISTICS_CONCURRENCY = parseInt(
++const GATHER_STATISTICS_CONCURRENCY = Number.parseInt(
+   process.env.PROCESSOR_GATHER_STATISTICS_CONCURRENCY ??
+     DEFAULT_PROCESSOR_GATHER_STATISTICS_CONCURRENCY.toString(),
+   10
+diff --git a/apps/client/src/app/components/portfolio-summary/portfolio-summary.component.ts b/apps/client/src/app/components/portfolio-summary/portfolio-summary.component.ts
+index 233d069..f43ef9d 100644
+--- a/apps/client/src/app/components/portfolio-summary/portfolio-summary.component.ts
++++ b/apps/client/src/app/components/portfolio-summary/portfolio-summary.component.ts
+@@ -165,7 +165,7 @@ export class GfPortfolioSummaryComponent implements OnChanges {
+   protected onEditEmergencyFund() {
+     this.notificationService.prompt({
+       confirmFn: (value) => {
+-        const emergencyFund = parseFloat(value.trim()) || 0;
++        const emergencyFund = Number.parseFloat(value.trim()) || 0;
+ 
+         this.emergencyFundChanged.emit(emergencyFund);
+       },

@@ -1,0 +1,23 @@
+diff --git a/apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts b/apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts
+index fe6d67e..b2fccbd 100644
+--- a/apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts
++++ b/apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.ts
+@@ -16,7 +16,8 @@ import {
+   ChangeDetectionStrategy,
+   ChangeDetectorRef,
+   Component,
+-  DestroyRef
++  DestroyRef,
++  OnInit
+ } from '@angular/core';
+ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import { IonIcon } from '@ionic/angular/standalone';
+@@ -40,7 +41,7 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
+   styleUrl: './x-ray-page.component.scss',
+   templateUrl: './x-ray-page.component.html'
+ })
+-export class GfXRayPageComponent {
++export class GfXRayPageComponent implements OnInit {
+   public categories: {
+     key: string;
+     name: string;

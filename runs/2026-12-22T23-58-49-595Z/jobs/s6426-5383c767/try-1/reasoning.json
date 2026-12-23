@@ -1,0 +1,38 @@
+[
+  {
+    "time": "2026-12-23T03:23:35.678Z",
+    "kind": "action",
+    "tool": "read_slice",
+    "text": "{\n  \"requests\": [\n    {\n      \"path\": \"apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts\"\n    },\n    {\n      \"path\": \"apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts\"\n    }\n  ]\n}"
+  },
+  {
+    "time": "2026-12-23T03:23:36.144Z",
+    "kind": "action",
+    "tool": "grep",
+    "text": "{\n  \"pattern\": \"\\\\.only\\\\(\",\n  \"path\": \"apps/api/src/app/portfolio/calculator\"\n}"
+  },
+  {
+    "time": "2026-12-23T03:23:36.216Z",
+    "kind": "result",
+    "tool": "read_slice",
+    "text": "apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts lines 1-346, bytes 0-13232 of 13232\n1\timport {\n\t  createPortfolioCalculatorFactory,\n\t  getPerformanceByDateRange,\n\t  loadActivitiesFromExportFile,\n\t  userDummyData\n\t} from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';\n\timport { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';\n\timport { CurrentRateServiceMock } from '@ghostfolio/api/app/portfolio/current-rate.service.mock';\n\timport { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';\n10\timport { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';\n\timport { ExchangeRateDataServiceMock } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';\n\timport { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';\n\timport { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';\n\timport { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';\n\timport { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';\n\t\n\timport { Big } from 'big.js';\n\t\n\tjest.mock('@ghostfolio/api/app/portfolio/current-rate.service', () => {\n20\t  return {\n\t    CurrentRateService: jest.fn().mockImplementation(() => {\n\t      return Current\n[shortened]"
+  },
+  {
+    "time": "2026-12-23T03:23:36.218Z",
+    "kind": "result",
+    "tool": "grep",
+    "text": "28 matches in 22 files (47 files searched)\n\napps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts\nin fn <anonymous@55:60> L55-150\n55:    it.only('with BALN.SW sell before buy on the same day', async () => {\n\napps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur-in-base-currency-eur.spec.ts\nin fn <anonymous@77:40> L77-124\n77:    it.only('with BTCUSD buy (in EUR)', async () => {\n\napps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur.spec.ts\nin fn <anonymous@65:40> L65-239\n65:    it.only('with BTCUSD buy (in EUR)', async () => {\n\napps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts\nin fn <anonymous@73:50> L73-281\n73:    it.only('with BTCUSD buy and sell partially', async () => {\n--\nin fn <anonymous@283:72> L283-344\n283:    it.only('with BTCUSD buy and sell partially and fewer chart items', async () => {\n\napps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts\nin fn <anonymous@55:71> L55-126\n55:    it.only('with BTCUSD short sell and buy on the same day (in USD)', async () => {\n\napps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts\nin fn <anonymous@53:47> L53-73\n53:    it.only('with BTCUSD short sell (in USD)', async () => {\n\napps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd.spec.ts\nin fn <anonymous@53:40> L53-212\n53:    it.only('with BTCUSD bu\n[shortened]"
+  },
+  {
+    "time": "2026-12-23T03:23:39.185Z",
+    "kind": "action",
+    "tool": "apply_patch",
+    "text": "{\n  \"operations\": [\n    {\n      \"kind\": \"search_replace\",\n      \"path\": \"apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts\",\n      \"search\": \"it.only('with BTCUSD buy and sell partially', async\",\n      \"replace\": \"it('with BTCUSD buy and sell partially', async\"\n    },\n    {\n      \"kind\": \"search_replace\",\n      \"path\": \"apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts\",\n      \"search\": \"it.only('with BTCUSD buy and sell partially and fewer chart items', async\",\n      \"replace\": \"it('with BTCUSD buy and sell partially and fewer chart items', async\"\n    },\n    {\n      \"kind\": \"search_replace\",\n      \"path\": \"apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts\",\n      \"search\": \"it.only('with MSFT buy', async\",\n      \"replace\": \"it('with MSFT buy', async\"\n    }\n  ]\n}"
+  },
+  {
+    "time": "2026-12-23T03:23:39.351Z",
+    "kind": "result",
+    "tool": "apply_patch",
+    "text": "M portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts +2 -2 (lines 73, 283)\nM portfolio-calculator-msft-buy-with-dividend.spec.ts +1 -1 (line 54)\nedit_reminder: This edit changed lines of apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts that the repository already had (with BTCUSD buy and sell partially, with BTCUSD buy and sell partially and fewer chart items). Existing tests encode current behaviour: change one only where the request changes that behaviour; if your change broke it, fix the code instead. This edit changed lines of apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts that the repository already had (with MSFT buy). Existing tests encode current behaviour: change one only where the request changes that behaviour; if your change broke it, fix the code instead."
+  }
+]
