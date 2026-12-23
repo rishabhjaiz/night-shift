@@ -14,9 +14,9 @@ const CREW = "apps/crew/src/cli/main.ts";
 /** The system can give the number of a dead crew to another program. That one must not be killed. */
 function isCrew(pid: number): boolean {
   try {
-    return execFileSync("ps", ["-o", "command=", "-p", String(pid)], { encoding: "utf8" }).includes(
-      CREW,
-    );
+    return execFileSync("/bin/ps", ["-o", "command=", "-p", String(pid)], {
+      encoding: "utf8",
+    }).includes(CREW);
   } catch {
     return false;
   }
