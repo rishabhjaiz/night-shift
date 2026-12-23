@@ -14,6 +14,21 @@ const PAGE_SIZE = 500;
 /** SonarQube refuses to page past this many results. */
 const MAX_RESULTS = 10_000;
 
+/** The lines that are new since SonarQube's starting point, and how many of them are copies. */
+export interface NewLines {
+  lines: number;
+  copied: number;
+}
+
+const COPIED_SHARE = "new_duplicated_lines_density";
+
+interface Condition {
+  status: string;
+  metricKey: string;
+  actualValue?: string;
+  errorThreshold?: string;
+}
+
 interface RawIssue {
   key: string;
   rule: string;
@@ -107,21 +122,38 @@ export class SonarClient {
     return (answer as { issues: RawIssue[] }).issues.map(toIssue);
   }
 
-  async failedConditions(project: string, number: number): Promise<string[]> {
-    const { projectStatus } = (await this.get("api/qualitygates/project_status", {
-      projectKey: project,
-      pullRequest: String(number),
-    })) as {
-      projectStatus: {
-        conditions: {
-          status: string;
-          metricKey: string;
-          actualValue?: string;
-          errorThreshold?: string;
-        }[];
-      };
+  private async conditions(project: string, number: number): Promise<Condition[]> {
+    const params = { projectKey: project, pullRequest: String(number) };
+    const { projectStatus } = (await this.get("api/qualitygates/project_status", params)) as {
+      projectStatus: { conditions: Condition[] };
     };
-    const failed = projectStatus.conditions
+    return projectStatus.conditions;
+  }
+
+  /** How many percent of the new lines may be copies. Null when the gate has no such rule. */
+  async copyLimit(project: string, number: number): Promise<number | null> {
+    const conditions = await this.conditions(project, number);
+    const found = conditions.find(({ metricKey }) => metricKey === COPIED_SHARE);
+    return found ? toNumber(found.errorThreshold) : null;
+  }
+
+  /** The new lines of a pull request, or of `main` when there is no number. */
+  async newLines(project: string, number?: number): Promise<NewLines> {
+    const { component } = (await this.get("api/measures/component", {
+      component: project,
+      metricKeys: "new_lines,new_duplicated_lines",
+      ...(number === undefined ? {} : { pullRequest: String(number) }),
+    })) as { component: { measures: { metric: string; periods?: { value: string }[] }[] } };
+    // SonarQube leaves a number out when nothing is new.
+    const value = (metric: string): number => {
+      const found = component.measures.find((measure) => measure.metric === metric);
+      return found ? toNumber(found.periods?.[0]?.value) : 0;
+    };
+    return { lines: value("new_lines"), copied: value("new_duplicated_lines") };
+  }
+
+  async failedConditions(project: string, number: number): Promise<string[]> {
+    const failed = (await this.conditions(project, number))
       .filter((condition) => condition.status === "ERROR")
       .map(
         (c) => `${c.metricKey} is ${c.actualValue ?? "?"}, the limit is ${c.errorThreshold ?? "?"}`,
@@ -170,6 +202,12 @@ export class SonarClient {
     });
     return new Map(await Promise.all(rules));
   }
+}
+
+function toNumber(text: string | undefined): number {
+  const value = Number.parseFloat(text ?? "");
+  if (!Number.isFinite(value)) throw new SonarError("SonarQube gave an unreadable number");
+  return value;
 }
 
 /** The settings go to SonarQube unchanged, so the result matches its own Issues page. */

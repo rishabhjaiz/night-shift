@@ -94,3 +94,28 @@ test("429 and 5xx are tried again, at most 3 times", async (t) => {
   await assert.rejects(sonar.openIssues(testConfig()), /answered 500 .*after 3 tries/);
   assert.equal(answers.length, 0);
 });
+
+test("new lines and the limit for copies are read, and an unreadable number is no zero", async (t) => {
+  let measures: object[] = [];
+  let conditions: object[] = [];
+  const asked: (string | null)[] = [];
+  const baseUrl = await fakeServer(t, (url, _request, response) => {
+    asked.push(url.searchParams.get("pullRequest"));
+    const measured = url.pathname === "/api/measures/component";
+    const answer = measured ? { component: { measures } } : { projectStatus: { conditions } };
+    response.end(JSON.stringify(answer));
+  });
+  const sonar = new SonarClient(TOKEN, { baseUrl });
+  assert.deepEqual(await sonar.newLines("me_app"), { lines: 0, copied: 0 });
+  assert.equal(await sonar.copyLimit("me_app", 7), null);
+
+  const measure = (metric: string, value: string) => ({ metric, periods: [{ index: 1, value }] });
+  measures = [measure("new_duplicated_lines", "8"), measure("new_lines", "98")];
+  conditions = [{ status: "OK", metricKey: "new_duplicated_lines_density", errorThreshold: "3" }];
+  assert.deepEqual(await sonar.newLines("me_app", 7), { lines: 98, copied: 8 });
+  assert.equal(await sonar.copyLimit("me_app", 7), 3);
+  assert.deepEqual(asked, [null, "7", "7", "7"]);
+
+  measures = [measure("new_lines", "many")];
+  await assert.rejects(sonar.newLines("me_app"), /unreadable number/);
+});

@@ -169,6 +169,7 @@ Everything lands in `runs/<time>/`:
 
 - A pull request may only change the files of its batch, at most 100 lines.
 - Without `merge: when_green`, nothing is merged. With it, only after CI and SonarQube passed on exactly that commit.
+- SonarQube does not count copied lines in a small pull request, but it does on `main`. So the crew adds them up before it merges, and leaves a pull request open if `main` would go over the limit.
 - If `main` breaks after a merge, the crew stops merging for the night.
 - Tirion works in a separate copy without a remote, and gets no keys and no GitHub login.
 - The target's own code runs only in Docker, without network after the install.

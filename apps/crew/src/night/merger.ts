@@ -31,6 +31,11 @@ export class Merger {
     const current = await github.pr(number);
     let mergeSha = current.mergeSha;
     if (!mergeSha) {
+      const problem = await this.wouldFailMain(number);
+      if (problem) {
+        note("sonar", "not-merged", `pull request ${number} stays open: ${problem}`, job);
+        return { outcome: "ready", why: `${plan.why} Not merged: ${problem}` };
+      }
       try {
         mergeSha = await github.merge(current, sha);
       } catch (error) {
@@ -60,6 +65,26 @@ export class Merger {
       return { outcome: "needs-you", why: "Merged, but SonarQube still shows an issue as open" };
     }
     return { outcome: "merged", why: `${plan.why} SonarQube has not scanned main yet.` };
+  }
+
+  /**
+   * SonarQube does not count copied lines in a pull request with fewer than 20 new lines. On `main`
+   * the lines of all merges come together, and there they count. So the crew adds them up itself.
+   */
+  private async wouldFailMain(number: number): Promise<string | null> {
+    const { sonar, config } = this.deps;
+    const project = config.target.sonarProject;
+    const limit = await sonar.copyLimit(project, number);
+    if (limit === null) return null;
+    const [main, pr] = await Promise.all([
+      sonar.newLines(project),
+      sonar.newLines(project, number),
+    ]);
+    // Without copies of its own it can only make the share smaller.
+    if (pr.copied === 0) return null;
+    const share = (100 * (main.copied + pr.copied)) / (main.lines + pr.lines);
+    if (share <= limit) return null;
+    return `on main, ${share.toFixed(1)}% of the new lines would be copies, and SonarQube allows ${limit}%`;
   }
 
   private stopMerging(reason: string): void {
