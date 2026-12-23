@@ -1,8 +1,10 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ConfigError } from "../config/config.ts";
-import type { NightState } from "../domain/night.ts";
+import type { NightNow, NightState } from "../domain/night.ts";
 import { readJson } from "../storage/files.ts";
+import { readEvents } from "../storage/run-log.ts";
+import { stopAsked } from "../storage/stop-request.ts";
 
 export const RUNS = "runs";
 
@@ -46,14 +48,40 @@ export function claim(runDir: string): void {
   writeFileSync(pidFile(runDir), String(process.pid));
 }
 
-/** The last night, and whether a crew works on it right now. Null before the first one. */
-export function newestNight(): { state: NightState; running: boolean } | null {
-  const names = existsSync(RUNS) ? readdirSync(RUNS).sort().reverse() : [];
+const folderTime = (name: string): number =>
+  Date.parse(name.replace(/T(\d\d)-(\d\d)-(\d\d)-(\d+)Z$/, "T$1:$2:$3.$4Z"));
+
+/** The last night, and what is happening to it right now. Null before the first one. */
+export function newestNight(root = RUNS): NightNow | null {
+  const names = existsSync(root) ? readdirSync(root).sort().reverse() : [];
+  let failedStart: number | null = null;
   for (const name of names) {
-    const state = readJson<NightState>(join(RUNS, name, "state.json"));
-    if (state) {
-      return { state, running: state.endedAt === null && workingPid(join(RUNS, name)) > 0 };
+    const startedAt = folderTime(name);
+    if (Number.isNaN(startedAt)) continue;
+    const runDir = resolve(root, name);
+    const state = readJson<NightState>(join(runDir, "state.json"));
+    const running = state?.endedAt == null && workingPid(runDir) > 0;
+    // A night has no state yet while it runs the target's own tests.
+    if (!state && !running) {
+      failedStart ??= startedAt;
+      continue;
     }
+    const last = running ? readEvents(join(runDir, "events.jsonl")).at(-1) : undefined;
+    return {
+      ...{ runDir, state, running, startedAt, failedStart },
+      stopping: stopAsked(runDir),
+      last: last ? { type: last.type, message: last.message, at: Date.parse(last.time) } : null,
+    };
   }
-  return null;
+  return failedStart === null
+    ? null
+    : {
+        runDir: "",
+        state: null,
+        running: false,
+        startedAt: 0,
+        failedStart,
+        stopping: false,
+        last: null,
+      };
 }

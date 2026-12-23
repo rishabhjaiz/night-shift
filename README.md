@@ -55,21 +55,26 @@ A team already lives in Slack, so the crew does too. Nobody needs access to the 
 
 | Type in Slack | What happens |
 |---|---|
-| `/crew status` | How the night is going, or how the last one went |
-| `/crew issues` | What the crew would work on with these settings |
-| `/crew settings` | Shows the settings, `tonight.yml` |
+| `/crew status` | What the crew is doing now and how much time is left, or how the last night went |
+| `/crew prs` | The crew's open pull requests, with links |
+| `/crew stop` | The crew finishes its batch, sends the report and stops |
+| `/crew issues` | What the next night would work on. Issues with a pull request, and those the last night left alone, are left out |
+| `/crew settings` | What the crew may do, and its limits |
+| `/crew set stop_after` | Shows one setting, with an example of how to change it |
 | `/crew set severity BLOCKER, HIGH` | Work only on the worst issues |
 | `/crew set merge never` | Only open pull requests, merge nothing |
 | `/crew set stop_after 2h` | Make the next night shorter |
 
 A change is posted for the whole channel to see:
 
-> **@you** changed **severity** from `BLOCKER, HIGH, MEDIUM` to `BLOCKER, HIGH`. It counts from the next night on. The night that is running keeps its own settings.
+> ⚙️ **@you** changed `severity` from `BLOCKER, HIGH, MEDIUM` to `BLOCKER, HIGH`
+>
+> It counts from the next night on · The night that is running keeps its own settings
 
 **Built to be safe in a shared channel:**
 
 - It listens only in the channel you chose. Everyone in that channel can use it.
-- Slack can change filters, merging and limits. It can't change the target repo or the commands that run on your computer, and it can't start or stop a night.
+- Slack can change filters, merging and limits. It can't change the target repo or the commands that run on your computer, and it can't start a night. It can stop one, and the whole channel sees who asked.
 - A wrong value is refused, and the settings stay as they were.
 - Your computer opens the connection to Slack, so it needs no public address.
 - If Slack is down, the night goes on and the messages are sent later.
@@ -153,7 +158,7 @@ Two rules are risky, because the tests can miss a wrong fix: `S2871` (sorting) a
 - The target's own code runs only in Docker, without network after the install.
 - Changes to settings, lock files and GitHub workflows are refused. So are comments that switch a rule off, and changes to a test unless the issue is in that test file.
 - The limits on time, Omega dollars and Tirion runs are saved before each call, so a crash can't reset them.
-- Slack can only change filters, merging, limits and how often pictures are taken, and only from the channel in `tonight.yml`. The target repo and its commands can only be changed in the file. Everyone in that channel can use `/crew`.
+- Slack can only stop a night, or change filters, merging, limits and how often pictures are taken, and only from the channel in `tonight.yml`. The target repo and its commands can only be changed in the file. Everyone in that channel can use `/crew`.
 - Known keys, token shapes and your home folder path are removed from the log, reasoning, traces, Slack messages and pull requests.
 
 ## Dashboard

@@ -78,6 +78,21 @@ export interface NightState {
   words: Words | null;
 }
 
+/** The newest night, seen from another program. */
+export interface NightNow {
+  runDir: string;
+  /** Null while the crew checks that the untouched code passes. */
+  state: NightState | null;
+  running: boolean;
+  startedAt: number;
+  /** Someone asked it to stop. */
+  stopping: boolean;
+  /** The newest line of its log, while it runs. */
+  last: { type: string; message: string; at: number } | null;
+  /** When a newer night was started that ended before its first job. */
+  failedStart: number | null;
+}
+
 export const HAS_PR = "A pull request for this is open already";
 
 /** Nights from before `has-pr` existed saved such a job as `needs-you`. */
@@ -92,6 +107,15 @@ export const withOutcome = (state: NightState, ...outcomes: Outcome[]): JobRecor
     const outcome = outcomeOf(job);
     return outcome !== null && outcomes.includes(outcome);
   });
+
+/** Issues that this night left alone without a try. A later night does the same while the code is
+ * the same. */
+export const leftAlone = (state: NightState): Set<string> =>
+  new Set(
+    withOutcome(state, "left-alone", "needs-you")
+      .filter((job) => job.tries === 0 && job.paths.length === 1)
+      .flatMap((job) => job.issues),
+  );
 
 /** The words of the Reporter. */
 export interface Words {

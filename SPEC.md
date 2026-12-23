@@ -156,7 +156,7 @@ Two messages per night, so your channel stays quiet. Nothing is sent in between.
 
 The status report is short, and says every fact once. Two lines of numbers come first: fixed, ready and needs you, then SonarQube before and after, the gate and the cost. Below them is one line for each rule: what needs you, with the reason, and what is ready or fixed, with links to the pull requests. It ends with the best catch, what went wrong, restarts, time, and why merging or the night stopped. A long night is cut to fit, with "and N more in the report".
 
-`/crew status` gives the state of a running night at any time.
+`/crew status` gives the state of a night at any time, also while it still runs the target's own tests, while it waits for a service, and after it was cut off.
 
 How it works:
 
@@ -166,8 +166,9 @@ How it works:
 - **Slack never stops the night.** If it is down, messages wait and are sent later.
 - Every sent message is saved, so a restart doesn't send it again. If the crash happens while a message is being sent, that one message may appear twice.
 - Messages go only to the channel in `tonight.yml`. Text from the code is escaped, so it can't tag people.
-- The night never reads from Slack. A program of its own answers `/crew status`, `/crew settings`, `/crew set` and `/crew issues`. It uses Socket Mode, so this computer needs no public address. `npm start` runs it beside the night when `SLACK_APP_TOKEN` is set, and it ends with the night, even after a crash. `npm run slack:bot` runs it alone, also between nights. `npm run start:no-slack` is a night without Slack.
+- The night never reads from Slack. A program of its own answers `/crew status`, `/crew prs`, `/crew issues`, `/crew settings`, `/crew set` and `/crew stop`. It uses Socket Mode, so this computer needs no public address. `npm start` runs it beside the night when `SLACK_APP_TOKEN` is set, and it ends with the night, even after a crash. `npm run slack:bot` runs it alone, also between nights. `npm run start:no-slack` is a night without Slack.
 - `/crew set` changes one setting in `tonight.yml` for the next night, after the same check as at the start of a night. The target and its commands can't be changed from Slack.
+- `/crew stop` leaves a file in the night's folder. The night looks for it before each batch and while it waits for a service. It finishes the batch it is working on, then reports. A night can't be started from Slack, because that spends money and runs code.
 
 ## Checks before a PR
 

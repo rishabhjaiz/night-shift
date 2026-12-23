@@ -131,11 +131,22 @@ test("the last Slack message has one line for each rule, with links to its pull 
 test("the issues for the next night are listed by rule, the biggest first", () => {
   const batch = (rule: string, issues: number) =>
     ({ rule, severity: "HIGH", issues: Array.from({ length: issues }) }) as unknown as Job;
-  const text = issuesAnswer(9, [batch("ts:S1", 2), batch("ts:S2", 4), batch("ts:S2", 3)]);
-  const [title, first, second] = text.split("\n");
-  assert.equal(title, "*9 open issues match your settings*, in 3 batches");
-  assert.equal(first, "•  *S2*  ·  high  ·  7 issues in 2 batches");
-  assert.match(second ?? "", /S1.*2 issues in 1 batch$/);
+  const jobs = [batch("ts:S1", 2), batch("ts:S2", 4), batch("ts:S2", 3)];
+  const { text, blocks } = issuesAnswer({
+    jobs,
+    total: 14,
+    read: 14,
+    skipped: 1,
+    inPr: 4,
+    alone: 0,
+  });
+  assert.equal(text, "9 issues for the next night");
+  const all = JSON.stringify(blocks);
+  assert.match(
+    all,
+    /• {2}\*S2\* {2}· {2}high {2}· {2}7 issues in 2 batches\\n• {2}\*S1\*.*2 issues in 1 batch"/,
+  );
+  assert.match(all, /14 open issues match.*4 already in a pull request.*1 in skipped paths/);
 });
 
 test("the first Slack message says what the night will do", () => {

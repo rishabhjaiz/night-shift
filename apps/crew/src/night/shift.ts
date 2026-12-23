@@ -34,6 +34,7 @@ import { startMessage, summaryMessage } from "../reporting/slack-messages.ts";
 import { readJson, SafeFiles } from "../storage/files.ts";
 import { RunLog, readEvents } from "../storage/run-log.ts";
 import { StateFile } from "../storage/state-file.ts";
+import { stopAsked } from "../storage/stop-request.ts";
 import { GATE_TIMES, type GateTimes } from "./gate.ts";
 import type { Note } from "./job-context.ts";
 import { JobWork } from "./job-work.ts";
@@ -46,6 +47,7 @@ import { type Turn, Turns } from "./turns.ts";
 import { type Ending, runJob } from "./workflow.ts";
 
 const MAX_ERRORS_IN_A_ROW = 3;
+const STOP_CHECK_MS = 5000;
 
 export interface ShiftDeps {
   config: Config;
@@ -158,6 +160,7 @@ export class Shift {
     const { value } = this.state;
     // A job that was cut off is finished first.
     if (value.turnActive) return null;
+    if (stopAsked(this.deps.runDir)) return "someone asked for it in Slack";
     const { tirionRuns } = this.deps.config.budget;
     if (Date.now() >= value.stopAt) return "the time is up";
     if (value.tirionRuns >= tirionRuns) return `the limit of ${tirionRuns} Tirion runs is reached`;
@@ -256,10 +259,21 @@ export class Shift {
           return await this.close("error", message, null);
         }
         this.note("crew", "waiting", `Trying again in ${Math.round(pause / 1000)}s`);
-        await sleep(pause);
+        if (await this.pause(pause)) return await this.close("error", message, null);
         this.target.forgetSandbox();
         continued = true;
       }
+    }
+  }
+
+  /** Waits, but not for longer than the night is wanted. True when it was asked to stop. */
+  private async pause(ms: number): Promise<boolean> {
+    const end = Date.now() + ms;
+    for (;;) {
+      if (stopAsked(this.deps.runDir)) return true;
+      const left = end - Date.now();
+      if (left <= 0) return false;
+      await sleep(Math.min(left, STOP_CHECK_MS));
     }
   }
 
