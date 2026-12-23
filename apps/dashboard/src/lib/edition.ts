@@ -26,6 +26,38 @@ export function reviewOf(job: RunJob, segments: Segment[]): string | null {
   return words && words !== "approved" ? shorten(firstSentence(inPrint(words)), LONGEST) : null;
 }
 
+/** Lines of short news that the front page has room for, next to its other texts. */
+const FRONT_LINES = 30;
+
+export interface Teaser {
+  job: RunJob;
+  /** The first sentence of the reason. */
+  text: string;
+  /** The page with the whole story, counted from 1. */
+  page: number;
+}
+
+/** Short news for the front page, what was fixed first. Never more than it has room for. */
+export function teasersOf(plan: Sheet[]): Teaser[] {
+  const all = (["fixed", "wanted"] as const).flatMap((kind) =>
+    plan.flatMap((sheet, place) =>
+      sheet.kind === kind
+        ? sheet.jobs.map((job) => ({
+            job,
+            text: shorten(firstSentence(inPrint(job.why)), LONGEST),
+            page: place + 1,
+          }))
+        : [],
+    ),
+  );
+  let lines = 0;
+  const end = all.findIndex(({ text }) => {
+    lines += 4 + Math.ceil(text.length / 27);
+    return lines > FRONT_LINES;
+  });
+  return end < 0 ? all : all.slice(0, end);
+}
+
 /** Splits jobs over as few pages as they fit on, so that no page is nearly empty. */
 export function share(jobs: RunJob[], linesOf: (job: RunJob) => number, room: number): RunJob[][] {
   const total = jobs.reduce((sum, job) => sum + linesOf(job), 0);

@@ -10,6 +10,7 @@ import {
   rosterOf,
   scoresOf,
   share,
+  teasersOf,
 } from "../src/lib/edition.ts";
 import { address, paperAddress, readPaper } from "../src/lib/route.ts";
 import { rustle } from "../src/lib/rustle.ts";
@@ -49,6 +50,26 @@ test("a paper always has an even number of pages and shows every finished job on
     assert.deepEqual(new Set(shown), new Set(jobs.filter(({ outcome }) => outcome !== "split")));
     assert.equal(shown.length, new Set(shown).size);
   }
+});
+
+test("the front page has short news of what was fixed first, with the page of the whole story", () => {
+  const long = { ...job("fix", "closed"), why: "It hid errors. Nobody saw them." };
+  const plan = planEdition(night([job("left", "needs-you"), job("ready", "ready"), long]));
+  const teasers = teasersOf(plan);
+  assert.deepEqual(
+    teasers.map(({ job: { id }, text }) => [id, text]),
+    [
+      ["fix", "It hid errors."],
+      ["left", "Because."],
+    ],
+  );
+  for (const { job: told, page } of teasers) {
+    const sheet = plan[page - 1];
+    assert.ok(sheet && "jobs" in sheet && sheet.jobs.includes(told));
+  }
+  const many = Array.from({ length: 60 }, (_, place) => job(`j${place}`, "closed"));
+  assert.equal(teasersOf(planEdition(night(many))).length, 6);
+  assert.deepEqual(teasersOf(planEdition(night([]))), []);
 });
 
 test("jobs are spread evenly over the pages, and no page gets more than it can hold", () => {
