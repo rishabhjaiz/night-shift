@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { plainWords, unknownNumbers, writeWords } from "../src/agents/reporter.ts";
+import type { Job } from "../src/domain/job.ts";
 import { HAS_PR, type JobRecord, type NightState } from "../src/domain/night.ts";
 import { countsLine, plainMarkdown } from "../src/reporting/format.ts";
 import { reportMarkdown } from "../src/reporting/report.ts";
+import { issuesAnswer } from "../src/reporting/slack-answers.ts";
 import { startMessage, summaryMessage } from "../src/reporting/slack-messages.ts";
 import { testConfig } from "./helpers.ts";
 import { fakeModels } from "./world.ts";
@@ -97,18 +99,49 @@ test("the last Slack message has the result in numbers and stays within Slack's 
   const all = JSON.stringify(blocks);
   assert.match(text, /Closed 20/);
   assert.match(all, /20 issues fixed/);
-  assert.match(all, /9 → \*8\*/);
+  assert.match(all, /\*9 → 8\* open/);
   assert.match(all, /1 h 7 min/);
-  assert.match(all, /and 12 more in the report/);
+  assert.match(all, /and 15 more/);
   assert.ok(blocks.length <= 50);
   const texts = blocks.flatMap((block) => (block.text as { text: string } | undefined)?.text ?? []);
   assert.ok(texts.every((item) => item.length <= 3000));
 });
 
+test("the last Slack message has one line for each rule, with links to its pull requests", () => {
+  const pr = (number: number) => ({ number, url: `https://github.test/me/app/pull/${number}` });
+  const ready = [1, 2, 3, 4, 5, 6, 7].map((n) => job({ outcome: "ready", pr: pr(n) }));
+  const many = ["S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"].map((rule) =>
+    job({ outcome: "needs-you", rule: `ts:${rule}`, why: "It is a false alarm. More words." }),
+  );
+  const state = night({ jobs: [...ready, ...many], mergingStopped: "main is red" });
+  const words = { headline: "Head.", best_catch: "A catch.", went_wrong: "It went wrong." };
+  const all = JSON.stringify(summaryMessage(state, words).blocks);
+  assert.match(
+    all,
+    /\*S1\* {2}· {2}7 issues {2}· {2}<https:\/\/github\.test\/me\/app\/pull\/1\|#1> /,
+  );
+  assert.match(all, /pull\/5\|#5> and 2 more/);
+  assert.match(all, /_It is a false alarm\._/);
+  assert.match(all, /…and 1 more rule in the report/);
+  // Every fact stands there once, and Slack's columns are not used.
+  assert.equal(all.match(/main is red/g)?.length, 1);
+  assert.doesNotMatch(all, /Head\.|It went wrong|More words|"fields"/);
+});
+
+test("the issues for the next night are listed by rule, the biggest first", () => {
+  const batch = (rule: string, issues: number) =>
+    ({ rule, severity: "HIGH", issues: Array.from({ length: issues }) }) as unknown as Job;
+  const text = issuesAnswer(9, [batch("ts:S1", 2), batch("ts:S2", 4), batch("ts:S2", 3)]);
+  const [title, first, second] = text.split("\n");
+  assert.equal(title, "*9 open issues match your settings*, in 3 batches");
+  assert.equal(first, "•  *S2*  ·  high  ·  7 issues in 2 batches");
+  assert.match(second ?? "", /S1.*2 issues in 1 batch$/);
+});
+
 test("the first Slack message says what the night will do", () => {
   const all = JSON.stringify(startMessage(testConfig(), 130, 46));
-  assert.match(all, /130 issues in 46 batches/);
-  assert.match(all, /Off, you merge/);
+  assert.match(all, /\*130 issues\* to fix in .*, in 46 batches/);
+  assert.match(all, /You merge/);
 });
 
 test("a batch counts all its issues, and the Reporter may say how many", async () => {
@@ -139,7 +172,7 @@ test("what already has a pull request is told in short, and never needs you", ()
   assert.match(text, /## Needs you \(0\)\n\nNothing needs you\./);
   assert.equal(text.match(/^- src\/z\.js, S1$/gm)?.length, 2);
   const message = JSON.stringify(summaryMessage(state, plainWords(state)));
-  assert.match(message, /Already has a pull request\*\\n4 issues/);
+  assert.match(message, /4 already in a pull request/);
   assert.doesNotMatch(message, /🔎|z\.js/);
-  assert.doesNotMatch(JSON.stringify(summaryMessage(night(), plainWords(night()))), /Already has/);
+  assert.doesNotMatch(JSON.stringify(summaryMessage(night(), plainWords(night()))), /already in/);
 });
