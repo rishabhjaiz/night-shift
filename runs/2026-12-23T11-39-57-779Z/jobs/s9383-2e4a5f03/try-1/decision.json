@@ -1,0 +1,6 @@
+{
+  "changed": "In `initialize()` in apps/api/src/app/portfolio/calculator/portfolio-calculator.ts, the background `addJobToQueue` call now ends with a `.catch`. It logs through the existing `this.logger.error` that queueing the background portfolio snapshot calculation failed, with the user id and the error stack (or the raw error if it is not an Error). The other changed lines are only re-indentation of the call.",
+  "why": "The rejection was unhandled, so a queue failure (for example Redis being unavailable) could reach the global handler and possibly stop the process. The `.catch` handles it at the call site without waiting for the job or rethrowing. The expiry condition, job data, job options and returned cached snapshot are unchanged. `addJobToQueue` is an async method, so errors thrown inside it also arrive as rejections and are caught.",
+  "considered": "`await` would make the request wait for queueing and could make it fail. `void` would only silence the rule and leave the rejection unhandled. The other `addJobToQueue` call in the same method is already awaited and needs its error to propagate, so I left it alone.",
+  "unsure": "I did not run the tests, lint, type check, build or Prettier, as instructed. I indented the chained call by hand in the style I expect from Prettier, so the formatting is unconfirmed."
+}

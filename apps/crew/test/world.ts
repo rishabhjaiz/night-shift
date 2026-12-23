@@ -47,6 +47,7 @@ export class World {
   slackDown = false;
   /** The next request like this does its work, but the answer gets lost. */
   loseAnswerTo: RegExp | null = null;
+  whenLost = () => {};
   private count = 0;
 
   readonly handle = async (url: URL, request: IncomingMessage, response: ServerResponse) => {
@@ -60,6 +61,7 @@ export class World {
     const result = this.slack(what, body) ?? this.sonar(url) ?? this.github(what, url, body);
     if (this.loseAnswerTo?.test(what)) {
       this.loseAnswerTo = null;
+      this.whenLost();
       request.socket.destroy();
       return;
     }

@@ -1,0 +1,30 @@
+2026-12-23 17:09:58 sonar     18 open issues match, in 13 batches
+2026-12-23 17:10:02 crew      Copied rishabhjaiz/ghostfolio at 15087cee92
+2026-12-23 17:14:56 checks    Tests and lint pass on the untouched code
+2026-12-23 17:14:57 crew      apps/api/src/app/endpoints/activities/activities.controller.ts S9383  A pull request for this is open already
+2026-12-23 17:14:57 crew      apps/api/src/app/endpoints/admin/admin.controller.ts S9383  A pull request for this is open already
+2026-12-23 17:15:01 crew      Continued after a stop
+2026-12-23 17:15:02 crew      Going on with step "planner"
+2026-12-23 17:15:07 planner   apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  picked: If queueing this background job fails, nothing catches the error, which can stop the whole API process. Logging it fixes that without making the request wait.
+2026-12-23 17:15:08 tirion    apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  try 1 started
+2026-12-23 17:15:16 crew      Continued after a stop. Stopped the Tirion run that was left over
+2026-12-23 17:15:17 crew      Going on with step "fix"
+2026-12-23 17:15:17 tirion    apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  try 1 started
+2026-12-23 17:15:44 tirion    apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  try 1 finished in 27s
+2026-12-23 17:16:08 crew      Continued after a stop
+2026-12-23 17:16:09 crew      Going on with step "check"
+2026-12-23 17:20:46 checks    apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  tests, lint and limits passed
+2026-12-23 17:20:50 crew      Continued after a stop
+2026-12-23 17:20:50 crew      Going on with step "reviewer"
+2026-12-23 17:20:52 reviewer  apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  approved: The diff keeps addJobToQueue unawaited, attaches a .catch that logs via the file's existing this.logger with the user id, and does not rethrow, which matches the brief. The change is limited to the one call site and leaves the job data, options, and cached snapshot return unchanged.
+2026-12-23 17:20:55 crew      Continued after a stop
+2026-12-23 17:20:56 crew      Going on with step "skeptic"
+2026-12-23 17:20:59 skeptic   apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  found no case that breaks it
+2026-12-23 17:21:06 crew      apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  opened draft pull request 35
+2026-12-23 17:21:29 crew      Continued after a stop
+2026-12-23 17:21:30 crew      Going on with step "gate"
+2026-12-23 17:27:45 sonar     apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  CI passed, quality gate passed
+2026-12-23 17:27:45 crew      apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  ready: If queueing this background job fails, nothing catches the error, which can stop the whole API process. Logging it fixes that without making the request wait.
+2026-12-23 17:27:45 crew      Stopping: the time is up
+2026-12-23 17:27:50 reporter  Nothing got fixed last night: open issues stayed at 147, the quality gate still failed, and the run ran out of time.
+2026-12-23 17:27:50 crew      The night is over: the time is up

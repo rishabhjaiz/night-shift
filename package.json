@@ -16,6 +16,8 @@
     "slack:bot": "npm run --silent crew -- --slack-bot",
     "dashboard": "npm run --silent build && npm run --silent crew -- --dashboard",
     "dashboard:dev": "npm run --silent dev --workspace apps/dashboard",
+    "plug-test": "node apps/crew/test/plug/main.ts",
+    "plug-test:real": "node apps/crew/test/plug/real.ts",
     "runs:add": "npm run --silent crew -- --add-runs",
     "build": "npm run --silent build --workspace apps/dashboard",
     "lint": "biome check --error-on-warnings",

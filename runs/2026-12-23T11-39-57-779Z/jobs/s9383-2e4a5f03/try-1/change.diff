@@ -1,0 +1,46 @@
+diff --git a/apps/api/src/app/portfolio/calculator/portfolio-calculator.ts b/apps/api/src/app/portfolio/calculator/portfolio-calculator.ts
+index 870a469..e33353c 100644
+--- a/apps/api/src/app/portfolio/calculator/portfolio-calculator.ts
++++ b/apps/api/src/app/portfolio/calculator/portfolio-calculator.ts
+@@ -2440,20 +2440,27 @@ export abstract class PortfolioCalculator {
+ 
+       if (isCachedPortfolioSnapshotExpired) {
+         // Compute in the background
+-        this.portfolioSnapshotService.addJobToQueue({
+-          data: {
+-            calculationType,
+-            filters: this.filters,
+-            userCurrency: this.currency,
+-            userId: this.userId
+-          },
+-          name: PORTFOLIO_SNAPSHOT_PROCESS_JOB_NAME,
+-          opts: {
+-            ...PORTFOLIO_SNAPSHOT_PROCESS_JOB_OPTIONS,
+-            jobId,
+-            priority: PORTFOLIO_SNAPSHOT_COMPUTATION_QUEUE_PRIORITY_LOW
+-          }
+-        });
++        this.portfolioSnapshotService
++          .addJobToQueue({
++            data: {
++              calculationType,
++              filters: this.filters,
++              userCurrency: this.currency,
++              userId: this.userId
++            },
++            name: PORTFOLIO_SNAPSHOT_PROCESS_JOB_NAME,
++            opts: {
++              ...PORTFOLIO_SNAPSHOT_PROCESS_JOB_OPTIONS,
++              jobId,
++              priority: PORTFOLIO_SNAPSHOT_COMPUTATION_QUEUE_PRIORITY_LOW
++            }
++          })
++          .catch((error) => {
++            this.logger.error(
++              `Queueing the background portfolio snapshot calculation of user '${this.userId}' failed`,
++              error instanceof Error ? error.stack : error
++            );
++          });
+       }
+     } else {
+       if (attempt > PortfolioCalculator.MAX_INITIALIZATION_ATTEMPTS) {

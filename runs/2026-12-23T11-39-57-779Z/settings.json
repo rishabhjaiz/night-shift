@@ -1,0 +1,35 @@
+{
+  "target": {
+    "repo": "rishabhjaiz/ghostfolio",
+    "sonarProject": "rishabhjaiz_ghostfolio",
+    "image": "node:22-bookworm",
+    "install": "npm ci --ignore-scripts && npx prisma generate",
+    "test": "node --env-file=.env.example node_modules/.bin/nx run-many --target=test --all --parallel=2",
+    "lint": "npm run lint -- --quiet && npm run typecheck && npx tsc --noEmit -p apps/api/tsconfig.app.json && npx prettier --check apps libs"
+  },
+  "issues": {
+    "softwareQuality": [],
+    "severity": [
+      "BLOCKER",
+      "HIGH",
+      "MEDIUM"
+    ],
+    "rules": [
+      "typescript:S9383"
+    ],
+    "tags": [],
+    "languages": [
+      "ts"
+    ],
+    "skipPaths": [
+      "test/**"
+    ]
+  },
+  "merge": "never",
+  "maxRepairTries": 2,
+  "stopAfterMs": 600000,
+  "budget": {
+    "omegaUsd": 1,
+    "tirionRuns": 6
+  }
+}
