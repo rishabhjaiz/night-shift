@@ -13,10 +13,6 @@
   border-radius: var(--round);
   background: var(--card);
 }
-.night > li[data-kind="break"] {
-  border: 1px dashed var(--work);
-  background: none;
-}
 .night > li[data-kind="skipped"] {
   grid-template-columns: minmax(0, 1fr);
   color: var(--soft);
@@ -27,8 +23,7 @@
 .night details :is(p, ul) {
   margin-top: 12px;
 }
-.night > li > time,
-.break {
+.night > li > time {
   color: var(--soft);
   line-height: 24px;
 }

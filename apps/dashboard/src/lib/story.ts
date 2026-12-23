@@ -7,24 +7,23 @@ import type {
   RunSummary,
   Segment,
 } from "@nocturnal-workers/contract";
-import { capitalize, clock, count, day, duration } from "./format.ts";
+import { capitalize, clock, count, day } from "./format.ts";
 import { splitPath } from "./issues.ts";
-
-export type Restart = RunDetails["restarts"][number];
 
 /** One issue from the moment it was picked to its end. */
 export interface Chapter {
-  kind: "issue";
   at: number;
   job: RunJob;
   steps: Segment[];
 }
 
-/** The crew was switched off for a while. */
-export interface Break {
-  kind: "break";
-  at: number;
-  until: number;
+/** The crew was killed or lost power. */
+export interface PowerCut {
+  /** Its last line in the log. The cut itself was a little later, but nobody could write that down. */
+  from: number;
+  /** Null when nobody has started it again. */
+  until: number | null;
+  next: string | null;
 }
 
 /** What an agent's message says, without the label the log puts before it. */
@@ -41,20 +40,42 @@ function withoutEchoes(steps: Segment[]): Segment[] {
 }
 
 /** The night in the order it happened. Issues without a saved step come last. */
-export function tellNight({ jobs, segments, restarts }: RunDetails): (Chapter | Break)[] {
+export function tellNight({ jobs, segments }: RunDetails): Chapter[] {
   const chapters = jobs.map((job): Chapter => {
     const steps = withoutEchoes(segments.filter((segment) => segment.job === job.id));
-    return { kind: "issue", at: steps[0]?.from ?? Number.POSITIVE_INFINITY, job, steps };
+    return { at: steps[0]?.from ?? Number.POSITIVE_INFINITY, job, steps };
   });
-  const breaks = restarts.map(
-    ({ lastSeen, at }): Break => ({
-      kind: "break",
-      at: Date.parse(lastSeen),
+  // Two issues without a step are equal, and Infinity minus Infinity is not a number.
+  return chapters.sort((a, b) => (a.at === b.at ? 0 : a.at - b.at));
+}
+
+/** The steps of a job, as the crew's log names them. */
+const STEPS: Record<string, string> = {
+  planner: "Choosing the next issue",
+  "check-plan": "Checking the plan",
+  fix: "Tirion's fix",
+  check: "The tests",
+  reviewer: "The Reviewer",
+  "read-review": "Reading the review",
+  skeptic: "The Skeptic",
+  publish: "The pull request",
+  gate: "Waiting for GitHub and SonarQube",
+  judge: "Deciding what comes next",
+  finish: "Finishing the issue",
+};
+
+/** Every time the crew was cut off, and the one it has not come back from. */
+export function powerCuts({ summary, details }: Run): PowerCut[] {
+  const cuts = details.restarts.map(
+    ({ lastSeen, at, next }): PowerCut => ({
+      from: Date.parse(lastSeen),
       until: Date.parse(at),
+      next: next && (STEPS[next] ?? next),
     }),
   );
-  // Two issues without a step are equal, and Infinity minus Infinity is not a number.
-  return [...chapters, ...breaks].sort((a, b) => (a.at === b.at ? 0 : a.at - b.at));
+  // Without this number the run saved nothing, so there is nothing to go on with.
+  const dead = summary.endedAt !== null && !summary.finished && details.open !== null;
+  return dead ? [...cuts, { from: summary.endedAt ?? 0, until: null, next: null }] : cuts;
 }
 
 /** `transfer-balance-dialog.component.ts` is the "Transfer balance dialog". */
@@ -214,6 +235,3 @@ export function timeShares(segments: Segment[]): Share[] {
       .reduce((sum, { from, to }) => sum + to - from, 0),
   })).filter(({ ms }) => ms > 0);
 }
-
-export const tellBreak = ({ at, until }: Break): string =>
-  `The crew was switched off for ${duration(until - at)}, then went on where it had stopped.`;

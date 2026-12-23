@@ -217,6 +217,8 @@ The ones for every day are in the [quick start](#quick-start). The others:
 | `npm run slack:test` | Sends the report of the last night as a test message |
 | `npm run plug-test` | Pulls the plug at nine places in pretended nights. Needs no keys |
 | `npm run plug-test:real` | Pulls it five times during one real job on this computer. Pushes nothing |
+| `npm run plug:check` | Says if a night is running, and at which step |
+| `npm run plug:pull` | Kills the running night at once, like a power cut. Go on with `npm run resume` |
 | `npm run runs:add` | Checks finished nights for keys and private paths, and stages them for a git commit |
 | `npm run site` | Writes the dashboard as plain files to `dist/site`, for any web server |
 

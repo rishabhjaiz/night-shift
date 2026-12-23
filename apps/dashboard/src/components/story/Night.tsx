@@ -3,7 +3,7 @@ import { useState } from "react";
 import { clock, count } from "../../lib/format.ts";
 import { shortRule } from "../../lib/issues.ts";
 import { hasPr, isLeftAlone } from "../../lib/paper.ts";
-import { type Chapter, tellBreak, tellNight, titleOf } from "../../lib/story.ts";
+import { tellNight, titleOf } from "../../lib/story.ts";
 import { IssueChapter } from "./IssueChapter.tsx";
 import styles from "./Night.module.css";
 
@@ -12,17 +12,13 @@ export function Night({ run }: Readonly<{ run: Run }>) {
   const running = run.summary.endedAt === null;
   const parts = tellNight(run.details);
   const leftOut = (test: (job: RunJob) => boolean) =>
-    parts.flatMap((part) => (part.kind === "issue" && test(part.job) ? [part.job] : []));
+    parts.flatMap(({ job }) => (test(job) ? [job] : []));
   const skipped = leftOut(hasPr);
   const leftAlone = leftOut(isLeftAlone);
-  const night = parts.filter(
-    (part) => part.kind !== "issue" || !(hasPr(part.job) || isLeftAlone(part.job)),
-  );
+  const night = parts.filter(({ job }) => !(hasPr(job) || isLeftAlone(job)));
   /** Undefined until someone opens or closes an entry. */
   const [chosen, setChosen] = useState<string | null>();
-  const tried = night.filter(
-    (part): part is Chapter => part.kind === "issue" && part.job.tries > 0,
-  );
+  const tried = night.filter(({ job }) => job.tries > 0);
   // Live, the newest is what matters. Later, the story starts at its beginning.
   const first = (running ? tried.at(-1) : tried[0])?.job.id ?? null;
   const open = chosen === undefined ? first : chosen;
@@ -33,18 +29,14 @@ export function Night({ run }: Readonly<{ run: Run }>) {
   return (
     <ol className={styles.night}>
       {night.map((part) => (
-        <li key={part.kind === "issue" ? part.job.id : part.at} data-kind={part.kind}>
+        <li key={part.job.id}>
           <time>{Number.isFinite(part.at) && clock(part.at)}</time>
-          {part.kind === "break" ? (
-            <p className={styles.break}>{tellBreak(part)}</p>
-          ) : (
-            <IssueChapter
-              run={run}
-              chapter={part}
-              isOpen={part.job.id === open}
-              onToggle={() => setChosen(part.job.id === open ? null : part.job.id)}
-            />
-          )}
+          <IssueChapter
+            run={run}
+            chapter={part}
+            isOpen={part.job.id === open}
+            onToggle={() => setChosen(part.job.id === open ? null : part.job.id)}
+          />
         </li>
       ))}
       <LeftOut

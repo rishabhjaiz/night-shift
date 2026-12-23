@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -217,6 +225,31 @@ test("a run from before batches still shows its file, and results are found by i
   const known = { ...state, jobs: [{ ...job, outcome: "left-alone" }] };
   writeFileSync(join(root, "run-2", "state.json"), JSON.stringify(known));
   assert.equal(new SavedRuns(root).results().get("k1")?.run, "run");
+});
+
+test("a restart names the step the crew went on with, as its log says", async (t) => {
+  const root = tempDir(t);
+  const { baseUrl } = await startWorld(t);
+  const runDir = join(root, "run");
+  await makeNight({ baseUrl, runDir, origin: makeRepo(root) }).work();
+  const file = join(runDir, "state.json");
+  const state = JSON.parse(readFileSync(file, "utf8"));
+  const at = (minute: number) => `2030-01-01T00:0${minute}:00.000Z`;
+  // The second one was stopped again before the log could name a step.
+  state.restarts = [1, 3, 5].map((minute) => ({
+    lastSeen: at(minute - 1),
+    at: at(minute),
+    step: "x",
+  }));
+  writeFileSync(file, JSON.stringify(state));
+  const goesOn = (minute: number, step: string) =>
+    `${JSON.stringify({ seq: minute, time: at(minute), agent: "crew", type: "continue", message: `Going on with step "${step}"` })}\n`;
+  appendFileSync(join(runDir, "events.jsonl"), goesOn(2, "fix") + goesOn(6, "gate"));
+  assert.deepEqual(new SavedRuns(root).get("run")?.details.restarts, [
+    { lastSeen: at(0), at: at(1), next: "fix" },
+    { lastSeen: at(2), at: at(3), next: null },
+    { lastSeen: at(4), at: at(5), next: "gate" },
+  ]);
 });
 
 test("the site has the same answers as files, only of the nights it may show", async (t) => {

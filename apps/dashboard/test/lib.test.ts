@@ -13,7 +13,7 @@ import {
   endingOf,
   headline,
   opening,
-  tellBreak,
+  powerCuts,
   tellNight,
   tellStep,
   timePerIssue,
@@ -63,25 +63,46 @@ const details = (more: Partial<RunDetails>): RunDetails => ({
   ...more,
 });
 
-test("the night is told in the order it happened, and a stop is part of it", () => {
+test("the night is told in the order it happened", () => {
   const late = { ...segment("planner", 9 * MINUTE, 10 * MINUTE), job: "late" };
   const night = tellNight(
     details({
       jobs: [job("never"), job("late"), job("a"), job("never-too")],
       segments: [segment("planner", 0, MINUTE), late],
-      restarts: [{ lastSeen: "1970-01-01T00:04:00Z", at: "1970-01-01T00:07:00Z" }],
     }),
   );
   assert.deepEqual(
-    night.map((part) => (part.kind === "issue" ? part.job.id : tellBreak(part))),
-    [
-      "a",
-      "The crew was switched off for 3 min, then went on where it had stopped.",
-      "late",
-      "never",
-      "never-too",
-    ],
+    night.map((part) => part.job.id),
+    ["a", "late", "never", "never-too"],
   );
+});
+
+test("every power cut says when the crew was back and what it went on with", () => {
+  const summary = { name: "n", repo: "r", startedAt: 0, outcomes: [], fixed: 0 };
+  const cut = { lastSeen: "1970-01-01T00:04:00Z", at: "1970-01-01T00:07:00Z" };
+  const restarts = [
+    { ...cut, next: "gate" },
+    { ...cut, next: "new-step" },
+    { ...cut, next: null },
+  ];
+  const cuts = (endedAt: number | null, finished: boolean, more: Partial<RunDetails>) =>
+    powerCuts({ summary: { ...summary, endedAt, finished }, details: details(more) });
+  const back = { from: 4 * MINUTE, until: 7 * MINUTE };
+  const told = [
+    { ...back, next: "Waiting for GitHub and SonarQube" },
+    { ...back, next: "new-step" },
+    { ...back, next: null },
+  ];
+  assert.deepEqual(cuts(null, false, { restarts }), told);
+  assert.deepEqual(cuts(9 * MINUTE, true, { restarts }), told);
+
+  // Killed, and nobody has started it again. Only a night that saved something can go on.
+  const open = { before: 3, after: null };
+  assert.deepEqual(cuts(9 * MINUTE, false, { open }), [
+    { from: 9 * MINUTE, until: null, next: null },
+  ]);
+  assert.deepEqual(cuts(9 * MINUTE, false, {}), []);
+  assert.deepEqual(cuts(null, false, { open }), []);
 });
 
 test("a failed try is told once, and two different refusals are both told", () => {
@@ -93,7 +114,7 @@ test("a failed try is told once, and two different refusals are both told", () =
     no("reviewer", "refused: Still too much"),
   ];
   const [told] = tellNight(details({ jobs: [job("a")], segments }));
-  assert.ok(told?.kind === "issue");
+  assert.ok(told);
   assert.deepEqual(
     told.steps.map((step) => tellStep(step).words),
     ["No approval", "Too much", "Still too much"],

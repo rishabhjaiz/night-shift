@@ -5,6 +5,9 @@ export const usd = (amount: number): string => `$${amount.toFixed(2)}`;
 export const clock = (time: number | string): string =>
   new Date(time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
+/** With seconds, for things that happen within a minute. */
+export const exactClock = (time: number): string => new Date(time).toLocaleTimeString("en-GB");
+
 export const day = (time: number): string =>
   new Date(time).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
