@@ -1,0 +1,54 @@
+diff --git a/apps/api/src/services/import/import.service.ts b/apps/api/src/services/import/import.service.ts
+index e80b191..fefeda0 100644
+--- a/apps/api/src/services/import/import.service.ts
++++ b/apps/api/src/services/import/import.service.ts
+@@ -46,7 +46,7 @@ import {
+   UserWithSettings
+ } from '@ghostfolio/common/types';
+ 
+-import { Injectable } from '@nestjs/common';
++import { Injectable, Logger } from '@nestjs/common';
+ import {
+   Account,
+   DataSource,
+@@ -65,6 +65,8 @@ import { AssetProfileToCreate } from './interfaces/asset-profile-to-create.inter
+ 
+ @Injectable()
+ export class ImportService {
++  private readonly logger = new Logger(ImportService.name);
++
+   public constructor(
+     private readonly accountService: AccountService,
+     private readonly activitiesService: ActivitiesService,
+@@ -1073,15 +1075,22 @@ export class ImportService {
+         });
+       });
+ 
+-      this.dataGatheringService.gatherSymbols({
+-        dataGatheringItems: uniqueActivities.map(({ assetProfile, date }) => {
+-          return {
+-            date,
+-            dataSource: assetProfile.dataSource,
+-            symbol: assetProfile.symbol
+-          };
+-        }),
+-        priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
++      Promise.resolve(
++        this.dataGatheringService.gatherSymbols({
++          dataGatheringItems: uniqueActivities.map(({ assetProfile, date }) => {
++            return {
++              date,
++              dataSource: assetProfile.dataSource,
++              symbol: assetProfile.symbol
++            };
++          }),
++          priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
++        })
++      ).catch((error) => {
++        this.logger.error(
++          'Could not gather the symbol data after the import',
++          error.stack
++        );
+       });
+     }
+ 

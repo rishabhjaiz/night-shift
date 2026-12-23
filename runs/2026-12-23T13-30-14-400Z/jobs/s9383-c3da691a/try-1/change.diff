@@ -1,0 +1,13 @@
+diff --git a/apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts b/apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts
+index 1e730f3..160296a 100644
+--- a/apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts
++++ b/apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts
+@@ -905,7 +905,7 @@ export class GfAssetProfileDialogComponent implements OnInit {
+ 
+   protected onTriggerSubmitAssetProfileForm() {
+     if (this.assetProfileForm.valid) {
+-      this.onSubmitAssetProfileForm();
++      void this.onSubmitAssetProfileForm();
+     }
+   }
+ 

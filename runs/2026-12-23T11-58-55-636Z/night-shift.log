@@ -1,0 +1,24 @@
+2026-12-23 17:28:56 sonar     18 open issues match, in 13 batches
+2026-12-23 17:29:00 crew      Copied rishabhjaiz/ghostfolio at 15087cee92
+2026-12-23 17:34:06 checks    Tests and lint pass on the untouched code
+2026-12-23 17:34:10 crew      Continued after a stop
+2026-12-23 17:34:11 crew      Going on with step "planner"
+2026-12-23 17:34:19 planner   apps/api/src/app/endpoints/admin/admin.controller.ts S9383  picked: Three admin actions start data gathering without handling failures, so a rejected promise could go unhandled and even stop the API process. Logging the error fixes this while the requests still return right away.
+2026-12-23 17:34:19 tirion    apps/api/src/app/endpoints/admin/admin.controller.ts S9383  try 1 started
+2026-12-23 17:34:28 crew      Continued after a stop. Stopped the Tirion run that was left over
+2026-12-23 17:34:28 crew      Going on with step "fix"
+2026-12-23 17:34:29 tirion    apps/api/src/app/endpoints/admin/admin.controller.ts S9383  try 1 started
+2026-12-23 17:34:47 tirion    apps/api/src/app/endpoints/admin/admin.controller.ts S9383  try 1 finished in 19s
+2026-12-23 17:35:14 crew      Continued after a stop
+2026-12-23 17:35:15 crew      Going on with step "check"
+2026-12-23 17:39:57 checks    apps/api/src/app/endpoints/admin/admin.controller.ts S9383  tests, lint and limits passed
+2026-12-23 17:40:00 crew      Continued after a stop
+2026-12-23 17:40:01 crew      Going on with step "reviewer"
+2026-12-23 17:40:04 reviewer  apps/api/src/app/endpoints/admin/admin.controller.ts S9383  approved: Each of the three background calls now ends in a .catch that logs through the existing AdminController Logger, with the operation named and symbol and dataSource included for gatherSymbol. The handlers still return without awaiting, and the call arguments, guards, and the pre-gatherMax work are unchanged.
+2026-12-23 17:40:07 crew      Continued after a stop
+2026-12-23 17:40:07 crew      Going on with step "skeptic"
+2026-12-23 17:40:14 skeptic   apps/api/src/app/endpoints/admin/admin.controller.ts S9383  found no case that breaks it
+2026-12-23 17:40:14 crew      apps/api/src/app/endpoints/admin/admin.controller.ts S9383  fixed: Three admin actions start data gathering without handling failures, so a rejected promise could go unhandled and even stop the API process. Logging the error fixes this while the requests still return right away.
+2026-12-23 17:40:14 crew      Stopping: one job was asked for
+2026-12-23 17:40:18 reporter  The night fixed 3 issues in 1 batch, but SonarQube still shows 147 open issues and the quality gate failed.
+2026-12-23 17:40:18 crew      The night is over: one job was asked for

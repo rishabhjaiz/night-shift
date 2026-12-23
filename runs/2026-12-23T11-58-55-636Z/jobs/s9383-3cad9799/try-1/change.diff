@@ -1,0 +1,50 @@
+diff --git a/apps/api/src/app/endpoints/admin/admin.controller.ts b/apps/api/src/app/endpoints/admin/admin.controller.ts
+index 203a918..d968605 100644
+--- a/apps/api/src/app/endpoints/admin/admin.controller.ts
++++ b/apps/api/src/app/endpoints/admin/admin.controller.ts
+@@ -78,7 +78,9 @@ export class AdminController {
+   @Post('gather')
+   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
+   public async gatherRecentMarketData(): Promise<void> {
+-    this.dataGatheringService.gatherRecentMarketData();
++    this.dataGatheringService.gatherRecentMarketData().catch((error) => {
++      this.logger.error('Could not gather recent market data', error);
++    });
+   }
+ 
+   @HasPermission(permissions.accessAdminControl)
+@@ -105,7 +107,9 @@ export class AdminController {
+       })
+     );
+ 
+-    this.dataGatheringService.gatherMax();
++    this.dataGatheringService.gatherMax().catch((error) => {
++      this.logger.error('Could not gather max market data', error);
++    });
+   }
+ 
+   @HasPermission(permissions.accessAdminControl)
+@@ -176,11 +180,18 @@ export class AdminController {
+       date = startDate;
+     }
+ 
+-    this.dataGatheringService.gatherSymbol({
+-      dataSource,
+-      date,
+-      symbol
+-    });
++    this.dataGatheringService
++      .gatherSymbol({
++        dataSource,
++        date,
++        symbol
++      })
++      .catch((error) => {
++        this.logger.error(
++          `Could not gather market data for ${symbol} (${dataSource})`,
++          error
++        );
++      });
+ 
+     return;
+   }

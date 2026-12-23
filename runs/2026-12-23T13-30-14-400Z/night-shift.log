@@ -1,0 +1,167 @@
+2026-12-23 19:00:15 sonar     99 open issues match, in 38 batches
+2026-12-23 19:00:18 crew      Copied rishabhjaiz/ghostfolio at 124ea87f8f
+2026-12-23 19:07:22 checks    Tests and lint pass on the untouched code
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur-in-base-currency-eur.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-fee.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-googl-buy.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-jnug-buy-and-sell-and-buy-and-sell.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-liability.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-msft-buy-from-two-data-sources.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-msft-buy-with-dividend.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-novn-buy-and-sell-partially.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-novn-buy-and-sell.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-valuable.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-buy-and-buy.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-buy-and-sell.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-buy.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-sell-and-buy-on-same-day.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts S6426  A pull request for this is open already
+2026-12-23 19:07:24 crew      libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts S6534  A pull request for this is open already
+2026-12-23 19:07:24 crew      libs/ui/src/lib/value/value.component.stories.ts S6534  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/user/user.service.ts S7737  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/client/src/app/components/admin-market-data/admin-market-data.component.ts S7737  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/client/src/app/pages/portfolio/activities/activities-page.component.ts S7737  A pull request for this is open already
+2026-12-23 19:07:24 crew      libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts S7737  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/endpoints/data-providers/ghostfolio/ghostfolio.service.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/data-provider/financial-modeling-prep/financial-modeling-prep.service.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/data-provider/google-sheets/google-sheets.service.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/queues/data-gathering/data-gathering.processor.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.module.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.processor.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/queues/statistics-gathering/statistics-gathering.processor.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/client/src/app/components/portfolio-summary/portfolio-summary.component.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      libs/common/src/lib/helper.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      libs/ui/src/lib/line-chart/line-chart.component.ts S7773  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/endpoints/auth/oidc.helper.ts S8786  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/helper/mcp-oauth.helper.ts S8786  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/i18n/i18n.service.ts S8786  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S2871  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts S2871  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/data-provider/data-provider.service.ts S2871  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts S2871  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/services/user/user.service.ts S2871  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/client/src/app/components/admin-market-data/create-asset-profile-dialog/create-asset-profile-dialog.component.ts S2871  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/client/src/app/components/user-account-settings/user-account-settings.component.ts S2871  A pull request for this is open already
+2026-12-23 19:07:24 crew      libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts S2871  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/endpoints/activities/activities.controller.ts S9383  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/endpoints/admin/admin.controller.ts S9383  A pull request for this is open already
+2026-12-23 19:07:24 crew      apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S9383  A pull request for this is open already
+2026-12-23 19:07:28 planner   apps/client/src/app/pages/about/changelog/changelog-page.scss and 2 more files S4670  left alone: This looks like a false alarm: `markdown` is most likely an Angular component's element name, not a typo for an HTML tag. Renaming or removing the selector would break the page styling.
+2026-12-23 19:07:28 crew      apps/client/src/app/pages/about/changelog/changelog-page.scss and 2 more files S4670  split: Each file is tried alone. This looks like a false alarm: `markdown` is most likely an Angular component's element name, not a typo for an HTML tag. Renaming or removing the selector would break the page styling.
+2026-12-23 19:07:33 planner   apps/client/src/app/pages/about/changelog/changelog-page.scss S4670  left alone: `markdown` looks like a custom Angular element rather than a typo, so the rule is most likely raising a false alarm. Renaming or removing the selector could break the page's styling.
+2026-12-23 19:07:33 crew      apps/client/src/app/pages/about/changelog/changelog-page.scss S4670  needs-you: `markdown` looks like a custom Angular element rather than a typo, so the rule is most likely raising a false alarm. Renaming or removing the selector could break the page's styling.
+2026-12-23 19:07:38 planner   apps/client/src/app/pages/about/privacy-policy/privacy-policy-page.scss S4670  left alone: `markdown` looks like an Angular component's element name rather than a typo, so SonarQube is probably raising a false alarm. Renaming or removing the selector could break the link styling.
+2026-12-23 19:07:38 crew      apps/client/src/app/pages/about/privacy-policy/privacy-policy-page.scss S4670  needs-you: `markdown` looks like an Angular component's element name rather than a typo, so SonarQube is probably raising a false alarm. Renaming or removing the selector could break the link styling.
+2026-12-23 19:07:44 planner   apps/client/src/app/pages/about/terms-of-service/terms-of-service-page.scss S4670  left alone: This looks like a false alarm: `markdown` is most likely a custom Angular element, not a typo. Renaming or removing the selector would break the link styling.
+2026-12-23 19:07:44 crew      apps/client/src/app/pages/about/terms-of-service/terms-of-service-page.scss S4670  needs-you: This looks like a false alarm: `markdown` is most likely a custom Angular element, not a typo. Renaming or removing the selector would break the link styling.
+2026-12-23 19:07:49 planner   apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S7059  left alone: The constructor starts this work on purpose: it keeps the promise for consumers to await and handles unawaited rejections. Moving it out would change when the work starts and could require changes outside this file.
+2026-12-23 19:07:49 crew      apps/api/src/app/portfolio/calculator/portfolio-calculator.ts S7059  needs-you: The constructor starts this work on purpose: it keeps the promise for consumers to await and handles unawaited rejections. Moving it out would change when the work starts and could require changes outside this file.
+2026-12-23 19:07:58 planner   libs/ui/src/lib/currency-selector/currency-selector.component.html and 1 more file InputWithoutLabelCheck  left alone: Both inputs are Angular Material inputs in reusable components, so any label probably comes from outside these templates. A fixed id or aria-label here could give duplicate ids or replace the context-specific label, and the snippets don't show how labels are linked.
+2026-12-23 19:07:58 crew      libs/ui/src/lib/currency-selector/currency-selector.component.html and 1 more file InputWithoutLabelCheck  split: Each file is tried alone. Both inputs are Angular Material inputs in reusable components, so any label probably comes from outside these templates. A fixed id or aria-label here could give duplicate ids or replace the context-specific label, and the snippets don't show how labels are linked.
+2026-12-23 19:08:06 planner   libs/ui/src/lib/currency-selector/currency-selector.component.html InputWithoutLabelCheck  left alone: Adding an id alone would not label the input, and a fixed aria-label here could override the caller's label or be wrong or untranslated. The right label cannot be determined from the code shown.
+2026-12-23 19:08:06 crew      libs/ui/src/lib/currency-selector/currency-selector.component.html InputWithoutLabelCheck  needs-you: Adding an id alone would not label the input, and a fixed aria-label here could override the caller's label or be wrong or untranslated. The right label cannot be determined from the code shown.
+2026-12-23 19:08:13 planner   libs/ui/src/lib/symbol-autocomplete/symbol-autocomplete.component.html InputWithoutLabelCheck  left alone: This looks like a reusable Angular Material autocomplete input, so its label probably depends on where it is used. A fixed `id` or `aria-label` added here could repeat across instances or override the parent's label, and the snippet doesn't show which text is right.
+2026-12-23 19:08:13 crew      libs/ui/src/lib/symbol-autocomplete/symbol-autocomplete.component.html InputWithoutLabelCheck  needs-you: This looks like a reusable Angular Material autocomplete input, so its label probably depends on where it is used. A fixed `id` or `aria-label` added here could repeat across instances or override the parent's label, and the snippet doesn't show which text is right.
+2026-12-23 19:08:19 planner   libs/ui/src/lib/carousel/carousel.component.html S6845  left alone: The tabindex="0" on the carousel list looks deliberate, so keyboard users can focus it. Removing it would change keyboard navigation, and the template alone does not show that this is safe.
+2026-12-23 19:08:19 crew      libs/ui/src/lib/carousel/carousel.component.html S6845  needs-you: The tabindex="0" on the carousel list looks deliberate, so keyboard users can focus it. Removing it would change keyboard navigation, and the template alone does not show that this is safe.
+2026-12-23 19:08:28 planner   apps/api/src/app/endpoints/symbols/symbols.controller.ts S4822  left alone: The finding looks real, but adding `await` would send rejected lookups through a catch block that they currently seem to skip, which could change API error responses. The catch body and the lookup method are not shown, so a behaviour-preserving fix cannot be confirmed.
+2026-12-23 19:08:28 crew      apps/api/src/app/endpoints/symbols/symbols.controller.ts S4822  needs-you: The finding looks real, but adding `await` would send rejected lookups through a catch block that they currently seem to skip, which could change API error responses. The catch body and the lookup method are not shown, so a behaviour-preserving fix cannot be confirmed.
+2026-12-23 19:08:33 planner   apps/api/src/services/subscription/subscription.service.ts S6959  left alone: Both reduce() calls sit inside `if (subscriptions.length > 0)`, so they never run on an empty array and cannot throw the error this rule warns about.
+2026-12-23 19:08:33 crew      apps/api/src/services/subscription/subscription.service.ts S6959  needs-you: Both reduce() calls sit inside `if (subscriptions.length > 0)`, so they never run on an empty array and cannot throw the error this rule warns about.
+2026-12-23 19:08:41 planner   apps/api/src/services/activities/activities.service.ts S9383  picked: These two background calls run while the app is serving requests, and if either rejects, the unhandled rejection can take down the whole API. Logging the failure fixes that without making anyone wait.
+2026-12-23 19:08:42 tirion    apps/api/src/services/activities/activities.service.ts S9383  try 1 started
+2026-12-23 19:09:24 tirion    apps/api/src/services/activities/activities.service.ts S9383  try 1 finished in 42s
+2026-12-23 19:14:10 checks    apps/api/src/services/activities/activities.service.ts S9383  tests, lint and limits passed
+2026-12-23 19:14:14 reviewer  apps/api/src/services/activities/activities.service.ts S9383  approved: Both background calls now end in a .catch that logs with the symbol and data source and does not rethrow, and the Logger import matches the brief. The destructuring and the reordered gatherSymbols payload keys don't change the data sent, and the conditions and call order stay the same.
+2026-12-23 19:14:19 skeptic   apps/api/src/services/activities/activities.service.ts S9383  found no case that breaks it
+2026-12-23 19:14:26 crew      apps/api/src/services/activities/activities.service.ts S9383  opened draft pull request 37
+2026-12-23 19:20:56 sonar     apps/api/src/services/activities/activities.service.ts S9383  CI passed, quality gate passed
+2026-12-23 19:20:56 crew      apps/api/src/services/activities/activities.service.ts S9383  ready: These two background calls run while the app is serving requests, and if either rejects, the unhandled rejection can take down the whole API. Logging the failure fixes that without making anyone wait. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 19:21:03 planner   apps/api/src/services/benchmark/benchmark.service.ts S9383  picked: A failed background refresh of expired benchmarks is currently unhandled and can take down the API process if nothing else catches it. Logging the failure fixes that without making the request wait.
+2026-12-23 19:21:04 tirion    apps/api/src/services/benchmark/benchmark.service.ts S9383  try 1 started
+2026-12-23 19:21:22 tirion    apps/api/src/services/benchmark/benchmark.service.ts S9383  try 1 finished in 19s
+2026-12-23 19:26:51 checks    apps/api/src/services/benchmark/benchmark.service.ts S9383  tests, lint and limits passed
+2026-12-23 19:26:52 reviewer  apps/api/src/services/benchmark/benchmark.service.ts S9383  approved: The change adds a .catch that logs the failed background refresh through the existing logger, which removes the unhandled rejection instead of hiding it with void. The cached benchmarks are still returned immediately, the refresh runs only when the expiration is past with the same enableSharing argument, and the error is not rethrown, so the brief's constraints hold with no extra changes.
+2026-12-23 19:26:55 skeptic   apps/api/src/services/benchmark/benchmark.service.ts S9383  found no case that breaks it
+2026-12-23 19:26:56 crew      Step publish failed: GitHub answered 422: tree.sha 454904b84fc5b4655b58323db274ce2b95df3150 is not a valid blob (POST /repos/rishabhjaiz/ghostfolio/git/trees)
+2026-12-23 19:26:56 crew      Trying again in 60s
+2026-12-23 19:27:57 crew      Going on with step "publish"
+2026-12-23 19:28:03 crew      apps/api/src/services/benchmark/benchmark.service.ts S9383  opened draft pull request 38
+2026-12-23 19:37:25 sonar     apps/api/src/services/benchmark/benchmark.service.ts S9383  CI passed, quality gate passed
+2026-12-23 19:37:25 crew      apps/api/src/services/benchmark/benchmark.service.ts S9383  ready: A failed background refresh of expired benchmarks is currently unhandled and can take down the API process if nothing else catches it. Logging the failure fixes that without making the request wait. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 19:37:34 planner   apps/api/src/services/cron/cron.service.ts S9383  picked: Two scheduled calls are not awaited, so a failure escapes the cron method and could stop the API process. Awaiting them hands the error to the scheduler, which should catch and log it in @nestjs/schedule.
+2026-12-23 19:37:34 tirion    apps/api/src/services/cron/cron.service.ts S9383  try 1 started
+2026-12-23 19:37:51 tirion    apps/api/src/services/cron/cron.service.ts S9383  try 1 finished in 16s
+2026-12-23 19:42:25 checks    apps/api/src/services/cron/cron.service.ts S9383  tests, lint and limits passed
+2026-12-23 19:42:26 reviewer  apps/api/src/services/cron/cron.service.ts S9383  approved: Adding await to the two unawaited async calls fixes the unhandled-promise issue without using void, and the schedules, feature flag check, and other methods are unchanged, as the brief requires. The diff is minimal and matches the style of the rest of the file.
+2026-12-23 19:42:29 skeptic   apps/api/src/services/cron/cron.service.ts S9383  found no case that breaks it
+2026-12-23 19:42:35 crew      apps/api/src/services/cron/cron.service.ts S9383  opened draft pull request 39
+2026-12-23 19:50:07 sonar     apps/api/src/services/cron/cron.service.ts S9383  CI passed, quality gate passed
+2026-12-23 19:50:07 crew      apps/api/src/services/cron/cron.service.ts S9383  ready: Two scheduled calls are not awaited, so a failure escapes the cron method and could stop the API process. Awaiting them hands the error to the scheduler, which should catch and log it in @nestjs/schedule. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 19:50:17 planner   apps/api/src/services/data-provider/data-provider.service.ts S9383  picked: These two Redis writes are not awaited and have no rejection handler, so a failed write can go unhandled and may stop the API process. Catching and logging fixes that without slowing down quote requests.
+2026-12-23 19:50:17 tirion    apps/api/src/services/data-provider/data-provider.service.ts S9383  try 1 started
+2026-12-23 19:50:43 tirion    apps/api/src/services/data-provider/data-provider.service.ts S9383  try 1 finished in 26s
+2026-12-23 19:55:15 checks    apps/api/src/services/data-provider/data-provider.service.ts S9383  tests, lint and limits passed
+2026-12-23 19:55:18 reviewer  apps/api/src/services/data-provider/data-provider.service.ts S9383  approved: Both floating set calls now end in a .catch that logs through this.logger.error with the symbol and data source, as the brief asked. The arguments, the non-blocking behaviour, and the returned quotes are unchanged, and nothing outside the brief was touched.
+2026-12-23 19:55:21 skeptic   apps/api/src/services/data-provider/data-provider.service.ts S9383  found no case that breaks it
+2026-12-23 19:55:27 crew      apps/api/src/services/data-provider/data-provider.service.ts S9383  opened draft pull request 40
+2026-12-23 20:02:04 sonar     apps/api/src/services/data-provider/data-provider.service.ts S9383  CI passed, quality gate passed
+2026-12-23 20:02:05 crew      apps/api/src/services/data-provider/data-provider.service.ts S9383  ready: These two Redis writes are not awaited and have no rejection handler, so a failed write can go unhandled and may stop the API process. Catching and logging fixes that without slowing down quote requests. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 20:02:12 planner   apps/api/src/services/import/import.service.ts S9383  picked: This background call runs during an import in the running API, so a rejection nobody handles could take down the whole process. Catching and logging it fixes that without making the import wait.
+2026-12-23 20:02:12 tirion    apps/api/src/services/import/import.service.ts S9383  try 1 started
+2026-12-23 20:02:44 tirion    apps/api/src/services/import/import.service.ts S9383  try 1 finished in 31s
+2026-12-23 20:07:29 checks    apps/api/src/services/import/import.service.ts S9383  tests, lint and limits passed
+2026-12-23 20:07:31 reviewer  apps/api/src/services/import/import.service.ts S9383  approved: The change keeps gatherSymbols un-awaited with unchanged arguments, adds a .catch that logs via a new NestJS Logger with context, and leaves the import flow and return value untouched, so the unhandled rejection is removed as the brief asks. The only minor point is that Promise.resolve wrapping is slightly redundant, but it is harmless and does not change behavior.
+2026-12-23 20:07:36 skeptic   apps/api/src/services/import/import.service.ts S9383  found no case that breaks it
+2026-12-23 20:07:42 crew      apps/api/src/services/import/import.service.ts S9383  opened draft pull request 41
+2026-12-23 20:17:04 sonar     apps/api/src/services/import/import.service.ts S9383  CI passed, quality gate passed
+2026-12-23 20:17:04 crew      apps/api/src/services/import/import.service.ts S9383  ready: This background call runs during an import in the running API, so a rejection nobody handles could take down the whole process. Catching and logging it fixes that without making the import wait. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 20:17:13 planner   apps/api/src/app/app.controller.ts S9383  picked: The startup call appears to be deliberately run in the background, with initialize() using its own try block. Marking it with `void` states that intent without making startup wait.
+2026-12-23 20:17:13 tirion    apps/api/src/app/app.controller.ts S9383  try 1 started
+2026-12-23 20:17:26 tirion    apps/api/src/app/app.controller.ts S9383  try 1 finished in 12s
+2026-12-23 20:21:51 checks    apps/api/src/app/app.controller.ts S9383  tests, lint and limits passed
+2026-12-23 20:21:53 reviewer  apps/api/src/app/app.controller.ts S9383  approved: The full file shows initialize() wraps its whole body in try/catch with an empty catch that does not rethrow, so the rejection is already handled and `void this.initialize();` is a minimal fix that marks the call as intentionally not awaited. onModuleInit stays synchronous and the rest of the code is unchanged.
+2026-12-23 20:21:55 skeptic   apps/api/src/app/app.controller.ts S9383  found no case that breaks it
+2026-12-23 20:22:02 crew      apps/api/src/app/app.controller.ts S9383  opened draft pull request 42
+2026-12-23 20:29:36 sonar     apps/api/src/app/app.controller.ts S9383  CI passed, quality gate passed
+2026-12-23 20:29:36 crew      apps/api/src/app/app.controller.ts S9383  ready: The startup call appears to be deliberately run in the background, with initialize() using its own try block. Marking it with `void` states that intent without making startup wait. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 20:29:44 planner   apps/api/src/main.ts S9383  picked: A failed API startup is currently left to Node's global rejection handling. An explicit catch keeps the crash on failure and makes it deliberate, in one small change.
+2026-12-23 20:29:45 tirion    apps/api/src/main.ts S9383  try 1 started
+2026-12-23 20:30:00 tirion    apps/api/src/main.ts S9383  try 1 finished in 15s
+2026-12-23 20:34:31 checks    apps/api/src/main.ts S9383  tests, lint and limits passed
+2026-12-23 20:34:34 reviewer  apps/api/src/main.ts S9383  approved: The diff adds the `.catch` the brief asked for, prints the full error with `console.error`, and exits with code 1, without using `void`. The file has no existing `unhandledRejection` handler to preserve, and `bootstrap` and the successful-startup path are unchanged.
+2026-12-23 20:34:37 skeptic   apps/api/src/main.ts S9383  found no case that breaks it
+2026-12-23 20:34:43 crew      apps/api/src/main.ts S9383  opened draft pull request 43
+2026-12-23 20:44:21 sonar     apps/api/src/main.ts S9383  CI passed, quality gate passed
+2026-12-23 20:44:21 crew      apps/api/src/main.ts S9383  ready: A failed API startup is currently left to Node's global rejection handling. An explicit catch keeps the crash on failure and makes it deliberate, in one small change. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 20:44:29 planner   apps/client/src/main.ts S9383  picked: This is the app's startup code, so a failed info request or startup step currently ends as an unhandled rejection. A `.catch` that logs the error handles it without changing how a successful start works.
+2026-12-23 20:44:29 tirion    apps/client/src/main.ts S9383  try 1 started
+2026-12-23 20:44:42 tirion    apps/client/src/main.ts S9383  try 1 finished in 13s
+2026-12-23 20:49:45 checks    apps/client/src/main.ts S9383  tests, lint and limits passed
+2026-12-23 20:49:47 reviewer  apps/client/src/main.ts S9383  approved: The diff appends a .catch with a console.error rejection handler to the async IIFE without touching the function body, which removes the unhandled-promise cause rather than hiding it with void. Startup order and the successful path are unchanged, and failures remain visible in the console as the brief requires.
+2026-12-23 20:49:49 skeptic   apps/client/src/main.ts S9383  found no case that breaks it
+2026-12-23 20:49:55 crew      apps/client/src/main.ts S9383  opened draft pull request 44
+2026-12-23 20:57:27 sonar     apps/client/src/main.ts S9383  CI passed, quality gate passed
+2026-12-23 20:57:27 crew      apps/client/src/main.ts S9383  ready: This is the app's startup code, so a failed info request or startup step currently ends as an unhandled rejection. A `.catch` that logs the error handles it without changing how a successful start works. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 20:57:35 planner   apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  picked: A small change in one component handles the floating promise without changing how the form submits. The other job's dynamic import in `routes.ts` affects when `$localize` gets loaded, so silencing or reordering it needs more care.
+2026-12-23 20:57:35 tirion    apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  try 1 started
+2026-12-23 20:57:57 tirion    apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  try 1 finished in 21s
+2026-12-23 21:04:13 checks    apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  tests, lint and limits passed
+2026-12-23 21:04:18 reviewer  apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  approved: The diff adds only `void` to the call, which is the brief's path for a method that already handles its own failures. In `onSubmitAssetProfileForm` the async validation is wrapped in try/catch, and the save call reports errors through its subscribe error handler, so no rejection is expected to escape. The validity check, the non-async trigger, and the save behavior are unchanged.
+2026-12-23 21:04:23 skeptic   apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  found no case that breaks it
+2026-12-23 21:04:29 crew      apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  opened draft pull request 45
+2026-12-23 21:10:46 sonar     apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  CI passed, quality gate passed
+2026-12-23 21:10:46 crew      apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts S9383  ready: A small change in one component handles the floating promise without changing how the form submits. The other job's dynamic import in `routes.ts` affects when `$localize` gets loaded, so silencing or reordering it needs more care. The crew never merges fixes for this rule, because the tests can't tell a wrong one.
+2026-12-23 21:10:46 crew      Stopping: the time is up
+2026-12-23 21:10:51 reporter  Nothing got fixed overnight: the time ran out with 147 issues still open, though the gate passed.
+2026-12-23 21:10:51 crew      The night is over: the time is up

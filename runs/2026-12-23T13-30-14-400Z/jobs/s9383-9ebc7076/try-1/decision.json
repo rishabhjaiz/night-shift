@@ -1,0 +1,6 @@
+{
+  "changed": "In apps/api/src/app/app.controller.ts, line 12, onModuleInit now calls `void this.initialize();` instead of `this.initialize();`. Nothing else changed.",
+  "why": "The whole body of initialize() is one try/catch around `await this.exchangeRateDataService.initialize()`, and the catch is empty, so it does not rethrow and the promise cannot reject in practice. `void` therefore marks it as intentionally not awaited. onModuleInit stays synchronous and returns nothing, so startup still does not wait for the exchange rate data.",
+  "considered": "Awaiting or returning the promise: rejected because Nest would then wait for it during startup. Adding a .catch that logs: not needed, because initialize() already catches every error, so the handler would never run. The empty catch hides exchange rate initialization failures without logging them; I left it alone because the brief says error handling must stay the same.",
+  "unsure": "I did not run the tests, lint, type check or SonarQube, as instructed, so it is unconfirmed that the issue is cleared. I also did not check whether the project's ESLint settings restrict the `void` operator."
+}

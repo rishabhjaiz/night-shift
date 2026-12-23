@@ -1,0 +1,43 @@
+[
+  {
+    "time": "2026-12-23T14:59:51.157Z",
+    "kind": "action",
+    "tool": "read_slice",
+    "text": "{\n  \"path\": \"apps/api/src/main.ts\"\n}"
+  },
+  {
+    "time": "2026-12-23T14:59:51.646Z",
+    "kind": "action",
+    "tool": "grep",
+    "text": "{\n  \"pattern\": \"unhandledRejection|uncaughtException|process\\\\.exit\\\\(\",\n  \"include\": [\n    \"*.ts\",\n    \"*.js\",\n    \"*.mjs\"\n  ]\n}"
+  },
+  {
+    "time": "2026-12-23T14:59:51.772Z",
+    "kind": "result",
+    "tool": "read_slice",
+    "text": "apps/api/src/main.ts lines 1-243, bytes 0-8066 of 8066\n1\timport { OAuthTokenService } from '@ghostfolio/api/app/endpoints/oauth/oauth-token.service';\n\timport { isValidMcpOAuthIssuerUrl } from '@ghostfolio/api/helper/mcp-oauth.helper';\n\timport {\n\t  getHelmetOptions,\n\t  oauthAuthorizeSecurityHeadersMiddleware\n\t} from '@ghostfolio/api/helper/security-headers.helper';\n\timport { languageRedirectMiddleware } from '@ghostfolio/api/middlewares/language-redirect.middleware';\n\timport { createMcpAuthorizationMiddleware } from '@ghostfolio/api/middlewares/mcp-authorization.middleware';\n\timport { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';\n10\timport { ImpersonationService } from '@ghostfolio/api/services/impersonation/impersonation.service';\n\timport { UserService } from '@ghostfolio/api/services/user/user.service';\n\timport {\n\t  BULL_BOARD_ROUTE,\n\t  DEFAULT_HOST,\n\t  DEFAULT_PORT,\n\t  MCP_ENDPOINT,\n\t  STORYBOOK_PATH,\n\t  SUPPORTED_LANGUAGE_CODES\n\t} from '@ghostfolio/common/config';\n20\t\n\timport {\n\t  Logger,\n\t  LogLevel,\n\t  ShutdownSignal,\n\t  ValidationPipe,\n\t  VersioningType\n\t} from '@nestjs/common';\n\timport { ConfigService } from '@nestjs/config';\n\timport { NestFactory } from '@nestjs/core';\n30\timport type { NestExpressApplication } from '@nestjs/platform-express';\n\timport { MCP_STRATEGY, McpStrategy } from '@rekog/mcp-nest';\n\timport cookieParser from 'cookie-parser';\n\timport { NextFunction, Request, Response } from 'express';\n\timport helmet fro\n[shortened]"
+  },
+  {
+    "time": "2026-12-23T14:59:51.772Z",
+    "kind": "result",
+    "tool": "grep",
+    "text": "No matches found. 1101 files searched.\ndependency_hint: a symbol from a dependency is defined outside the workspace; read its source in node_modules\nsymlink_dirs_not_expanded: {\"count\":3,\"links\":[\".claude/skills/angular-developer\",\".claude/skills/karpathy-guidelines\",\".claude/skills/nestjs-best-practices\"]}"
+  },
+  {
+    "time": "2026-12-23T14:59:55.446Z",
+    "kind": "thinking",
+    "text": "I'm checking whether the `bootstrap();` call appears only once in the file, since the search pattern has to match cleanly. I'm also recalling that NestFactory.create's default abortOnError makes Nest's exceptions zone tear down the process with exit(1) on a startup error, so the callback's `unknown` error type matters less than that behavior.\n\nI'm accepting that a DI failure during startup makes Nest exit the process, going from memory of recent versions, so I'll treat that as likely rather than verified.\n\n"
+  },
+  {
+    "time": "2026-12-23T14:59:55.450Z",
+    "kind": "action",
+    "tool": "apply_patch",
+    "text": "{\n  \"operations\": [\n    {\n      \"kind\": \"search_replace\",\n      \"path\": \"apps/api/src/main.ts\",\n      \"search\": \"bootstrap();\",\n      \"replace\": \"bootstrap().catch((error: unknown) => {\\n  console.error(error);\\n  process.exit(1);\\n});\"\n    }\n  ]\n}"
+  },
+  {
+    "time": "2026-12-23T14:59:55.658Z",
+    "kind": "result",
+    "tool": "apply_patch",
+    "text": "M main.ts +4 -1 (lines 243-246)"
+  }
+]

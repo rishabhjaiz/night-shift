@@ -1,0 +1,15 @@
+diff --git a/libs/common/src/lib/routes/routes.ts b/libs/common/src/lib/routes/routes.ts
+index bb19618..1e184cb 100644
+--- a/libs/common/src/lib/routes/routes.ts
++++ b/libs/common/src/lib/routes/routes.ts
+@@ -5,7 +5,9 @@ import { InternalRoute } from './interfaces/internal-route.interface';
+ import { PublicRoute } from './interfaces/public-route.interface';
+ 
+ if (typeof window !== 'undefined') {
+-  import('@angular/localize');
++  import('@angular/localize').catch((error) => {
++    console.error('Failed to load @angular/localize:', error);
++  });
+ } else {
+   (global as any).$localize = (
+     messageParts: TemplateStringsArray,
