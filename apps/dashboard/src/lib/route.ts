@@ -25,5 +25,13 @@ export function readRoute(hash: string): Route {
   }
 }
 
+/** The full newspaper of a run, such as `#paper/2026-12-22T19-00-00-000Z/3`. It has no sidebar. */
+export function readPaper(hash: string): { name: string; page: number } | null {
+  const [, name, page] = /^#paper\/([\w-]+)(?:\/(\d{1,3}))?$/.exec(hash) ?? [];
+  return name === undefined ? null : { name, page: Number(page ?? 1) };
+}
+
+export const paperAddress = (name: string, page = 1): string => `#paper/${name}/${page}`;
+
 export const address = (tab: Tab, item?: string): string =>
   item === undefined ? `#${tab}` : `#${tab}/${encodeURIComponent(item)}`;

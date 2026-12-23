@@ -1,0 +1,372 @@
+/* All sizes on the paper grow with its pages: 50em wide and 71em high, but never too small to read. */
+:root {
+  --em: min(calc((100vw - 72px) / 100), max(calc((100svh - 92px) / 71), 11.5px));
+}
+
+/* The paper lies on a desk by a window. */
+.desk {
+  --edge: 6px;
+
+  color-scheme: light;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 75% 85% at 32% 22%, rgb(255 214 160 / 24%), transparent 70%),
+    radial-gradient(ellipse 120% 120% at 50% 40%, transparent 55%, rgb(0 0 0 / 55%)),
+    url("./desk.webp") center / cover fixed,
+    #33271f;
+  user-select: text;
+}
+.stage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 24px 0 8px;
+}
+.book {
+  position: relative;
+  width: 100em;
+  height: 71em;
+  font-size: var(--em);
+  transform: translateX(calc(var(--shift, -0.5) * 50em));
+}
+
+.side,
+.hand {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50em;
+  height: 71em;
+}
+/* Only here and not on the whole book, or all text would get soft. */
+.hand {
+  perspective: 260em;
+  perspective-origin: 0 50%;
+}
+.side[data-side="left"] {
+  left: 0;
+}
+.side,
+.flap > div {
+  /* The saw at the mill leaves small teeth at the top and the bottom. */
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--edge) 51%
+    repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--edge)
+    51% repeat-x;
+}
+/* The shadow on the desk, and the sheets below. A closed paper covers half of the book. */
+.book::before,
+.book::after {
+  position: absolute;
+  z-index: -1;
+  top: 1em;
+  right: calc(max(0, var(--shift, -0.5)) * 100% + 0.4em);
+  bottom: var(--low, -0.5em);
+  left: calc(max(0, -1 * var(--shift, -0.5)) * 100% + 0.4em);
+  background: rgb(0 0 0 / 60%);
+  content: "";
+  filter: blur(1.6em);
+}
+.book::after {
+  top: 0.3em;
+  bottom: calc(var(--low, -0.5em) + 0.25em);
+  background: #cfc7b6;
+  box-shadow: 0 0 0 1px rgb(60 48 34 / 35%);
+  filter: none;
+  rotate: 0.12deg;
+}
+/* The paper bends into the spine, and the page above throws a shadow. */
+.side > i {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgb(30 22 12 / 42%), rgb(30 22 12 / 10%) 3%, transparent 9%),
+    linear-gradient(to right, rgb(20 14 8 / var(--right-shade, 0)), transparent 85%);
+  pointer-events: none;
+}
+.side[data-side="left"] > i {
+  background:
+    linear-gradient(to left, rgb(30 22 12 / 34%), rgb(30 22 12 / 8%) 3%, transparent 8%),
+    linear-gradient(to left, rgb(20 14 8 / var(--left-shade, 0)), transparent 85%);
+}
+.blank {
+  width: 100vw;
+  height: 100svh;
+  background: #e2dccd;
+}
+
+/* The outer margin. Its lower corner is a little dog-eared, and lifts under the pointer. */
+.edge {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  width: 2.3em;
+  height: 71em;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.edge:active {
+  cursor: grabbing;
+}
+.edge[data-side="left"] {
+  right: auto;
+  left: 0;
+}
+.edge::after {
+  position: absolute;
+  right: 0;
+  bottom: var(--edge);
+  width: 1.8em;
+  height: 1.8em;
+  background: linear-gradient(135deg, #cfc7b5, #efe9da 44%, #a79f8d 49%, #4a3b2f 50%, #33271f);
+  box-shadow: -0.2em -0.2em 0.5em rgb(30 22 12 / 22%);
+  content: "";
+  transform-origin: bottom right;
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.edge[data-side="left"]::after {
+  right: auto;
+  left: 0;
+  transform: scaleX(-1);
+  transform-origin: bottom left;
+  opacity: 0;
+}
+.edge:hover::after {
+  transform: scale(1.8);
+}
+.book:has(.hand) .edge::after {
+  opacity: 0;
+}
+
+/* As it was delivered: folded once across the middle. */
+.book[data-fold="folded"] {
+  rotate: -2.2deg;
+  translate: 0 17.75em;
+}
+.book {
+  transition:
+    rotate 1000ms cubic-bezier(0.4, 0, 0.2, 1),
+    translate 1000ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.book[data-fold="folded"] {
+  --low: calc(50% - 0.5em);
+}
+.book[data-fold="opening"]::after,
+.book:has(.hand)::after {
+  opacity: 0;
+}
+.folded {
+  perspective: 210em;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50em;
+  height: 71em;
+}
+.folded > button {
+  position: absolute;
+  inset: 0 0 50%;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.half,
+.flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 50em;
+  height: 35.5em;
+  overflow: hidden;
+}
+.half {
+  box-shadow: inset 0 -1.6em 1.6em -1.2em rgb(30 22 12 / 45%);
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--edge) 100%
+    repeat-x;
+}
+.half::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.4em;
+  background: linear-gradient(to top, rgb(30 22 12 / 50%), rgb(30 22 12 / 12%) 30%, transparent);
+  content: "";
+  transition: opacity 900ms;
+}
+.book[data-fold="opening"] .half::after {
+  opacity: 0;
+}
+.flap {
+  top: 35.5em;
+  backface-visibility: hidden;
+  transform: rotateX(-180deg);
+  transform-origin: top;
+}
+.flap > div {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  height: 71em;
+}
+.book[data-fold="opening"] .flap {
+  animation: unfold 1000ms cubic-bezier(0.4, 0, 0.25, 1) both;
+}
+.flap::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(24 18 10);
+  content: "";
+  opacity: 0;
+}
+.book[data-fold="opening"] .flap::after {
+  animation: daylight 1000ms both;
+}
+@keyframes unfold {
+  from {
+    transform: rotateX(-172deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+@keyframes daylight {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.folded > button > span {
+  position: absolute;
+  bottom: -3.4em;
+  left: 50%;
+  padding: 0.55em 1.2em;
+  border-radius: 6px;
+  background: #f1ebdc;
+  color: #1d1b19;
+  font:
+    500 max(1.25em, 15px) / 1.3 "Newsreader Variable",
+    Georgia,
+    serif;
+  rotate: 2.2deg;
+  translate: -50% 0;
+}
+.folded > button:hover > span {
+  background: #fff;
+}
+.book[data-fold="opening"] .folded > button {
+  visibility: hidden;
+}
+
+.bar {
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 24px 12px;
+  color: #eee5d6;
+  font:
+    400 16px / 1.3 "Newsreader Variable",
+    Georgia,
+    serif;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+}
+.bar :where(button, a) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+.bar > :where(button) {
+  justify-self: end;
+}
+.bar :where(button:enabled, a):hover {
+  background: rgb(255 240 215 / 14%);
+}
+.bar :where(button:disabled) {
+  cursor: default;
+  opacity: 0.35;
+}
+.bar :focus-visible {
+  outline-color: #eee5d6;
+}
+.turns {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.turns p {
+  min-width: 128px;
+  text-align: center;
+}
+
+/* One page at a time, as long as its text, like a paper folded small on the train. */
+@media (max-width: 899px) {
+  .stage {
+    display: block;
+    padding: 0;
+    touch-action: pan-y;
+  }
+  .book {
+    width: 100%;
+    height: auto;
+    font-size: 15px;
+    transform: none;
+  }
+  .book::before,
+  .book::after {
+    display: none;
+  }
+  .side {
+    position: relative;
+    left: 0;
+    width: 100%;
+    height: auto;
+  }
+  .side > i {
+    display: none;
+  }
+  .hand {
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    width: 100%;
+    height: 100svh;
+    perspective: 1400px;
+  }
+  .bar {
+    position: sticky;
+    bottom: 0;
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+    background: #2a201a;
+  }
+  .bar > button span {
+    display: none;
+  }
+  .bar a {
+    white-space: nowrap;
+  }
+  .turns p {
+    min-width: 96px;
+  }
+}

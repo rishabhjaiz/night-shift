@@ -1,0 +1,411 @@
+/* One page is 50em by 71em. Red is spot colour, only for what needs a person. */
+.page {
+  --paper: #ebe5d8;
+  --print: #211e1b;
+  --faded: #57514a;
+  --halftone: #a9a294;
+  --rule: #8d867a;
+  --red: #9f2417;
+  --ink: var(--print);
+  --side: var(--paper);
+
+  display: flex;
+  flex-direction: column;
+  width: 50em;
+  height: 71em;
+  padding: 2.4em 2.7em 2.2em;
+  background: var(--paper) url("./newsprint.webp") center / 100% 100%;
+  color: var(--print);
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-weight: 430;
+  line-height: 1.36;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.page :where(h2, h3) {
+  font-weight: 600;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.page :where(h3) {
+  break-after: avoid;
+  margin-bottom: 0.3em;
+  font-size: 1.65em;
+}
+.page :where(a) {
+  color: inherit;
+  text-decoration-color: var(--rule);
+}
+.page :where(a:hover) {
+  text-decoration-color: currentcolor;
+}
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
+  font-size: calc(1em * var(--size, 1));
+  scrollbar-width: none;
+}
+.body > * {
+  flex-shrink: 0;
+}
+/* Pages are measured here, unseen. */
+.fitting {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  font-size: var(--em);
+  visibility: hidden;
+}
+.page :where(p, td, dt),
+.shares li,
+.inside li {
+  font-size: 1.16em;
+}
+.running {
+  display: flex;
+  gap: 1.4em;
+  align-items: baseline;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--print);
+  font-size: 1.05em;
+}
+.running :where(span:last-child) {
+  margin-left: auto;
+}
+.running[data-side="right"] {
+  flex-direction: row-reverse;
+}
+.running[data-side="right"] :where(span:last-child) {
+  margin-right: auto;
+  margin-left: 0;
+}
+.running b {
+  font-size: 1.3em;
+}
+.heading {
+  margin: 0.32em 0 0.42em;
+  font-size: 4em;
+  letter-spacing: -0.02em;
+}
+
+/* Front page */
+.title {
+  font:
+    400 5.05em / 1.12 "UnifrakturMaguntia",
+    serif;
+  text-align: center;
+  white-space: nowrap;
+}
+.folio {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1em;
+  margin-top: 0.7em;
+  padding: 0.35em 0;
+  border-top: 3px double var(--print);
+  border-bottom: 1px solid var(--print);
+}
+.folio span:last-child {
+  text-align: right;
+}
+.banner {
+  margin-top: 0.22em;
+  font-size: 3.85em;
+  letter-spacing: -0.025em;
+}
+.deck {
+  margin: 0.6em 0 1em;
+  color: var(--faded);
+  font-size: 1.5em;
+  line-height: 1.28;
+}
+.frontTop {
+  --chart-height: 14.5em;
+
+  display: grid;
+  grid-template-columns: 1fr 9.5em;
+  gap: 2em;
+}
+.frontTop > dl:only-child {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 5em;
+}
+.figures {
+  display: grid;
+  align-content: space-between;
+}
+.figures div {
+  padding-top: 0.4em;
+  border-top: 1px solid var(--rule);
+}
+.figures dd {
+  font-size: 3.6em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.frontLow {
+  margin-top: 1.6em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--print);
+  column-gap: 2em;
+  column-rule: 1px solid var(--rule);
+  columns: 3;
+}
+.frontLow section {
+  margin-bottom: 1.3em;
+}
+.lead p::first-letter {
+  float: left;
+  padding: 0.09em 0.09em 0 0;
+  font-size: 3.7em;
+  font-weight: 500;
+  line-height: 0.78;
+}
+.inside {
+  break-inside: avoid;
+}
+.inside li {
+  display: flex;
+  gap: 0.4em;
+  align-items: baseline;
+  padding: 0.12em 0;
+}
+.inside i {
+  flex: 1;
+  border-bottom: 1px dotted var(--faded);
+}
+
+/* Hour by hour */
+.hours {
+  border-bottom: 1px solid var(--print);
+}
+.hours li {
+  display: grid;
+  grid-template-columns: 5.6em 1fr;
+  gap: 1em;
+  padding: 0.5em 0 0.6em;
+  border-top: 1px solid var(--rule);
+}
+.hours b {
+  white-space: nowrap;
+  font-size: 1.9em;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.hours :where(p + p) {
+  margin-top: 0.2em;
+}
+.shares {
+  padding-top: 1.2em;
+}
+.shares li {
+  display: grid;
+  grid-template-columns: 17em 1fr 5em;
+  gap: 1em;
+  align-items: center;
+  padding: 0.2em 0;
+}
+.shares i {
+  width: calc(var(--share) * 100%);
+  height: 0.8em;
+  background: var(--print);
+}
+.shares span:last-child {
+  text-align: right;
+}
+
+/* The crew */
+.photo {
+  margin: 0 0 1.2em;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 19em;
+  border: 1px solid var(--print);
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.photo figcaption {
+  margin-top: 0.4em;
+  color: var(--faded);
+}
+.refusals {
+  padding-top: 1.3em;
+}
+
+/* Tables, set like the exchange pages */
+.table {
+  width: 100%;
+  border-bottom: 1px solid var(--print);
+  border-collapse: collapse;
+}
+.table th {
+  padding: 0.3em 0 0.3em 1em;
+  border-bottom: 1px solid var(--print);
+  font-size: 1.05em;
+  font-weight: 430;
+  text-align: right;
+  white-space: nowrap;
+}
+.table td {
+  padding: 0.34em 0 0.34em 1em;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.table :where(td, th):first-child {
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+.table small {
+  display: block;
+  color: var(--faded);
+  font-size: 0.9em;
+}
+.sum td {
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+/* Stories and small ads */
+.stories,
+.ads {
+  column-gap: 2em;
+  column-rule: 1px solid var(--rule);
+  columns: 3;
+}
+.stories li {
+  padding-bottom: 1.5em;
+}
+.stories h3,
+.ads h3 {
+  font-size: 1.4em;
+  hyphens: auto;
+}
+.byline {
+  color: var(--faded);
+  break-after: avoid;
+}
+.ads {
+  column-gap: 1em;
+  column-rule: 0;
+}
+.ads li {
+  margin-bottom: 0.9em;
+  padding: 0.75em 0.85em;
+  border: 1px solid var(--print);
+  break-inside: avoid;
+}
+.ads h3 {
+  color: var(--red);
+}
+.stories :where(p + p),
+.ads :where(p + p) {
+  margin-top: 0.4em;
+}
+
+.orders {
+  flex-grow: 1;
+  margin-top: 1.4em;
+  padding: 1.4em 1.6em;
+  border: 1px solid var(--print);
+  font:
+    400 1.05em / 1.5 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+}
+
+/* Back page */
+.count {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2em;
+  align-items: end;
+  margin-bottom: 1.6em;
+}
+.count b {
+  display: block;
+  font-size: 7em;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 0.85;
+}
+.closing {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2em;
+  margin-top: 1.8em;
+}
+
+@media (max-width: 899px) {
+  .page {
+    width: 100%;
+    height: auto;
+    min-height: calc(100svh - 52px);
+    padding: 18px 18px 28px;
+  }
+  .body {
+    overflow: visible;
+    font-size: 1em;
+  }
+  .heading {
+    font-size: 2.5em;
+  }
+  .title {
+    font-size: min(10vw, 60px);
+  }
+  .folio {
+    grid-template-columns: 1fr;
+    gap: 0;
+    text-align: center;
+  }
+  .folio span:last-child {
+    text-align: center;
+  }
+  .banner {
+    font-size: 2.7em;
+  }
+  .frontTop {
+    grid-template-columns: 1fr;
+  }
+  .figures,
+  .frontTop > dl:only-child {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1em;
+  }
+  .frontLow,
+  .stories,
+  .ads {
+    columns: 1;
+  }
+  .hours li {
+    grid-template-columns: 4.2em 1fr;
+  }
+  .shares li {
+    grid-template-columns: 1fr auto;
+  }
+  .shares i {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .table td,
+  .table th {
+    padding-left: 0.6em;
+  }
+  .count,
+  .closing {
+    grid-template-columns: 1fr;
+  }
+}

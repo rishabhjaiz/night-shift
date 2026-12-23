@@ -72,6 +72,7 @@ test("the dashboard shows a night, only to this computer and only what belongs t
   mkdirSync(join(pageDir, "assets"), { recursive: true });
   writeFileSync(join(pageDir, "index.html"), "<body><!--data--></body>");
   writeFileSync(join(pageDir, "assets/app.js"), "run()");
+  writeFileSync(join(pageDir, "assets/owl.webp"), "owl");
   writeFileSync(join(pageDir, "notes.txt"), "not for the browser");
   let asked = 0;
   const issue = { line: 1, message: "Fix <me>", severity: "HIGH" } as const;
@@ -92,6 +93,8 @@ test("the dashboard shows a night, only to this computer and only what belongs t
   assert.deepEqual(await before.json(), { runs: [], run: null });
   assert.equal((await fetch(url)).status, 200);
   assert.equal(await (await fetch(`${url}assets/app.js`)).text(), "run()");
+  const picture = await fetch(`${url}assets/owl.webp`);
+  assert.equal(picture.headers.get("content-type"), "image/webp");
 
   const state = await makeNight({ baseUrl, runDir, origin: makeRepo(root), models }).work();
   const page = await fetch(url);

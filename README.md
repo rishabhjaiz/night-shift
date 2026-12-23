@@ -132,7 +132,7 @@ To use `/crew` in Slack, open your app on [api.slack.com/apps](https://api.slack
 
 ### Dashboard
 
-The dashboard has four pages: **Dashboard** shows the last night and the open issues at a glance, **Issues** groups what SonarQube finds by rule and says how the crew's last try went, **Runs** shows each night step by step, and **Morning brief** sums a night up. Issues and runs also work while a night is running.
+The dashboard has four pages: **Dashboard** shows the last night and the open issues at a glance, **Issues** groups what SonarQube finds by rule and says how the crew's last try went, **Runs** shows each night step by step, and **Morning brief** sums a night up as the front page of a newspaper. **Read the full paper** there opens the whole night as a newspaper on a desk: unfold it, then turn its pages with a click, the arrow keys or by pulling the edge. Issues and runs also work while a night is running.
 
 While the crew works, its dashboard is on `http://127.0.0.1:4310`. With a `screenshots` section in `tonight.yml`, a picture of it is saved at a fixed interval, if Chrome is installed.
 
