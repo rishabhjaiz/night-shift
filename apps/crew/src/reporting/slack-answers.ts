@@ -1,11 +1,12 @@
+import { ruleName } from "../domain/issue.ts";
 import { type Job, placeOf } from "../domain/job.ts";
 import type { NightState } from "../domain/night.ts";
 import type { SlackMessage } from "../domain/slack-message.ts";
-import { clock } from "./format.ts";
+import { clock, count } from "./format.ts";
 import { codeBlock, escapeSlack } from "./slack-markup.ts";
-import { statusFacts } from "./slack-messages.ts";
+import { byRule, statusLines } from "./slack-messages.ts";
 
-const SHOWN_JOBS = 10;
+const SHOWN_RULES = 10;
 
 export function helpAnswer(names: string[]): string {
   return [
@@ -56,21 +57,23 @@ export function statusAnswer(
   const text = `${title}${now}`;
   return {
     text,
-    blocks: [{ type: "section", text: { type: "mrkdwn", text } }, ...statusFacts(state)],
+    blocks: [
+      { type: "section", text: { type: "mrkdwn", text: `${text}\n\n${statusLines(state)}` } },
+    ],
   };
 }
 
 export function issuesAnswer(total: number, jobs: Job[]): string {
-  const lines = jobs
-    .slice(0, SHOWN_JOBS)
-    .map(
-      (job) =>
-        `• ${escapeSlack(`${job.severity} ${job.rule}`)}  \`${escapeSlack(placeOf(job.paths))}\``,
-    );
-  const more = jobs.length - lines.length;
+  const rules = byRule(jobs);
+  const lines = rules.slice(0, SHOWN_RULES).map(([rule, batches]) => {
+    const issues = batches.reduce((sum, job) => sum + job.issues.length, 0);
+    const severity = (batches[0]?.severity ?? "").toLowerCase();
+    return `•  *${escapeSlack(ruleName(rule))}*  ·  ${escapeSlack(severity)}  ·  ${count(issues, "issue")} in ${count(batches.length, "batch", "batches")}`;
+  });
+  const more = rules.length - lines.length;
   return [
-    `*${total} open issues match your settings, in ${jobs.length} batches*`,
+    `*${count(total, "open issue")} match your settings*, in ${count(jobs.length, "batch", "batches")}`,
     ...lines,
-    ...(more > 0 ? [`…and ${more} more batches`] : []),
+    ...(more > 0 ? [`…and ${count(more, "more rule")}`] : []),
   ].join("\n");
 }

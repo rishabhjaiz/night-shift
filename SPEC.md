@@ -153,7 +153,7 @@ Two messages per night, so your channel stays quiet. Nothing is sent in between.
 | Start | Repo, filters, number of issues and batches, limits |
 | End | **The status report**, as a reply in the thread of the start message |
 
-The status report has: closed, ready and needs you, SonarQube's open issues before and after, the gate, time, cost, the fixes with links to their pull requests, what needs you, the best catch, what went wrong, restarts, and why merging or the night stopped. A long night is cut to fit, with "and N more in the report".
+The status report is short, and says every fact once. Two lines of numbers come first: fixed, ready and needs you, then SonarQube before and after, the gate and the cost. Below them is one line for each rule: what needs you, with the reason, and what is ready or fixed, with links to the pull requests. It ends with the best catch, what went wrong, restarts, time, and why merging or the night stopped. A long night is cut to fit, with "and N more in the report".
 
 `/crew status` gives the state of a running night at any time.
 

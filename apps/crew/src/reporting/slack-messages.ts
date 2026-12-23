@@ -1,7 +1,6 @@
 import { basename } from "node:path";
 import type { Config } from "../config/config.ts";
 import { ruleName } from "../domain/issue.ts";
-import { placeOf } from "../domain/job.ts";
 import {
   type JobRecord,
   type NightState,
@@ -15,9 +14,12 @@ import { escapeSlack, slackLink } from "./slack-markup.ts";
 
 type Block = SlackMessage["blocks"][number];
 
-/** Slack takes at most 3000 characters in one section, and these stay well below it. */
-const SHOWN = 8;
+/** Slack takes at most 3000 characters in one section. */
+const MAX_SECTION = 2900;
 const MAX_HEADER = 150;
+const SHOWN_RULES = 8;
+const SHOWN_LINKS = 5;
+const SHOWN_FILES = 2;
 
 const markdown = (text: string) => ({ type: "mrkdwn", text });
 const header = (text: string): Block => ({
@@ -28,11 +30,8 @@ const section = (text: string): Block => ({ type: "section", text: markdown(text
 const context = (text: string): Block => ({ type: "context", elements: [markdown(text)] });
 const DIVIDER: Block = { type: "divider" };
 
-/** A small table with two columns. */
-const facts = (...pairs: [string, string][]): Block => ({
-  type: "section",
-  fields: pairs.map(([name, value]) => markdown(`*${name}*\n${value}`)),
-});
+/** Facts side by side. Slack's own columns fall apart into a long list in a thread. */
+const row = (...facts: (string | false)[]): string => facts.filter(Boolean).join("  ·  ");
 
 function duration(ms: number): string {
   const minutes = Math.round(ms / 60_000);
@@ -42,10 +41,11 @@ function duration(ms: number): string {
     .join(" ");
 }
 
-const short = (text: string, length = 300): string => {
-  const line = escapeSlack(text);
-  return line.length > length ? `${line.slice(0, length)}…` : line;
-};
+function short(text: string, length: number): string {
+  const [sentence = ""] = text.split(/(?<=[.!?])\s/);
+  const line = sentence.length > length ? `${sentence.slice(0, length).trimEnd()}…` : sentence;
+  return escapeSlack(line);
+}
 const repoLink = (repo: string): string => slackLink(`https://github.com/${repo}`, repo);
 
 export function startMessage(config: Config, issues: number, jobs: number): SlackMessage {
@@ -57,85 +57,123 @@ export function startMessage(config: Config, issues: number, jobs: number): Slac
     text: `Night shift started on ${escapeSlack(target.repo)}`,
     blocks: [
       header("🌙  Night shift started"),
-      section(`Working on ${repoLink(target.repo)}. The report comes here when it is done.`),
-      facts(
-        ["To fix", `${count(issues, "issue")} in ${count(jobs, "batch", "batches")}`],
-        ["Severity", escapeSlack(wanted || "All")],
-        ["Ends", `${end} at the latest`],
-        ["Merging", config.merge === "never" ? "Off, you merge" : "When every check passes"],
+      section(
+        `*${count(issues, "issue")}* to fix in ${repoLink(target.repo)}, in ${count(jobs, "batch", "batches")}`,
       ),
-      context(`Limits: ${usd(budget.omegaUsd)} for Omega, ${budget.tirionRuns} Tirion runs`),
+      context(
+        row(
+          escapeSlack(wanted || "Every severity"),
+          `Until ${end} at the latest`,
+          config.merge === "never" ? "You merge" : "Merges when every check passes",
+          `At most ${usd(budget.omegaUsd)} and ${budget.tirionRuns} Tirion runs`,
+        ),
+      ),
     ],
   };
 }
 
-/** One line for each job, without its folders: the pull request has the whole path. */
-function lines(jobs: JobRecord[], withReason: boolean): string {
-  const shown = jobs.slice(0, SHOWN).map((job) => {
-    const [first = "", ...more] = job.paths;
-    const place = short(placeOf([basename(first), ...more]), 90);
-    const pr = job.pr ? `  ·  ${slackLink(job.pr.url, `PR ${job.pr.number}`)}` : "";
-    const reason = withReason ? `\n      ${short(job.why, 160)}` : "";
-    return `•  *${escapeSlack(ruleName(job.rule))}*  ${place}${pr}${reason}`;
-  });
-  const more = jobs.length - shown.length;
-  return [...shown, ...(more > 0 ? [`…and ${more} more in the report`] : [])].join("\n");
+/** The rule with the most issues first. */
+export function byRule<T extends { rule: string; issues: unknown[] }>(jobs: T[]): [string, T[]][] {
+  const size = (all: T[]) => all.reduce((sum, { issues }) => sum + issues.length, 0);
+  const rules = new Map<string, T[]>();
+  for (const job of jobs) rules.set(job.rule, [...(rules.get(job.rule) ?? []), job]);
+  return [...rules].sort(([, a], [, b]) => size(b) - size(a));
 }
 
-const GATES: Record<string, string> = { OK: "✅ Passed", ERROR: "❌ Failed" };
+function files(jobs: JobRecord[]): string {
+  const names = jobs.flatMap(({ paths }) => paths.map((path) => short(basename(path), 50)));
+  const more = names.length - SHOWN_FILES;
+  return names.slice(0, SHOWN_FILES).join(", ") + (more > 0 ? ` and ${more} more` : "");
+}
 
-/** The numbers of a night, also while it still runs. */
-export function statusFacts(state: NightState): Block[] {
-  const fixed = withOutcome(state, "closed", "merged", "fixed");
-  const needs = withOutcome(state, "needs-you", "error");
-  const skipped = issuesIn(withOutcome(state, "has-pr"));
+function links(jobs: JobRecord[]): string {
+  const prs = jobs.flatMap(({ pr }) => (pr ? [slackLink(pr.url, `#${pr.number}`)] : []));
+  const more = prs.length - SHOWN_LINKS;
+  return prs.slice(0, SHOWN_LINKS).join(" ") + (more > 0 ? ` and ${more} more` : "");
+}
+
+/** One line for each rule, with its pull requests or its files. */
+function ruleLine([rule, jobs]: [string, JobRecord[]], withReason: boolean): string {
+  const where = withReason ? files(jobs) : links(jobs) || files(jobs);
+  const line = `•  ${row(`*${escapeSlack(ruleName(rule))}*`, count(issuesIn(jobs), "issue"), where)}`;
+  const [first] = jobs;
+  if (!withReason || !first) return line;
+  const place = jobs.length > 1 ? `${short(basename(first.paths[0] ?? ""), 50)}: ` : "";
+  return `${line}\n      _${place}${short(first.why, 90)}_`;
+}
+
+function list(title: string, jobs: JobRecord[], withReason = false): Block[] {
+  if (jobs.length === 0) return [];
+  const rules = byRule(jobs);
+  let text = `*${title}*`;
+  let shown = 0;
+  for (const rule of rules.slice(0, SHOWN_RULES)) {
+    const line = `\n${ruleLine(rule, withReason)}`;
+    if (text.length + line.length > MAX_SECTION) break;
+    text += line;
+    shown += 1;
+  }
+  const more = rules.length - shown;
+  return [section(more > 0 ? `${text}\n…and ${count(more, "more rule")} in the report` : text)];
+}
+
+const GATES: Record<string, string> = { OK: "✅ Gate passed", ERROR: "❌ Gate failed" };
+
+/** The numbers of a night in two lines, also while it still runs. */
+export function statusLines(state: NightState): string {
+  const amount = (...outcomes: Outcome[]) => issuesIn(withOutcome(state, ...outcomes));
   const { before, after, spend, tirionRuns } = state;
-  const open = after ? `${before.open} → *${after.open}*` : `${before.open} at the start`;
+  const skipped = amount("has-pr");
   return [
-    facts(
-      ["Fixed", `${count(issuesIn(fixed), "issue")} in ${count(fixed.length, "batch", "batches")}`],
-      ["Open in SonarQube", open],
-      ["Ready to merge", count(withOutcome(state, "ready").length, "pull request")],
-      ["Quality gate", GATES[(after ?? before).gate ?? ""] ?? "No result yet"],
-      ["Needs you", count(needs.length, "batch", "batches")],
-      ["Cost", `${usd(spend.usd)} for Omega, ${count(tirionRuns, "Tirion run")}`],
-      ...(skipped > 0
-        ? [["Already has a pull request", count(skipped, "issue")] as [string, string]]
-        : []),
+    row(
+      `*${amount("closed", "merged", "fixed")}* fixed`,
+      `*${amount("ready")}* ready to merge`,
+      `*${amount("needs-you", "error")}* need you`,
+      skipped > 0 && `${skipped} already in a pull request`,
     ),
-  ];
+    row(
+      after
+        ? `SonarQube *${before.open} → ${after.open}* open`
+        : `SonarQube ${before.open} open at the start`,
+      GATES[(after ?? before).gate ?? ""] ?? "No gate result yet",
+      `${usd(spend.usd)} for Omega`,
+      count(tirionRuns, "Tirion run"),
+    ),
+  ].join("\n");
 }
 
 export function summaryMessage(state: NightState, words: Words): SlackMessage {
+  const { startedAt, restarts, mergingStopped, tirionUsd, tirionUnknown } = state;
   const end = state.endedAt ?? Date.now();
-  const list = (title: string, withReason: boolean, ...outcomes: Outcome[]): Block[] => {
-    const jobs = withOutcome(state, ...outcomes);
-    return jobs.length > 0 ? [section(`*${title}*\n${lines(jobs, withReason)}`)] : [];
-  };
-  const fixed = issuesIn(withOutcome(state, "closed", "merged", "fixed"));
-  const { restarts, mergingStopped, tirionUsd, tirionUnknown } = state;
-  const notes = [
-    `Stopped because ${short(state.stopReason ?? "of an unknown reason")}`,
-    ...(mergingStopped ? [`⚠️ No more merges: ${short(mergingStopped)}`] : []),
-    ...(restarts.length > 0 ? [`Restarted ${count(restarts.length, "time")} and went on`] : []),
-    `Tirion's own estimate: ${usd(tirionUsd)}${tirionUnknown > 0 ? `, ${count(tirionUnknown, "run")} unknown` : ""}. Part of your AI plan, not a bill`,
-  ];
+  const of = (...outcomes: Outcome[]) => withOutcome(state, ...outcomes);
+  const fixed = of("closed", "merged", "fixed");
+  const unknown = tirionUnknown > 0 && `, ${count(tirionUnknown, "run")} unknown`;
   return {
     text: `Night shift finished. ${countsLine(state)}`,
     blocks: [
-      header(`☀️  Night shift finished: ${count(fixed, "issue")} fixed`),
-      section(
-        `${repoLink(state.repo)}  ·  ${clock(state.startedAt)} to ${clock(end)} (${duration(end - state.startedAt)})\n${short(words.headline)}`,
-      ),
-      ...statusFacts(state),
+      header(`☀️  Night shift finished: ${count(issuesIn(fixed), "issue")} fixed`),
+      section(statusLines(state)),
+      ...(mergingStopped ? [section(`⚠️  No more merges: ${short(mergingStopped, 200)}`)] : []),
       DIVIDER,
-      ...list("🔎  Needs you", true, "needs-you", "error"),
-      ...list("👀  Ready to merge", false, "ready"),
-      ...list("✅  Fixed and merged", false, "closed", "merged", "fixed"),
+      ...list("🔎  Needs you", of("needs-you", "error"), true),
+      ...list("👀  Ready to merge", of("ready")),
+      ...list("✅  Fixed", fixed),
       section(
-        `*Best catch*\n${short(words.best_catch)}\n\n*What went wrong*\n${short(words.went_wrong)}`,
+        [
+          `*Best catch:* ${short(words.best_catch, 200)}`,
+          // The line about merging has said it already.
+          ...(mergingStopped ? [] : [`*What went wrong:* ${short(words.went_wrong, 200)}`]),
+        ].join("\n"),
       ),
-      context(notes.join("\n")),
+      context(
+        row(
+          repoLink(state.repo),
+          `${clock(startedAt)} to ${clock(end)}, ${duration(end - startedAt)}`,
+          `Ended because ${short(state.stopReason ?? "of an unknown reason", 100)}`,
+          restarts.length > 0 && `Restarted ${count(restarts.length, "time")} and went on`,
+          `Tirion's own estimate ${usd(tirionUsd)}${unknown || ""}, part of your AI plan`,
+        ),
+      ),
     ],
   };
 }
