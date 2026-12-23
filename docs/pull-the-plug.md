@@ -94,10 +94,16 @@ See for yourself: [what the test printed](../runs/2026-12-23T11-39-57-779Z/plug-
    npm run try
    ```
 
-2. Whenever you like, kill it from a second terminal in the same folder:
+2. In a second terminal in the same folder, see what the crew is doing:
 
    ```bash
-   kill -9 "$(cat "$(ls -td runs/*/ | head -1)crew.pid")"
+   npm run plug:check
+   ```
+
+   Whenever you like, kill it:
+
+   ```bash
+   npm run plug:pull
    ```
 
 3. Start it again:

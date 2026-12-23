@@ -25,6 +25,8 @@
     "dashboard:dev": "npm run --silent dev --workspace apps/dashboard",
     "plug-test": "node apps/crew/test/plug/main.ts",
     "plug-test:real": "node apps/crew/test/plug/real.ts",
+    "plug:check": "node apps/crew/test/plug/by-hand.ts",
+    "plug:pull": "node apps/crew/test/plug/by-hand.ts --pull",
     "runs:add": "npm run --silent crew -- --add-runs",
     "build": "npm run --silent build --workspace apps/dashboard",
     "lint": "biome check --error-on-warnings",
