@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { plainWords, unknownNumbers, writeWords } from "../src/agents/reporter.ts";
-import type { JobRecord, NightState } from "../src/domain/night.ts";
-import { plainMarkdown } from "../src/reporting/format.ts";
+import { HAS_PR, type JobRecord, type NightState } from "../src/domain/night.ts";
+import { countsLine, plainMarkdown } from "../src/reporting/format.ts";
 import { reportMarkdown } from "../src/reporting/report.ts";
 import { startMessage, summaryMessage } from "../src/reporting/slack-messages.ts";
 import { testConfig } from "./helpers.ts";
@@ -127,4 +127,19 @@ test("a batch counts all its issues, and the Reporter may say how many", async (
     fakeModels({ report: () => JSON.stringify(words) }).fast,
   );
   assert.equal(problem, null);
+});
+
+test("what already has a pull request is told in short, and never needs you", () => {
+  const skipped = { why: HAS_PR, tries: 0, pr: null, issues: ["k1", "k2"], paths: ["src/z.js"] };
+  // The second one was saved before this result had a name of its own.
+  const jobs = [job({ ...skipped, outcome: "has-pr" }), job({ ...skipped, outcome: "needs-you" })];
+  const state = night({ jobs });
+  assert.match(countsLine(state), /Needs you 0, Already has a pull request 4 issues in 2 batches$/);
+  const text = reportMarkdown(state, plainWords(state));
+  assert.match(text, /## Needs you \(0\)\n\nNothing needs you\./);
+  assert.equal(text.match(/^- src\/z\.js, S1$/gm)?.length, 2);
+  const message = JSON.stringify(summaryMessage(state, plainWords(state)));
+  assert.match(message, /Already has a pull request\*\\n4 issues/);
+  assert.doesNotMatch(message, /🔎|z\.js/);
+  assert.doesNotMatch(JSON.stringify(summaryMessage(night(), plainWords(night()))), /Already has/);
 });

@@ -1,7 +1,9 @@
 import type { Job } from "./job.ts";
 
-/** `split`: a job with several files failed, and each file gets a job of its own. */
-export type Outcome = "closed" | "merged" | "ready" | "fixed" | "needs-you" | "split" | "error";
+/** `split`: a job with several files failed, and each file gets a job of its own.
+ * `has-pr`: left out, because a pull request of an earlier night is still open. */
+export type Outcome =
+  "closed" | "merged" | "ready" | "fixed" | "needs-you" | "has-pr" | "split" | "error";
 
 export interface Refusal {
   by: string;
@@ -67,8 +69,20 @@ export interface NightState {
   words: Words | null;
 }
 
+export const HAS_PR = "A pull request for this is open already";
+
+/** Nights from before `has-pr` existed saved such a job as `needs-you`. */
+export const outcomeOf = ({
+  outcome,
+  why,
+}: Pick<JobRecord, "outcome" | "why">): JobRecord["outcome"] =>
+  outcome === "needs-you" && why === HAS_PR ? "has-pr" : outcome;
+
 export const withOutcome = (state: NightState, ...outcomes: Outcome[]): JobRecord[] =>
-  state.jobs.filter((job) => job.outcome !== null && outcomes.includes(job.outcome));
+  state.jobs.filter((job) => {
+    const outcome = outcomeOf(job);
+    return outcome !== null && outcomes.includes(outcome);
+  });
 
 /** The words of the Reporter. */
 export interface Words {

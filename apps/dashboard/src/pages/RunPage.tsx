@@ -72,12 +72,13 @@ function Numbers({ summary, time }: Readonly<{ summary: RunSummary; time: number
   const { fixed, outcomes } = summary;
   const each = timePerIssue(fixed, time);
   const needsYou = needsYouCount(outcomes);
+  const worked = outcomes.filter((outcome) => outcome !== "has-pr").length;
   return (
     <div className={styles.numbers}>
       <BigNumber
         title="Issues fixed"
         value={String(fixed)}
-        foot={`In ${count(outcomes.length, "batch", "batches")} of work`}
+        foot={`In ${count(worked, "batch", "batches")} of work`}
       />
       <BigNumber
         title="Average per issue"

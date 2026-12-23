@@ -1,4 +1,5 @@
 import type { Lane, RunJob, Segment } from "@nocturnal-workers/contract";
+import { outcomeOf } from "../domain/night.ts";
 import type { CrewEvent } from "../storage/run-log.ts";
 
 const LANES: Record<string, Lane> = {
@@ -48,9 +49,9 @@ export function jobsFromEvents(events: CrewEvent[]): RunJob[] {
     };
     if (agent === "tirion" && type === "start") job.tries++;
     if (type === "plan") job.why = message.replace(/^picked: /, "");
-    if (type === "needs-you" || type === "fixed") {
-      job.outcome = type;
+    if (type === "needs-you" || type === "has-pr" || type === "fixed") {
       job.why ||= message;
+      job.outcome = outcomeOf({ outcome: type, why: job.why });
     }
     jobs.set(id, job);
   }

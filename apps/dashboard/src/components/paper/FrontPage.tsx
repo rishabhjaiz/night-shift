@@ -4,6 +4,7 @@ import { clock, count, firstSentence, longDate, shorten, usd } from "../../lib/f
 import { sonarIssue } from "../../lib/links.ts";
 import {
   bannerOf,
+  hasPr,
   inPrint,
   isDone,
   isReady,
@@ -152,6 +153,8 @@ function Figures({ run }: Readonly<{ run: Run }>) {
     ["Ready to merge", issuesIn(jobs.filter(isReady))],
     ["Left for you", issuesIn(jobs.filter(needsYou))],
   ];
+  const skipped = issuesIn(jobs.filter(hasPr));
+  if (skipped > 0) rows.push(["In earlier pull requests", skipped]);
   if (open) rows.push(["Open before", open.before]);
   if (open && open.after !== null) rows.push(["Open now", open.after]);
   if (tirionRuns > 0) rows.push(["Tirion's tries", tirionRuns]);

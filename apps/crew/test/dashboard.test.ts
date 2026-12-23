@@ -10,6 +10,7 @@ import { startDashboard } from "../src/dashboard/server.ts";
 import { writeSite } from "../src/dashboard/site.ts";
 import { jobsFromEvents, workSegments } from "../src/dashboard/timeline.ts";
 import { makeJobs } from "../src/domain/job.ts";
+import { HAS_PR } from "../src/domain/night.ts";
 import { makeRepo, tempDir } from "./helpers.ts";
 import { fakeModels, makeNight, startWorld } from "./world.ts";
 
@@ -204,6 +205,15 @@ test("a run from before batches still shows its file, and results are found by i
   const runs = new SavedRuns(root);
   assert.deepEqual(runs.get("run")?.details.jobs[1]?.paths, ["src/a.js"]);
   assert.equal(runs.results().get("k1")?.outcome, "closed");
+
+  // The next night left the issue out. The result with the pull request still counts.
+  const [, job] = state.jobs;
+  const next = { ...state, jobs: [{ ...job, outcome: "needs-you", why: HAS_PR }] };
+  cpSync(runDir, join(root, "run-2"), { recursive: true });
+  writeFileSync(join(root, "run-2", "state.json"), JSON.stringify(next));
+  const later = new SavedRuns(root);
+  assert.equal(later.get("run-2")?.details.jobs[0]?.outcome, "has-pr");
+  assert.equal(later.results().get("k1")?.run, "run");
 });
 
 test("the site has the same answers as files, only of the nights it may show", async (t) => {

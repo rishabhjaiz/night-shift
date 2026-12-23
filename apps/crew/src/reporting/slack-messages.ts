@@ -88,6 +88,7 @@ const GATES: Record<string, string> = { OK: "✅ Passed", ERROR: "❌ Failed" };
 export function statusFacts(state: NightState): Block[] {
   const fixed = withOutcome(state, "closed", "merged", "fixed");
   const needs = withOutcome(state, "needs-you", "error");
+  const skipped = issuesIn(withOutcome(state, "has-pr"));
   const { before, after, spend, tirionRuns } = state;
   const open = after ? `${before.open} → *${after.open}*` : `${before.open} at the start`;
   return [
@@ -98,6 +99,9 @@ export function statusFacts(state: NightState): Block[] {
       ["Quality gate", GATES[(after ?? before).gate ?? ""] ?? "No result yet"],
       ["Needs you", count(needs.length, "batch", "batches")],
       ["Cost", `${usd(spend.usd)} for Omega, ${count(tirionRuns, "Tirion run")}`],
+      ...(skipped > 0
+        ? [["Already has a pull request", count(skipped, "issue")] as [string, string]]
+        : []),
     ),
   ];
 }

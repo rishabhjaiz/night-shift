@@ -5,7 +5,7 @@ import type { Config } from "../config/config.ts";
 import { isProtected } from "../domain/change-rules.ts";
 import type { Issue, Rule } from "../domain/issue.ts";
 import type { Job } from "../domain/job.ts";
-import { type JobRecord, newRecord } from "../domain/night.ts";
+import { HAS_PR, type JobRecord, newRecord } from "../domain/night.ts";
 import type { GitHub } from "../integrations/github.ts";
 import type { SonarClient } from "../integrations/sonar.ts";
 import { issueLink } from "../reporting/pull-request.ts";
@@ -75,7 +75,7 @@ export class Turns {
       let why = "";
       if (job.paths.some(isProtected)) why = "The crew may not change this file";
       else if (job.issues.some(isGone)) why = "This file is not in the code any more";
-      else if (job.issues.some(isWaiting)) why = "A pull request for this is open already";
+      else if (job.issues.some(isWaiting)) why = HAS_PR;
       if (why) this.setAside(job, why);
       return why === "";
     });
@@ -105,9 +105,10 @@ export class Turns {
   }
 
   private setAside(job: Job, why: string): void {
-    this.deps.note("crew", "needs-you", why, job);
+    const outcome = why === HAS_PR ? "has-pr" : "needs-you";
+    this.deps.note("crew", outcome, why, job);
     this.deps.state.update(({ jobs }) => {
-      jobs.push(newRecord(job, { outcome: "needs-you", why, endedAt: Date.now() }));
+      jobs.push(newRecord(job, { outcome, why, endedAt: Date.now() }));
     });
   }
 }

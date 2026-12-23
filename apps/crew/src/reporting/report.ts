@@ -36,6 +36,19 @@ function jobLines(job: JobRecord, project: string): string[] {
   ];
 }
 
+/** Nothing happened to these tonight, so one line for each is enough. */
+function skippedLines(jobs: JobRecord[]): string[] {
+  if (jobs.length === 0) return [];
+  return [
+    `## Already has a pull request (${amountOf(jobs)})`,
+    "",
+    "Left out, because a pull request of an earlier night is still open. Merge or close it.",
+    "",
+    ...jobs.map((job) => `- ${plainMarkdown(placeOf(job.paths))}, ${ruleName(job.rule)}`),
+    "",
+  ];
+}
+
 export function reportMarkdown(state: NightState, words: Words): string {
   const section = (title: string, empty: string, ...outcomes: Outcome[]): string[] => {
     const jobs = withOutcome(state, ...outcomes);
@@ -62,6 +75,7 @@ export function reportMarkdown(state: NightState, words: Words): string {
     ...(withOutcome(state, "split").length > 0
       ? section("Split up, each file was tried alone", "", "split")
       : []),
+    ...skippedLines(withOutcome(state, "has-pr")),
     "## SonarQube",
     "",
     sonarLine(state),

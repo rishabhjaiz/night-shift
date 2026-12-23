@@ -3,6 +3,8 @@ import { count } from "./format.ts";
 
 export const needsYou = ({ outcome }: RunJob): boolean =>
   outcome === "needs-you" || outcome === "error";
+/** Left out, because of an open pull request of an earlier night. */
+export const hasPr = ({ outcome }: RunJob): boolean => outcome === "has-pr";
 export const isReady = ({ outcome }: RunJob): boolean => outcome === "ready";
 export const isDone = ({ outcome }: RunJob): boolean =>
   outcome === "closed" || outcome === "merged" || outcome === "fixed";

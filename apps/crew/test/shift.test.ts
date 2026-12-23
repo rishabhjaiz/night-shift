@@ -352,7 +352,9 @@ test("a second night leaves issues alone that have an open pull request", async 
   world.prs.push({ ...old, number: 9, branch: "nocturnal-workers/s1-2025", body: link });
   const state = await night.work();
   assert.equal(tasks.length, 1);
-  assert.match(state.jobs.find((job) => job.rule.endsWith("S1"))?.why ?? "", /open already/);
+  const skipped = state.jobs.find((job) => job.rule.endsWith("S1"));
+  assert.equal(skipped?.outcome, "has-pr");
+  assert.match(skipped?.why ?? "", /open already/);
 });
 
 const batch = (rule: string, ...paths: string[]) =>
