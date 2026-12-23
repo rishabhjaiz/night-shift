@@ -11,6 +11,12 @@
     "apps/*"
   ],
   "scripts": {
+    "setup": "npm ci --ignore-scripts && npm run --silent build && ([ -e .env ] || cp .env.example .env) && ([ -e tonight.yml ] || cp tonight.example.yml tonight.yml) && echo 'Ready. Fill in .env and tonight.yml, then: npm run preview'",
+    "preview": "npm run --silent crew -- --preview",
+    "try": "npm run --silent build && npm run --silent crew -- --one",
+    "start": "npm run --silent build && npm run --silent crew --",
+    "start:no-slack": "npm start -- --no-slack",
+    "resume": "npm run --silent crew -- --resume",
     "crew": "node --env-file-if-exists=.env --disable-warning=OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT apps/crew/src/cli/main.ts",
     "slack:test": "npm run --silent crew -- --slack-test",
     "slack:bot": "npm run --silent crew -- --slack-bot",

@@ -91,7 +91,7 @@ See for yourself: [what the test printed](../runs/2026-12-23T11-39-57-779Z/plug-
 1. Start a job:
 
    ```bash
-   npm run crew -- --one
+   npm run try
    ```
 
 2. Whenever you like, kill it from a second terminal in the same folder:
@@ -103,7 +103,7 @@ See for yourself: [what the test printed](../runs/2026-12-23T11-39-57-779Z/plug-
 3. Start it again:
 
    ```bash
-   npm run crew -- --resume
+   npm run resume
    ```
 
 The crew says `Going on with step "..."` and carries on. `night-shift.log` in the folder of that night shows both halves.

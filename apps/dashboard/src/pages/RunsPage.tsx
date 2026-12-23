@@ -20,7 +20,7 @@ export function RunsPage({ runs, failed }: Props) {
       {failed && <Problem>The dashboard does not answer. Is it still running?</Problem>}
       {runs?.length === 0 && (
         <Note>
-          No runs yet. Start one with <code>npm run crew</code>. It appears here once the untouched
+          No runs yet. Start one with <code>npm start</code>. It appears here once the untouched
           code has passed its tests.
         </Note>
       )}

@@ -14,10 +14,12 @@ import { createRedactor, oneLine } from "../platform/redact.ts";
 import { countsLine } from "../reporting/format.ts";
 import { readJson } from "../storage/files.ts";
 import { gitHubToken, needEnv, slackClient, sonarClient } from "./credentials.ts";
+import { startHelper } from "./helper.ts";
 import { openIssues } from "./open-issues.ts";
 import { claim, lastRun, newRunFolder } from "./run-folders.ts";
 
 const DASHBOARD_PORT = 4310;
+const BOT = [join(import.meta.dirname, "main.ts"), "--slack-bot"];
 
 /** Dashboard, pictures and staying awake. None of it may stop the night. */
 async function besideTheNight(config: Config, runDir: string): Promise<() => void> {
@@ -58,7 +60,7 @@ async function besideTheNight(config: Config, runDir: string): Promise<() => voi
   };
 }
 
-export async function runNight(mode: string, configFile: string): Promise<void> {
+export async function runNight(mode: string, configFile: string, useSlack: boolean): Promise<void> {
   const resumed = mode === "resume" ? lastRun((state) => state.endedAt === null) : null;
   const local = resumed
     ? readJson<NightState>(join(resumed, "state.json"))?.local === true
@@ -69,7 +71,7 @@ export async function runNight(mode: string, configFile: string): Promise<void> 
     : loadConfig(configFile);
   const sonar = sonarClient();
   needEnv("ANTHROPIC_API_KEY");
-  const slack = local ? null : slackClient(config);
+  const slack = local || !useSlack ? null : slackClient(config);
   const github = local ? null : new GitHub(await gitHubToken(), config.target.repo);
   await checkTools(exec);
 
@@ -80,12 +82,20 @@ export async function runNight(mode: string, configFile: string): Promise<void> 
   const redact = createRedactor();
   const shift = new Shift({ config, sonar, github, slack, redact, runDir, onLine });
   const finish = await besideTheNight(config, runDir);
+  // The night itself never listens to Slack. So a problem with the commands can't reach it.
+  const stopBot =
+    slack && process.env.SLACK_APP_TOKEN
+      ? startHelper(BOT, configFile, (error) =>
+          onLine(redact(`No /crew commands: ${error.message}`)),
+        )
+      : () => {};
   try {
     const state = await shift.work(local);
     console.log(
       `\n${countsLine(state)}\nReport: ${relative(process.cwd(), join(runDir, "report.md"))}`,
     );
   } finally {
+    stopBot();
     finish();
   }
 }

@@ -101,7 +101,7 @@ slack:
 | always added | `issueStatuses=OPEN` |
 
 - The file is checked at the start. A mistake gives a clear message and nothing runs.
-- `npm run crew -- --preview` shows how many issues and jobs match, without fixing anything.
+- `npm run preview` shows how many issues and jobs match, without fixing anything.
 - Settings are saved with the run. Editing the file doesn't affect a run in progress.
 - Without a `merge` line, the crew never merges.
 
@@ -165,7 +165,7 @@ How it works:
 - **Slack never stops the night.** If it is down, messages wait and are sent later.
 - Every sent message is saved, so a restart doesn't send it again. If the crash happens while a message is being sent, that one message may appear twice.
 - Messages go only to the channel in `tonight.yml`. Text from the code is escaped, so it can't tag people.
-- The night never reads from Slack. A program of its own, `npm run slack:bot`, answers `/crew status`, `/crew settings`, `/crew set` and `/crew issues`. It uses Socket Mode, so this computer needs no public address.
+- The night never reads from Slack. A program of its own answers `/crew status`, `/crew settings`, `/crew set` and `/crew issues`. It uses Socket Mode, so this computer needs no public address. `npm start` runs it beside the night when `SLACK_APP_TOKEN` is set, and it ends with the night, even after a crash. `npm run slack:bot` runs it alone, also between nights. `npm run start:no-slack` is a night without Slack.
 - `/crew set` changes one setting in `tonight.yml` for the next night, after the same check as at the start of a night. The target and its commands can't be changed from Slack.
 
 ## Checks before a PR
