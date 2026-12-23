@@ -1,0 +1,12 @@
+diff --git a/libs/ui/src/lib/assistant/assistant.scss b/libs/ui/src/lib/assistant/assistant.scss
+index 3630978..29ca3e3 100644
+--- a/libs/ui/src/lib/assistant/assistant.scss
++++ b/libs/ui/src/lib/assistant/assistant.scss
+@@ -10,7 +10,6 @@
+ 
+     .title {
+       align-items: center;
+-      display: flex;
+       font-size: 0.75rem;
+       display: flex;
+       margin: 0;

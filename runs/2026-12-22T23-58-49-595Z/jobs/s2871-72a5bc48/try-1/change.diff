@@ -1,0 +1,27 @@
+diff --git a/apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts b/apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts
+index ac42682..aaee79b 100644
+--- a/apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts
++++ b/apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts
+@@ -594,7 +594,21 @@ export class ExchangeRateDataService {
+       }
+     }
+ 
+-    return Array.from(new Set(currencies)).filter(Boolean).sort();
++    // Compare by UTF-16 code units (not by locale) to keep a fixed order for
++    // currencies that only differ in case, e.g. GBP and GBp
++    return Array.from(new Set(currencies))
++      .filter(Boolean)
++      .sort((a, b) => {
++        if (a < b) {
++          return -1;
++        }
++
++        if (a > b) {
++          return 1;
++        }
++
++        return 0;
++      });
+   }
+ 
+   private prepareCurrencyPairs(aCurrencies: string[]) {

@@ -1,0 +1,6 @@
+{
+  "changed": "In each of the five components (FAQ overview, FAQ SaaS, features page, create-or-update activity dialog, import activities dialog), added `OnInit` to the existing `@angular/core` import and `implements OnInit` to the class declaration. No method bodies, comments, constructors or members were touched. The diff is 14 added and 9 removed lines.",
+  "why": "Each class defines `ngOnInit` without declaring the matching interface, so implementing it removes the cause and lets TypeScript check the method. The interface is erased at compile time, so runtime behaviour stays the same. `OnInit` is placed in the files' existing case-insensitive alphabetical import order, for example between `inject` and `signal` in the import dialog.",
+  "considered": "The rule's `override` alternative does not apply, because none of the five classes extends a base class. None of them had an `implements` clause to append to either. A separate `import type` was not used, because each file already imports from `@angular/core` and the brief asks to extend that import.",
+  "unsure": "Tests, lint, formatting check, build, type check and the SonarQube scan were not run, as instructed. I expect no type errors, since each `ngOnInit` is public and takes no parameters."
+}

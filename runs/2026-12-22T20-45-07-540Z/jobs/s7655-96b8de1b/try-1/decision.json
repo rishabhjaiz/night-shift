@@ -1,0 +1,6 @@
+{
+  "changed": "In apps/client/src/app/pages/demo/demo-page.component.ts, imported OnInit from @angular/core and declared `GfDemoPageComponent implements OnInit`. Two lines were modified; the constructor and the ngOnInit body are untouched.",
+  "why": "The class defined ngOnInit without its lifecycle interface, which is what typescript:S7655 reports. Implementing the interface removes the cause and lets TypeScript check the method signature. The interface is erased at compile time, so runtime behavior stays the same. Other page components in the app, such as GfApiPageComponent and GfAccountsPageComponent, declare it the same way.",
+  "considered": "The class had no existing interfaces to keep and no base class, so the rule's `override` alternative does not apply. ngOnInit is the only lifecycle method in the class, so no other interface is needed. I did not add an explicit return type to ngOnInit or move the info fetch out of the constructor, because the brief says to leave both as they are.",
+  "unsure": "I could not run the type check, lint, tests or SonarQube, because the dependencies are not installed. I only reviewed the change by reading it and ran `git diff --check`, which was clean."
+}

@@ -1,0 +1,23 @@
+diff --git a/apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts b/apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts
+index 12f9075..2ecdf9d 100644
+--- a/apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts
++++ b/apps/client/src/app/pages/accounts/create-or-update-account-dialog/create-or-update-account-dialog.component.ts
+@@ -20,7 +20,8 @@ import {
+   ChangeDetectionStrategy,
+   Component,
+   DestroyRef,
+-  inject
++  inject,
++  OnInit
+ } from '@angular/core';
+ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import {
+@@ -64,7 +65,7 @@ import { CreateOrUpdateAccountDialogParams } from './interfaces/interfaces';
+   styleUrls: ['./create-or-update-account-dialog.scss'],
+   templateUrl: 'create-or-update-account-dialog.html'
+ })
+-export class GfCreateOrUpdateAccountDialogComponent {
++export class GfCreateOrUpdateAccountDialogComponent implements OnInit {
+   protected readonly COMMENT_MAXIMUM_LENGTH = COMMENT_MAXIMUM_LENGTH;
+ 
+   protected accountForm: FormGroup;

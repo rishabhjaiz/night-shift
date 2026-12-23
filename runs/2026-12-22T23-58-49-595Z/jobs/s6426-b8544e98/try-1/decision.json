@@ -1,0 +1,6 @@
+{
+  "changed": "Replaced `it.only(` with `it(` at the six listed places: line 55 of portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts, line 77 of portfolio-calculator-btceur-in-base-currency-eur.spec.ts, line 65 of portfolio-calculator-btceur.spec.ts, lines 73 and 283 of portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts, and line 55 of portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts. That is 6 lines added and 6 removed. Test names, bodies, fake timer dates, mocks and expected values are unchanged.",
+  "why": "Removing `.only` removes the cause of typescript:S6426: a leftover exclusive marker that would silently skip any other test in the file. A plain `it(` runs the same test with the same name and body.",
+  "considered": "I searched the five files for other `it`, `test` and `describe` calls. The six edited tests are the only ones there, so no skipped test should start running and the same six should still run. I did not look for `.only` in other spec files, because the task is limited to these five.",
+  "unsure": "I did not run the five spec files. The brief asks for that, but the limits forbid running tests and the dependencies are not installed, so the crew's run has to confirm that the six tests still pass."
+}

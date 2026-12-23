@@ -1,0 +1,50 @@
+[
+  {
+    "time": "2026-12-23T03:36:19.593Z",
+    "kind": "action",
+    "tool": "read_slice",
+    "text": "{\n  \"requests\": [\n    {\n      \"path\": \"libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts\"\n    },\n    {\n      \"path\": \"libs/ui/src/lib/value/value.component.stories.ts\"\n    }\n  ]\n}"
+  },
+  {
+    "time": "2026-12-23T03:36:19.629Z",
+    "kind": "result",
+    "tool": "read_slice",
+    "text": "libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts lines 1-82, bytes 0-2990 of 2990\n1\timport { CommonModule } from '@angular/common';\n\timport { moduleMetadata } from '@storybook/angular-vite';\n\timport type { Meta, StoryObj } from '@storybook/angular-vite';\n\timport { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';\n\t\n\timport { GfPortfolioProportionChartComponent } from './portfolio-proportion-chart.component';\n\t\n\texport default {\n\t  title: 'Portfolio Proportion Chart',\n10\t  component: GfPortfolioProportionChartComponent,\n\t  decorators: [\n\t    moduleMetadata({\n\t      imports: [\n\t        CommonModule,\n\t        GfPortfolioProportionChartComponent,\n\t        NgxSkeletonLoaderModule\n\t      ]\n\t    })\n\t  ]\n20\t} as Meta<GfPortfolioProportionChartComponent>;\n\t\n\ttype Story = StoryObj<GfPortfolioProportionChartComponent>;\n\t\n\texport const Default: Story = {\n\t  args: {\n\t    baseCurrency: 'USD',\n\t    data: {\n\t      Africa: { name: 'Africa', value: 983.22461479889288 },\n\t      Asia: { name: 'Asia', value: 12074.754633964973 },\n30\t      Europe: { name: 'Europe', value: 34432.837085290535 },\n\t      'North America': { name: 'North America', value: 26539.89987780503 },\n\t      Oceania: { name: 'Oceania', value: 1402.220605072031 },\n\t      'South America': { name: 'South America', value: 4938.25202180719859 }\n\t    },\n\t    keys: ['name'],\n\t    locale: 'en-US'\n\t  }\n\t};\n\t\n40\texport const InPercentage: Story = {\n\t  args: {\n\t    data: {\n\t      US: { name: 'Un\n[shortened]"
+  },
+  {
+    "time": "2026-12-23T03:36:21.296Z",
+    "kind": "action",
+    "tool": "shell",
+    "text": "node -e 'for (const s of [\"983.22461479889288\",\"4938.25202180719859\",\"0.0136810853673890378\",\"-0.0136810853673890378\",\"7.2534802394809285309\"]) { const n=String(Number(s)); console.log(s, n, Number(n)===Number(s)) }'"
+  },
+  {
+    "time": "2026-12-23T03:36:21.753Z",
+    "kind": "result",
+    "tool": "shell",
+    "text": "Exit code: 0\nOutput:\n983.22461479889288 983.2246147988928 true\n4938.25202180719859 4938.252021807199 true\n0.0136810853673890378 0.013681085367389038 true\n-0.0136810853673890378 -0.013681085367389038 true\n7.2534802394809285309 7.253480239480928 true\n"
+  },
+  {
+    "time": "2026-12-23T03:36:25.475Z",
+    "kind": "action",
+    "tool": "apply_patch",
+    "text": "{\n  \"operations\": [\n    {\n      \"kind\": \"search_replace\",\n      \"path\": \"libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts\",\n      \"search\": \"983.22461479889288\",\n      \"replace\": \"983.2246147988928\"\n    },\n    {\n      \"kind\": \"search_replace\",\n      \"path\": \"libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts\",\n      \"search\": \"4938.25202180719859\",\n      \"replace\": \"4938.252021807199\"\n    },\n    {\n      \"kind\": \"search_replace\",\n      \"path\": \"libs/ui/src/lib/value/value.component.stories.ts\",\n      \"search\": \"0.0136810853673890378\",\n      \"replace\": \"0.013681085367389038\",\n      \"allow_multiple\": true\n    },\n    {\n      \"kind\": \"search_replace\",\n      \"path\": \"libs/ui/src/lib/value/value.component.stories.ts\",\n      \"search\": \"7.2534802394809285309\",\n      \"replace\": \"7.253480239480928\"\n    }\n  ],\n  \"then_run\": \"node -e 'console.log(983.22461479889288===983.2246147988928, 4938.25202180719859===4938.252021807199, 0.0136810853673890378===0.013681085367389038, -0.0136810853673890378===-0.013681085367389038, 7.2534802394809285309===7.253480239480928)' && git diff --stat\"\n}"
+  },
+  {
+    "time": "2026-12-23T03:36:25.817Z",
+    "kind": "result",
+    "tool": "apply_patch",
+    "text": "M portfolio-proportion-chart.component.stories.ts +2 -2 (lines 28, 33)\nM value.component.stories.ts +3 -3 (lines 85, 95, 114)\n\nthen_run \"node -e 'console.log(983.22461479889288===983.2246147988928,…\":\nExit code: 0\nOutput:\ntrue true true true true\n .../portfolio-proportion-chart.component.stories.ts                 | 4 ++--\n libs/ui/src/lib/value/value.component.stories.ts                    | 6 +++---\n 2 files changed, 5 insertions(+), 5 deletions(-)\n"
+  },
+  {
+    "time": "2026-12-23T03:36:25.817Z",
+    "kind": "action",
+    "tool": "shell",
+    "text": "node -e 'console.log(983.22461479889288===983.2246147988928, 4938.25202180719859===4938.252021807199, 0.0136810853673890378===0.013681085367389038, -0.0136810853673890378===-0.013681085367389038, 7.2534802394809285309===7.253480239480928)' && git diff --stat"
+  },
+  {
+    "time": "2026-12-23T03:36:25.818Z",
+    "kind": "result",
+    "tool": "shell",
+    "text": "Exit code: 0\nOutput:\ntrue true true true true\n .../portfolio-proportion-chart.component.stories.ts                 | 4 ++--\n libs/ui/src/lib/value/value.component.stories.ts                    | 6 +++---\n 2 files changed, 5 insertions(+), 5 deletions(-)\n"
+  }
+]

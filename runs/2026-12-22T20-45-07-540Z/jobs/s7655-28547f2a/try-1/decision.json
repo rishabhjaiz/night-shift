@@ -1,0 +1,6 @@
+{
+  "changed": "In apps/client/src/app/pages/accounts/transfer-balance/transfer-balance-dialog.component.ts, added OnInit to the existing '@angular/core' import and declared the class as `GfTransferBalanceDialogComponent implements OnInit`. Nothing else changed (2 lines added, 1 removed).",
+  "why": "The class defines ngOnInit without declaring the matching lifecycle interface, which is what S7655 reports. The class has no base class, so `implements OnInit` is the right fix rather than `override`. The interface exists only at compile time, so ngOnInit, its subscription, the fromAccountId and currency updates, and the dialog results behave as before. The same pattern is used by sibling components such as GfAccountsPageComponent and GfCreateOrUpdateAccountDialogComponent.",
+  "considered": "Read the whole component for other lifecycle methods; ngOnInit is the only one, so no other interface is needed. Left the method body, including the valueChanges subscription, untouched because the brief excludes it. Placed OnInit between inject and signal to keep the import list in case-insensitive alphabetical order.",
+  "unsure": "The type check, lint, tests and SonarQube scan were not run, because the dependencies are not installed. I only ran git diff --check and a Node syntax check of the file with its @Component decorator removed; both passed."
+}

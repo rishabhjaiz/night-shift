@@ -1,0 +1,6 @@
+{
+  "changed": "In ngOnChanges of libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts, the sort of the marketDataByMonth keys (line 184) now uses an explicit compare function: (a, b) => a.localeCompare(b). It is wrapped over three lines to keep the line length down. Nothing else changed.",
+  "why": "This is the comparison the rule asks for. The keys are all built with format(date, 'yyyy-MM'), so they are zero-padded digits and a hyphen, and for ordinary four-digit years localeCompare gives the same ascending chronological order as the default sort. The first key is still the earliest month and the last is still the latest. An empty key list still gives undefined for both, so the endDateString block is still skipped.",
+  "considered": "I read the rest of ngOnChanges, where the keys are created and where the sorted dates are used, and nothing there needed to change. I did not replace the sort with a min/max or a date-based comparison, because that would go beyond the brief.",
+  "unsure": "Tests, lint, type check, formatting check and the SonarQube scan were not run, as instructed. The line wrapping follows my reading of Prettier style and was not checked with the formatter."
+}

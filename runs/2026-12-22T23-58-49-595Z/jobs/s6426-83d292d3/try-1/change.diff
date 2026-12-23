@@ -1,0 +1,65 @@
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts
+index 4773cf3..d6130cc 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts
+@@ -50,7 +50,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BTCUSD short sell (in USD)', async () => {
++    it('with BTCUSD short sell (in USD)', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2022-01-14').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd.spec.ts
+index aa60987..ee4ae3a 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd.spec.ts
+@@ -50,7 +50,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BTCUSD buy (in USD)', async () => {
++    it('with BTCUSD buy (in USD)', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2022-01-14').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-fee.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-fee.spec.ts
+index 6b51f7a..faa9623 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-fee.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-fee.spec.ts
+@@ -52,7 +52,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('compute portfolio snapshot', () => {
+-    it.only('with fee activity', async () => {
++    it('with fee activity', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-12-18').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-googl-buy.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-googl-buy.spec.ts
+index 5fadb29..f268b4a 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-googl-buy.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-googl-buy.spec.ts
+@@ -64,7 +64,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with GOOGL buy', async () => {
++    it('with GOOGL buy', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2023-07-10').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-jnug-buy-and-sell-and-buy-and-sell.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-jnug-buy-and-sell-and-buy-and-sell.spec.ts
+index 0ca8e24..eb9813c 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-jnug-buy-and-sell-and-buy-and-sell.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-jnug-buy-and-sell-and-buy-and-sell.spec.ts
+@@ -50,7 +50,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with JNUG buy and sell', async () => {
++    it('with JNUG buy and sell', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2025-12-28').getTime());

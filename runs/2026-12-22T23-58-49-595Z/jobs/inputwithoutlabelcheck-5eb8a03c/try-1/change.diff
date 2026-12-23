@@ -1,0 +1,125 @@
+diff --git a/apps/client/src/app/components/rule/rule-settings-dialog/rule-settings-dialog.html b/apps/client/src/app/components/rule/rule-settings-dialog/rule-settings-dialog.html
+index 978fc9f..0c1a3b8 100644
+--- a/apps/client/src/app/components/rule/rule-settings-dialog/rule-settings-dialog.html
++++ b/apps/client/src/app/components/rule/rule-settings-dialog/rule-settings-dialog.html
+@@ -42,8 +42,18 @@
+               [min]="threshold.min"
+               [step]="threshold.step"
+             >
+-              <input formControlName="thresholdMin" matSliderStartThumb />
+-              <input formControlName="thresholdMax" matSliderEndThumb />
++              <input
++                aria-label="Threshold Min"
++                formControlName="thresholdMin"
++                i18n-aria-label
++                matSliderStartThumb
++              />
++              <input
++                aria-label="Threshold Max"
++                formControlName="thresholdMax"
++                i18n-aria-label
++                matSliderEndThumb
++              />
+             </mat-slider>
+             <gf-value
+               [isPercent]="threshold.unit === '%'"
+@@ -82,7 +92,12 @@
+               [min]="threshold.min"
+               [step]="threshold.step"
+             >
+-              <input formControlName="thresholdMin" matSliderThumb />
++              <input
++                aria-label="Threshold Min"
++                formControlName="thresholdMin"
++                i18n-aria-label
++                matSliderThumb
++              />
+             </mat-slider>
+             <gf-value
+               [isPercent]="threshold.unit === '%'"
+@@ -120,7 +135,12 @@
+               [min]="threshold.min"
+               [step]="threshold.step"
+             >
+-              <input formControlName="thresholdMax" matSliderThumb />
++              <input
++                aria-label="Threshold Max"
++                formControlName="thresholdMax"
++                i18n-aria-label
++                matSliderThumb
++              />
+             </mat-slider>
+             <gf-value
+               [isPercent]="threshold.unit === '%'"
+diff --git a/apps/client/src/app/pages/portfolio/fire/fire-page.html b/apps/client/src/app/pages/portfolio/fire/fire-page.html
+index 5ac1d5e..2baebde 100644
+--- a/apps/client/src/app/pages/portfolio/fire/fire-page.html
++++ b/apps/client/src/app/pages/portfolio/fire/fire-page.html
+@@ -116,7 +116,9 @@
+             user?.settings?.isExperimentalFeatures
+           ) {
+             <select
++              aria-label="Safe withdrawal rate"
+               class="border-0 cursor-pointer d-inline-block fw-bold safe-withdrawal-rate-select"
++              i18n-aria-label
+               [formControl]="safeWithdrawalRateControl"
+             >
+               @for (rate of safeWithdrawalRateOptions; track rate) {
+diff --git a/libs/ui/src/lib/account-balances/account-balances.component.html b/libs/ui/src/lib/account-balances/account-balances.component.html
+index d07a474..89975bd 100644
+--- a/libs/ui/src/lib/account-balances/account-balances.component.html
++++ b/libs/ui/src/lib/account-balances/account-balances.component.html
+@@ -17,7 +17,9 @@
+       <td *matFooterCellDef class="px-2" mat-footer-cell>
+         <mat-form-field appearance="outline" class="py-1 without-hint">
+           <input
++            aria-label="Date"
+             formControlName="date"
++            i18n-aria-label
+             matInput
+             [matDatepicker]="date"
+             [max]="maxDate"
+@@ -51,7 +53,13 @@
+       <td *matFooterCellDef class="px-2" mat-footer-cell>
+         <div class="d-flex justify-content-end">
+           <mat-form-field appearance="outline" class="without-hint">
+-            <input formControlName="balance" matInput type="number" />
++            <input
++              aria-label="Cash Balance"
++              formControlName="balance"
++              i18n-aria-label
++              matInput
++              type="number"
++            />
+             <div class="ms-2" matTextSuffix>
+               {{ accountCurrency() }}
+             </div>
+diff --git a/libs/ui/src/lib/activities-filter/activities-filter.component.html b/libs/ui/src/lib/activities-filter/activities-filter.component.html
+index 3243178..ad243cc 100644
+--- a/libs/ui/src/lib/activities-filter/activities-filter.component.html
++++ b/libs/ui/src/lib/activities-filter/activities-filter.component.html
+@@ -15,6 +15,8 @@
+     }
+     <input
+       #searchInput
++      aria-label="Activity filter"
++      i18n-aria-label
+       name="close-outline"
+       [formControl]="searchControl"
+       [matAutocomplete]="autocomplete"
+diff --git a/libs/ui/src/lib/assistant/assistant.html b/libs/ui/src/lib/assistant/assistant.html
+index a79b7d7..26a8474 100644
+--- a/libs/ui/src/lib/assistant/assistant.html
++++ b/libs/ui/src/lib/assistant/assistant.html
+@@ -7,9 +7,11 @@
+       <ion-icon class="ms-2" name="search-outline" />
+       <input
+         #search
++        aria-label="Search"
+         autocomplete="off"
+         autocorrect="off"
+         class="border-0 p-2 w-100"
++        i18n-aria-label
+         name="search"
+         type="text"
+         [formControl]="searchFormControl"

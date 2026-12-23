@@ -1,0 +1,15 @@
+diff --git a/apps/api/src/services/data-provider/data-provider.service.ts b/apps/api/src/services/data-provider/data-provider.service.ts
+index bf491e6..32793e9 100644
+--- a/apps/api/src/services/data-provider/data-provider.service.ts
++++ b/apps/api/src/services/data-provider/data-provider.service.ts
+@@ -219,7 +219,9 @@ export class DataProviderService implements OnModuleInit {
+       dataSources.push('GHOSTFOLIO');
+     }
+ 
+-    return dataSources.sort();
++    return dataSources.sort((a, b) => {
++      return a.localeCompare(b);
++    });
+   }
+ 
+   public async validateActivities({

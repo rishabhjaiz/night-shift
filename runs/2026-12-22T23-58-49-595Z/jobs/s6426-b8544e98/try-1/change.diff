@@ -1,0 +1,74 @@
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts
+index 888d3b4..2d16390 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts
+@@ -52,7 +52,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BALN.SW sell before buy on the same day', async () => {
++    it('with BALN.SW sell before buy on the same day', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2021-12-18').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur-in-base-currency-eur.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur-in-base-currency-eur.spec.ts
+index 4d57aaa..44e4d59 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur-in-base-currency-eur.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur-in-base-currency-eur.spec.ts
+@@ -74,7 +74,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BTCUSD buy (in EUR)', async () => {
++    it('with BTCUSD buy (in EUR)', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2022-01-14').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur.spec.ts
+index 8257dcb..9a0a9db 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur.spec.ts
+@@ -62,7 +62,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BTCUSD buy (in EUR)', async () => {
++    it('with BTCUSD buy (in EUR)', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2022-01-14').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts
+index 29f30fc..49ce4c7 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts
+@@ -70,7 +70,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BTCUSD buy and sell partially', async () => {
++    it('with BTCUSD buy and sell partially', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2018-01-01').getTime());
+@@ -280,7 +280,7 @@ describe('PortfolioCalculator', () => {
+       expect(chart[0].date).toBe('2016-12-31');
+     });
+ 
+-    it.only('with BTCUSD buy and sell partially and fewer chart items', async () => {
++    it('with BTCUSD buy and sell partially and fewer chart items', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2018-01-01').getTime());
+diff --git a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts
+index beb9ecf..990c150 100644
+--- a/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts
++++ b/apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts
+@@ -52,7 +52,7 @@ describe('PortfolioCalculator', () => {
+   });
+ 
+   describe('get current positions', () => {
+-    it.only('with BTCUSD short sell and buy on the same day (in USD)', async () => {
++    it('with BTCUSD short sell and buy on the same day (in USD)', async () => {
+       jest
+         .useFakeTimers()
+         .setSystemTime(parseRequiredDate('2022-01-14').getTime());

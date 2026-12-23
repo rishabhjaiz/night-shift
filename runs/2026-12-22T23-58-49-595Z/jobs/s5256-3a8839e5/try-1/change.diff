@@ -1,0 +1,46 @@
+diff --git a/libs/ui/src/lib/top-holdings/top-holdings.component.html b/libs/ui/src/lib/top-holdings/top-holdings.component.html
+index 5c8cd45..ccb1c0e 100644
+--- a/libs/ui/src/lib/top-holdings/top-holdings.component.html
++++ b/libs/ui/src/lib/top-holdings/top-holdings.component.html
+@@ -72,6 +72,9 @@
+               </colgroup>
+ 
+               <ng-container matColumnDef="name">
++                <th *matHeaderCellDef mat-header-cell>
++                  <ng-container i18n>Name</ng-container>
++                </th>
+                 <td
+                   *matCellDef="let parentHolding"
+                   class="lh-normal px-2"
+@@ -89,6 +92,9 @@
+                 </td>
+               </ng-container>
+               <ng-container matColumnDef="valueInBaseCurrency">
++                <th *matHeaderCellDef mat-header-cell>
++                  <ng-container i18n>Value</ng-container>
++                </th>
+                 <td *matCellDef="let parentHolding" mat-cell>
+                   <div class="d-flex justify-content-end">
+                     <gf-value
+@@ -103,6 +109,9 @@
+                 </td>
+               </ng-container>
+               <ng-container matColumnDef="allocationInPercentage" stickyEnd>
++                <th *matHeaderCellDef mat-header-cell>
++                  <ng-container i18n>Allocation</ng-container>
++                </th>
+                 <td *matCellDef="let parentHolding" mat-cell>
+                   <div class="d-flex justify-content-end">
+                     <gf-value
+@@ -117,6 +126,11 @@
+                   <span class="d-block d-sm-none">%</span>
+                 </td>
+               </ng-container>
++              <tr
++                *matHeaderRowDef="displayedColumns"
++                class="cdk-visually-hidden"
++                mat-header-row
++              ></tr>
+               <tr
+                 *matRowDef="let row; columns: displayedColumns"
+                 mat-row

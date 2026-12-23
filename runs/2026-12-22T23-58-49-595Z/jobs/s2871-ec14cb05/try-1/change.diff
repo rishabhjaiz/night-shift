@@ -1,0 +1,13 @@
+diff --git a/apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts b/apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts
+index 799f128..b285bea 100644
+--- a/apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts
++++ b/apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts
+@@ -88,7 +88,7 @@ export class AlphaVantageService
+ 
+       for (const [key, timeSeries] of Object.entries(
+         historicalData['Time Series (Digital Currency Daily)']
+-      ).sort()) {
++      ).sort(([dateA], [dateB]) => dateA.localeCompare(dateB))) {
+         if (
+           isAfter(from, parse(key, DATE_FORMAT, new Date())) &&
+           isBefore(to, parse(key, DATE_FORMAT, new Date()))

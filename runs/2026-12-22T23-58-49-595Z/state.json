@@ -1,0 +1,1203 @@
+{
+  "repo": "rishabhjaiz/ghostfolio",
+  "project": "rishabhjaiz_ghostfolio",
+  "local": false,
+  "startedAt": 1797984420042,
+  "stopAt": 1798009620042,
+  "before": {
+    "open": 172,
+    "gate": "OK"
+  },
+  "endedAt": 1798009846469,
+  "stopReason": "the time is up",
+  "turn": 41,
+  "turnActive": false,
+  "jobs": [
+    {
+      "id": "s4670-56673ad4",
+      "paths": [
+        "apps/client/src/app/pages/about/changelog/changelog-page.scss",
+        "apps/client/src/app/pages/about/privacy-policy/privacy-policy-page.scss",
+        "apps/client/src/app/pages/about/terms-of-service/terms-of-service-page.scss"
+      ],
+      "rule": "css:S4670",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzXNbnYECTRkYIsw",
+        "AaKfFzXObnYECTRkYIsx",
+        "AaKfFzXPbnYECTRkYIsy"
+      ],
+      "outcome": "split",
+      "step": "",
+      "why": "Each file is tried alone. This looks like a false alarm: `markdown` is not a standard HTML tag, but it is most likely a custom Angular component element. Renaming or removing the selector would probably break the page styling.",
+      "plan": "Mark these three findings as false positives in SonarQube. `markdown` looks like the element of an Angular component (likely ngx-markdown's `<markdown>`), so check the page templates to confirm. If it keeps coming up, add `markdown` to the allowed element names of css:S4670, if your SonarQube setup supports that.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.007274,
+      "startedAt": 1797984425949,
+      "endedAt": 1797984425964
+    },
+    {
+      "id": "s4670-09418939",
+      "paths": [
+        "apps/client/src/app/pages/about/changelog/changelog-page.scss"
+      ],
+      "rule": "css:S4670",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzXNbnYECTRkYIsw"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "`markdown` looks like an Angular component's element name rather than a typo, so this is very likely a false alarm. Renaming or removing the selector could break the page's styling.",
+      "plan": "Keep the SCSS as it is. A person should check that the page template uses the `<markdown>` element (likely from ngx-markdown). If so, mark the finding as a false positive, or allow `markdown` as a custom element in the css:S4670 rule settings, which would also cover the similar findings on the privacy policy and terms of service pages.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.007603999999999999,
+      "startedAt": 1797984431169,
+      "endedAt": 1797984431183
+    },
+    {
+      "id": "s4670-4315253e",
+      "paths": [
+        "apps/client/src/app/pages/about/privacy-policy/privacy-policy-page.scss"
+      ],
+      "rule": "css:S4670",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzXObnYECTRkYIsx"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "This looks like a false alarm: `markdown` is a custom Angular component element, not a typo for an HTML tag. Renaming or removing the selector could break the link styling.",
+      "plan": "No code change. `markdown` is most likely the element of the Angular Markdown component (such as ngx-markdown), so someone should confirm the page template uses `<markdown>` and then mark the finding as a false positive in SonarQube, or allow this element in rule css:S4670. The same applies to the terms of service stylesheet in job s4670-1a14439f.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.008414000000000001,
+      "startedAt": 1797984437475,
+      "endedAt": 1797984437488
+    },
+    {
+      "id": "s4670-1a14439f",
+      "paths": [
+        "apps/client/src/app/pages/about/terms-of-service/terms-of-service-page.scss"
+      ],
+      "rule": "css:S4670",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzXPbnYECTRkYIsy"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "`markdown` looks like an Angular component's element name rather than a typo, and the styles under `::ng-deep` target it on purpose. Renaming or removing the selector would likely break the link styling.",
+      "plan": "Mark the finding as a false positive. `markdown` is most likely the custom element of an Angular markdown component (such as ngx-markdown) used in this page's template, which should be confirmed. If it keeps coming up, consider adding `markdown` to the allowed type selectors for css:S4670.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.0062380000000000005,
+      "startedAt": 1797984442792,
+      "endedAt": 1797984442805
+    },
+    {
+      "id": "s1143-c7ba6a1b",
+      "paths": [
+        "apps/api/src/services/data-provider/data-provider.service.ts"
+      ],
+      "rule": "typescript:S1143",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzRgbnYECTRkYIrO"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "A `return` inside `finally` can silently override other returns and errors. Returning after the try/catch gives the same result with clearer control flow.",
+      "plan": "In apps/api/src/services/data-provider/data-provider.service.ts, remove the finally block around line 459 and put `return response;` right after the try/catch. Before doing so, check the whole try block for `return` statements that leave the method itself (not callbacks such as the reduce at line 455). The finally block currently overrides them with `response`, so they must not start returning something else. In the catch, use `error?.message` so that a thrown null or undefined cannot make the logging itself throw.",
+      "review": "The try block in getHistorical has no return that leaves the method; the only return is inside the reduce callback. Removing the finally and adding a single `return response;` after the try/catch keeps the result the same, and `error?.message` stops a thrown null or undefined from breaking the logging. The change is limited to what the brief asked for.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 6,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/6"
+      },
+      "mergeSha": "3bae8bca0840241edadad7062a5507aa3df61c96",
+      "omegaUsd": 0.041918199999999996,
+      "startedAt": 1797984449371,
+      "endedAt": 1797985338075
+    },
+    {
+      "id": "s7059-ba74748c",
+      "paths": [
+        "apps/api/src/app/app.controller.ts",
+        "apps/api/src/app/portfolio/calculator/portfolio-calculator.ts"
+      ],
+      "rule": "typescript:S7059",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzVqbnYECTRkYIsl",
+        "AaKfFzVjbnYECTRkYIsg",
+        "AaKfFzVjbnYECTRkYIsh"
+      ],
+      "outcome": "split",
+      "step": "",
+      "why": "Each file is tried alone. The calculator starts its snapshot work in the constructor on purpose and handles rejections explicitly, so moving it could change what callers rely on. The controller looks fixable, but the two files need to be judged separately.",
+      "plan": "Decide per file. In app.controller.ts, consider moving the initialize() call into NestJS's onModuleInit hook without awaiting or returning its promise. This looks like a small, safe fix, as long as nothing relies on initialization starting during construction. In portfolio-calculator.ts, the constructor starts the snapshot work on purpose and keeps it in snapshotPromise. Decide whether to accept the finding there, or plan a larger redesign such as a factory or lazy start, which would also need callers and subclasses checked.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.012858000000000008,
+      "startedAt": 1797985521680,
+      "endedAt": 1797985521728
+    },
+    {
+      "id": "s7059-554ffb73",
+      "paths": [
+        "apps/api/src/app/app.controller.ts"
+      ],
+      "rule": "typescript:S7059",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzVqbnYECTRkYIsl"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "Nest has a lifecycle hook for startup work, so this call can leave the constructor with a very small change. The other job's constructor stores a promise that consumers await, so changing it carries more risk.",
+      "plan": "In apps/api/src/app/app.controller.ts, make AppController implement OnModuleInit from @nestjs/common. Move the this.initialize() call from the constructor into a public onModuleInit() method. Do not await or return the promise there, so Nest does not wait for it during startup. The constructor keeps only the ExchangeRateDataService injection. Leave the body of initialize() as it is. If anything else in the file depends on initialize() having started during construction, stop and report it instead.",
+      "review": "The diff moves the this.initialize() call out of the constructor into onModuleInit() without awaiting it, as the brief asks, and the constructor keeps only the injection. initialize() wraps its await in try/catch, so the un-awaited promise cannot cause an unhandled rejection or block startup, and the change touches nothing else.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 7,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/7"
+      },
+      "mergeSha": "8f8e7e26b8d7aac5b7893d122176b40fe71ad482",
+      "omegaUsd": 0.02037560000000001,
+      "startedAt": 1797985530386,
+      "endedAt": 1797986432506
+    },
+    {
+      "id": "s7059-99b9336c",
+      "paths": [
+        "apps/api/src/app/portfolio/calculator/portfolio-calculator.ts"
+      ],
+      "rule": "typescript:S7059",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzVjbnYECTRkYIsg",
+        "AaKfFzVjbnYECTRkYIsh"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "The constructor starts the snapshot on purpose, keeps the promise for consumers to await and already handles rejection. Moving it out would change when the work starts and could affect code outside this file.",
+      "plan": "Leave the code as it is. A person should decide whether to redesign this, for example by computing the snapshot lazily on first use or through an async factory method. That means checking every subclass and every place that creates or reads the calculator. If the current design is kept, consider marking both findings as accepted in SonarQube.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.00783200000000002,
+      "startedAt": 1797986583035,
+      "endedAt": 1797986583049
+    },
+    {
+      "id": "inputwithoutlabelcheck-5eb8a03c",
+      "paths": [
+        "apps/client/src/app/components/rule/rule-settings-dialog/rule-settings-dialog.html",
+        "apps/client/src/app/pages/portfolio/fire/fire-page.html",
+        "libs/ui/src/lib/account-balances/account-balances.component.html",
+        "libs/ui/src/lib/activities-filter/activities-filter.component.html",
+        "libs/ui/src/lib/assistant/assistant.html"
+      ],
+      "rule": "Web:InputWithoutLabelCheck",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzWnbnYECTRkYIsq",
+        "AaKfFzWnbnYECTRkYIsr",
+        "AaKfFzWnbnYECTRkYIss",
+        "AaKfFzWnbnYECTRkYIst",
+        "AaKfFzXlbnYECTRkYIs4",
+        "AaKfFzalbnYECTRkYItS",
+        "AaKfFzalbnYECTRkYItT",
+        "AaKfFzagbnYECTRkYItP",
+        "AaKfFzZqbnYECTRkYItH"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "Adding accessible names helps screen reader users and clears nine findings across five files without changing how the forms work. The other job's inputs are in reusable components, where a fixed name could override a label supplied by the parent.",
+      "plan": "Add a short static aria-label that says what the control is for to each flagged input or select, with i18n-aria-label where the template uses Angular i18n. Do not add or change ids, because the rule accepts aria-label and Angular Material may generate its own ids.\n- rule-settings-dialog.html: name the two range thumbs and the two single sliders as minimum or maximum threshold.\n- fire-page.html: name the select as the safe withdrawal rate.\n- account-balances.component.html: name the footer inputs as date and balance.\n- activities-filter.component.html: name the chip input as the activity filter.\n- assistant.html: name the input as search.\nFirst check each full file. If a control already has a visible label linked to it, use the same wording so the spoken name does not contradict it.",
+      "review": "Each flagged input and slider thumb gets a static aria-label with i18n-aria-label, and no ids, bindings, or visible layout change. The 'Threshold Min/Max' names match existing visible text, but the footer balance input is named 'Cash Balance' rather than the brief's 'balance'. That wording is a reasonable choice that doesn't contradict the 'Value' column header, so it can stand.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 8,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/8"
+      },
+      "mergeSha": "852b501a5b5238bc1ab4cdadf913ce035e55e4ed",
+      "omegaUsd": 0.04872429999999999,
+      "startedAt": 1797986594611,
+      "endedAt": 1797987539380
+    },
+    {
+      "id": "inputwithoutlabelcheck-89447c56",
+      "paths": [
+        "libs/ui/src/lib/currency-selector/currency-selector.component.html",
+        "libs/ui/src/lib/symbol-autocomplete/symbol-autocomplete.component.html",
+        "libs/ui/src/lib/tags-selector/tags-selector.component.html"
+      ],
+      "rule": "Web:InputWithoutLabelCheck",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzZjbnYECTRkYItF",
+        "AaKfFza3bnYECTRkYItU",
+        "AaKfFzZ9bnYECTRkYItJ"
+      ],
+      "outcome": "split",
+      "step": "",
+      "why": "Each file is tried alone. These are reusable Angular Material inputs whose labels may come from outside the shown code. A fixed `id` could be duplicated on a page, and a blanket `aria-label` could override the visible label that screen readers announce.",
+      "plan": "A person should check in the browser whether each of the three inputs is already named by a surrounding or parent `mat-label`. The snippets don't show this. If it is, mark the finding as a false positive in SonarQube. If an input has no name, add a translated label that fits that field, and don't use a fixed `id` in these reusable components.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.011753999999999959,
+      "startedAt": 1797987692889,
+      "endedAt": 1797987692906
+    },
+    {
+      "id": "inputwithoutlabelcheck-753479ce",
+      "paths": [
+        "libs/ui/src/lib/currency-selector/currency-selector.component.html"
+      ],
+      "rule": "Web:InputWithoutLabelCheck",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzZjbnYECTRkYItF"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "This is a matInput in a reusable selector, so its id and label are likely supplied by Angular Material and the surrounding form, which this template alone does not show. A fixed id could be duplicated, and a generic aria-label could override the real label.",
+      "plan": "Do not add a fixed id just to satisfy the rule. A person should check, where the currency selector is used, that each use has a visible label (such as a mat-label) or another accessible name, and that a screen reader announces it on this input. If so, mark the finding as a false positive. If not, pass a translated label in from each use, which may need changes outside this file.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.01275800000000002,
+      "startedAt": 1797987701081,
+      "endedAt": 1797987701094
+    },
+    {
+      "id": "inputwithoutlabelcheck-bcb8223d",
+      "paths": [
+        "libs/ui/src/lib/tags-selector/tags-selector.component.html"
+      ],
+      "rule": "Web:InputWithoutLabelCheck",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzZ9bnYECTRkYItJ"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "The tag input has no label of its own in the flagged markup, and an aria-label names it for screen readers without changing how it works.",
+      "plan": "In tags-selector.component.html, give the chip text input (around line 40) an accessible name with aria-label. Use the same wording as the visible label of this field if the template has one, otherwise a short name such as \"Tags\". If the template marks text for translation with i18n, add i18n-aria-label too. Do not add a fixed id, because the component can appear more than once on a page and Angular Material generates its own ids.",
+      "review": "The change adds aria-label=\"Tags\" with i18n-aria-label to the chip input, matching the visible mat-label \"Tags\" that is already marked with i18n, so the accessible name agrees with the visible label. It adds no id and touches nothing else, which fits the brief's scope.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 9,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/9"
+      },
+      "mergeSha": "b54cfafa3e6fd8f5598efefaa6f732e955ea71d8",
+      "omegaUsd": 0.02470660000000001,
+      "startedAt": 1797987711457,
+      "endedAt": 1797988671267
+    },
+    {
+      "id": "inputwithoutlabelcheck-76ee6f57",
+      "paths": [
+        "libs/ui/src/lib/symbol-autocomplete/symbol-autocomplete.component.html"
+      ],
+      "rule": "Web:InputWithoutLabelCheck",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFza3bnYECTRkYItU"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "This is a reusable autocomplete input, so its label probably depends on where it is used, which the shown code does not reveal. A made-up label here could be wrong, untranslated or override the caller's label.",
+      "plan": "A person should check how this input is labelled where the component is used, probably by a surrounding mat-form-field, and test it with a screen reader. If it has no accessible name, pass the label from each caller into the component and connect it to the input. That may need changes to files outside this job. A fixed id or a generic aria-label added only to silence the rule is not recommended.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.009866000000000014,
+      "startedAt": 1797988826225,
+      "endedAt": 1797988826241
+    },
+    {
+      "id": "s5256-3a8839e5",
+      "paths": [
+        "libs/ui/src/lib/top-holdings/top-holdings.component.html"
+      ],
+      "rule": "Web:S5256",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzaGbnYECTRkYItN"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "The expanded list of parent holdings is a data table without headers, so screen reader users cannot tell what each value means. Hidden headers fix this without changing how it looks.",
+      "plan": "In top-holdings.component.html, give the nested parents table (line 63) real column headers that only screen readers perceive. For each column the nested table shows, add a `*matHeaderCellDef` with a `<th mat-header-cell>` holding a short label that matches what the cells below contain. Reuse the wording and i18n style of the outer table's headers where they fit. Add a matching `<tr mat-header-row *matHeaderRowDef=\"...\">` using the same column list as the nested data rows. Hide that row visually with the screen-reader-only class the project's styles already support (for example `sr-only` or `visually-hidden`, after checking which exists). Do not use `d-none`, `display: none`, `hidden` or `aria-hidden`, and do not mark the table as `role=\"presentation\"`, because it shows real data. Columns with no meaningful content need no visible or invented label. If this cannot be done in this file alone, make no change.",
+      "review": "The diff adds i18n header cells for the three nested columns, reusing the outer table's wording, plus a matching header row using the same displayedColumns, and touches nothing else. The one thing I could not confirm from the diff is that cdk-visually-hidden exists in the project's global styles, as the brief asked, so it should be checked before merge.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 10,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/10"
+      },
+      "mergeSha": "ad59f44a99ba5958432aaa77e1eb4507e7c2ad2d",
+      "omegaUsd": 0.04245,
+      "startedAt": 1797988839204,
+      "endedAt": 1797989698713
+    },
+    {
+      "id": "s6845-5283d9bd",
+      "paths": [
+        "libs/ui/src/lib/carousel/carousel.component.html"
+      ],
+      "rule": "Web:S6845",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzZrbnYECTRkYItI"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "The `tabindex=\"0\"` may be how keyboard users reach the carousel, and the shown template cannot rule that out. Removing it would change the tab order and could make accessibility worse.",
+      "plan": "A person should check `carousel.component.ts`, its styles and its users to see why the list can be focused, for example for arrow-key navigation or so keyboard users can reach the carousel content. If nothing depends on it, remove `tabindex=\"0\"` or set it to -1. If it is needed, keep keyboard access and give it suitable, labelled semantics, or accept the finding.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.00903799999999999,
+      "startedAt": 1797989866873,
+      "endedAt": 1797989866908
+    },
+    {
+      "id": "s4656-9c20d993",
+      "paths": [
+        "libs/ui/src/lib/assistant/assistant.scss"
+      ],
+      "rule": "css:S4656",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzZobnYECTRkYItG"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "`display: flex` is declared twice with the same value in the same block, so removing the first copy does not change how anything looks.",
+      "plan": "In libs/ui/src/lib/assistant/assistant.scss, inside `.result-container .title`, delete the first `display: flex;` (line 13) and keep the later one (line 15). Change nothing else.",
+      "review": "The diff removes only the first duplicate `display: flex;` from `.result-container .title` and keeps the later one, as the brief asks. The after-state shows the rest of the rule and the nested `&::after` and theme rules unchanged, so the computed display stays flex.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 11,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/11"
+      },
+      "mergeSha": "5fd599763d24deaaccbc15766e1f652882a093fe",
+      "omegaUsd": 0.011734599999999987,
+      "startedAt": 1797989872019,
+      "endedAt": 1797990664877
+    },
+    {
+      "id": "s2201-61d154f6",
+      "paths": [
+        "libs/ui/src/lib/world-map-chart/world-map-chart.component.ts"
+      ],
+      "rule": "typescript:S2201",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFza6bnYECTRkYItV",
+        "AaKfFza6bnYECTRkYItW",
+        "AaKfFza6bnYECTRkYItX"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "`map` is used only for its side effects and the array it returns is thrown away. `forEach` does the same work and says what is meant.",
+      "plan": "In libs/ui/src/lib/world-map-chart/world-map-chart.component.ts, replace `.map` with `.forEach` on the three `Object.keys(this.countries)` loops at lines 55, 59 and 66. Leave the callback bodies and everything else as they are.",
+      "review": "The change replaces the three unused-result map calls with forEach on the exact lines named in the brief, leaving callback bodies, key order, toFixed(2) rounding and the sum-before-percentage ordering untouched. This removes the cause flagged by S2201 without any extra changes.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 12,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/12"
+      },
+      "mergeSha": "8ffc4677fd84fd717ff939e6749538a5efe4cf20",
+      "omegaUsd": 0.01555780000000004,
+      "startedAt": 1797990820680,
+      "endedAt": 1797991804723
+    },
+    {
+      "id": "s4822-0706d468",
+      "paths": [
+        "apps/api/src/app/endpoints/symbols/symbols.controller.ts"
+      ],
+      "rule": "typescript:S4822",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzS1bnYECTRkYIr2"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "The finding looks real, since a rejected promise returned without `await` skips this catch. Adding `await` could change the error clients get, and the excerpt does not show what the catch does.",
+      "plan": "Nothing changes tonight. Someone should decide whether rejections from symbolService.lookup are meant to go through this catch block. If so, use `return await`, after checking which status, message and logging clients and operators would then get. If not, remove the try/catch, after checking that lookup cannot throw synchronously and that the catch does nothing else that is still needed.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.012511999999999968,
+      "startedAt": 1797991960164,
+      "endedAt": 1797991960178
+    },
+    {
+      "id": "s6426-e535a4fd",
+      "paths": [
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-buy.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-before-buy-on-same-day.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell-in-two-activities.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy-and-sell.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-buy.spec.ts"
+      ],
+      "rule": "typescript:S6426",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzUjbnYECTRkYIsB",
+        "AaKfFzVNbnYECTRkYIsS",
+        "AaKfFzUPbnYECTRkYIsA",
+        "AaKfFzUlbnYECTRkYIsD",
+        "AaKfFzVLbnYECTRkYIsO",
+        "AaKfFzVLbnYECTRkYIsP",
+        "AaKfFzVLbnYECTRkYIsQ",
+        "AaKfFzVLbnYECTRkYIsR"
+      ],
+      "outcome": "closed",
+      "step": "",
+      "why": "Leftover `.only()` makes Jest skip any other test in the same file, so failures there could go unnoticed. Removing it is a tiny test-only change, and this job clears the most findings of the three (8).",
+      "plan": "Replace `it.only(` with `it(` at all 8 flagged places. The four buy-and-buy and buy-and-sell files have one each (lines 53, 55, 55 and 54). portfolio-calculator-baln-buy.spec.ts has four (lines 53, 171, 198 and 225). Change nothing else, apart from any reformatting the project's formatter requires on those lines. Then run these five spec files. If a test that was skipped before now fails, report it rather than editing its expected values.",
+      "review": "The diff removes only the eight `.only` modifiers the brief lists, with no changes to test names, assertions, expected values, timers or setup. Since the tests and lint already passed, and the change is limited to the flagged lines, it matches the brief.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 13,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/13"
+      },
+      "mergeSha": "15087cee9233f45b035ef535a5cb906e7bfbbbef",
+      "omegaUsd": 0.051207899999999966,
+      "startedAt": 1797991968237,
+      "endedAt": 1797992821083
+    },
+    {
+      "id": "s6426-b8544e98",
+      "paths": [
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur-in-base-currency-eur.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btceur.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts"
+      ],
+      "rule": "typescript:S6426",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzUkbnYECTRkYIsC",
+        "AaKfFzVKbnYECTRkYIsN",
+        "AaKfFzT_bnYECTRkYIr_",
+        "AaKfFzUsbnYECTRkYIsI",
+        "AaKfFzUsbnYECTRkYIsJ",
+        "AaKfFzTqbnYECTRkYIr-"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "Leftover `.only()` calls can silently skip other tests in the same file. Removing them is a tiny, test-only change, and this job clears the most findings of the three equally severe jobs.",
+      "plan": "Replace `it.only(` with `it(` at these places: line 55 of portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts, line 77 of portfolio-calculator-btceur-in-base-currency-eur.spec.ts, line 65 of portfolio-calculator-btceur.spec.ts, lines 73 and 283 of portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts (two tests in this file, so remove both), and line 55 of portfolio-calculator-btcusd-short-sell-and-buy-on-same-day.spec.ts. Change nothing else. Run these five spec files afterwards, and report any newly running test that fails instead of editing its expectations or skipping it.",
+      "review": "The diff removes only the six `.only` modifiers the brief lists, across the five named files, and touches nothing else, so it matches the scope. The newly running sibling tests haven't been run yet, so any failures they produce must be reported as the brief requires rather than fixed by editing expectations.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 14,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/14"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.050162499999999985,
+      "startedAt": 1797992973216,
+      "endedAt": 1797993778611
+    },
+    {
+      "id": "s6426-1a7fe330",
+      "paths": [
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-valuable.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-buy-and-buy.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-buy-and-sell.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-buy.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-baln-sell-and-buy-on-same-day.spec.ts"
+      ],
+      "rule": "typescript:S6426",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzUpbnYECTRkYIsG",
+        "AaKfFzVYbnYECTRkYIsf",
+        "AaKfFzVRbnYECTRkYIsV",
+        "AaKfFzVXbnYECTRkYIsb",
+        "AaKfFzVXbnYECTRkYIsc",
+        "AaKfFzVXbnYECTRkYIsd",
+        "AaKfFzVXbnYECTRkYIse",
+        "AaKfFzVUbnYECTRkYIsY",
+        "AaKfFzVUbnYECTRkYIsZ"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "Leftover `.only()` calls can silently skip other tests in the same file. Removing them is a small test-only change, and this job clears the most findings (10) among jobs of equal severity.",
+      "plan": "Replace `it.only(` with `it(` at every flagged line, 10 in all: line 55 in valuable, line 53 in baln-buy-and-buy, line 54 in baln-buy-and-sell, lines 53, 171, 198 and 225 in baln-buy, and lines 109 and 209 in baln-sell-and-buy-on-same-day. The last two files have several flagged tests, the others one each. Change nothing else. Then run all five spec files. The excerpts don't show whether they hold other tests that `.only` has been skipping. If one now runs and fails, report it and don't edit its expected values to make it pass.",
+      "review": "The diff changes only `it.only(` to `it(` on the 10 flagged lines across the five spec files, with no edits to names, setup, dates, data or expected values, which matches the brief and removes the cause of S6426. Any other tests that `.only` was skipping are not visible in the excerpts, so the full run must confirm they pass; the brief already says to report failures rather than edit expectations.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 15,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/15"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.05618010000000003,
+      "startedAt": 1797993788598,
+      "endedAt": 1797994617165
+    },
+    {
+      "id": "s6426-83d292d3",
+      "paths": [
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-fee.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-googl-buy.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-jnug-buy-and-sell-and-buy-and-sell.spec.ts"
+      ],
+      "rule": "typescript:S6426",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzUtbnYECTRkYIsK",
+        "AaKfFzUobnYECTRkYIsF",
+        "AaKfFzUqbnYECTRkYIsH",
+        "AaKfFzVPbnYECTRkYIsU",
+        "AaKfFzTZbnYECTRkYIr9"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "A leftover `.only()` makes Jest skip every other test in the same file, so a test added there later would silently never run. Removing it is a one-line change in each of five files.",
+      "plan": "In each of the five spec files of this job, replace `it.only(` with `it(` on the flagged line (53, 53, 55, 67 and 53), and change nothing else. The edit is the same in all files. Only the start of each test block is visible, so check each file for other tests that `.only` has been skipping. If any exist, they will start running, so run all five specs. If a newly enabled test fails, report it and do not change its expectations or the calculator code.",
+      "review": "The diff only replaces it.only( with it( on the flagged line in each of the five spec files, which matches the brief and removes the cause of each S6426 issue. The edit is identical across files, and the tests and lint already passed. The visible file excerpts are truncated, so other skipped tests can't be fully checked from the diff alone.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 16,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/16"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.0432824,
+      "startedAt": 1797994625357,
+      "endedAt": 1797995492587
+    },
+    {
+      "id": "s6426-ac458d19",
+      "paths": [
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-liability.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-msft-buy-from-two-data-sources.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-msft-buy-with-dividend.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-novn-buy-and-sell-partially.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-novn-buy-and-sell.spec.ts"
+      ],
+      "rule": "typescript:S6426",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzTXbnYECTRkYIr8",
+        "AaKfFzVJbnYECTRkYIsM",
+        "AaKfFzUmbnYECTRkYIsE",
+        "AaKfFzVObnYECTRkYIsT",
+        "AaKfFzVIbnYECTRkYIsL"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "These `.only` calls look like debugging leftovers and would silently skip any other tests in the same file. Removing them clears five findings, more than the other job, without touching production code.",
+      "plan": "Replace `it.only(` with `it(` at these places in apps/api/src/app/portfolio/calculator/roai/: portfolio-calculator-liability.spec.ts line 55, msft-buy-from-two-data-sources line 67, msft-buy-with-dividend line 54, novn-buy-and-sell-partially line 53 and novn-buy-and-sell line 53 (the last four share the portfolio-calculator- prefix and .spec.ts suffix). The edit is the same in every file. Change nothing else. Run these five spec files afterwards; if a previously skipped test now fails, report it rather than editing its assertions or skipping it.",
+      "review": "Each of the five spec files has only its `.only` removed from the single flagged `it` call, which removes the cause of S6426 without touching names, setup, dates, data or assertions. The change matches the brief in every file and adds nothing extra.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 17,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/17"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.04110239999999993,
+      "startedAt": 1797995499514,
+      "endedAt": 1797996202825
+    },
+    {
+      "id": "s6426-5383c767",
+      "paths": [
+        "apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-btcusd-buy-and-sell-partially.spec.ts",
+        "apps/api/src/app/portfolio/calculator/roi/portfolio-calculator-msft-buy-with-dividend.spec.ts"
+      ],
+      "rule": "typescript:S6426",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzVTbnYECTRkYIsW",
+        "AaKfFzVTbnYECTRkYIsX",
+        "AaKfFzVWbnYECTRkYIsa"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "Leftover `.only` makes Jest skip any other tests in the same file, so they can break unnoticed. Removing it is a three-line, test-only fix.",
+      "plan": "Change `it.only(` to `it(` at lines 73 and 283 of the BTCUSD buy-and-sell-partially spec, and at line 54 of the MSFT buy-with-dividend spec. Change nothing else, including test names, bodies and fake timer setup.",
+      "review": "The diff removes only the three `.only` calls at the flagged lines, which is exactly what the brief asks for, with no changes to test names, data, timers or assertions. Removing `.only` may let other tests in these files run, but that is a consequence the brief explicitly anticipates and asks to report if failures appear.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 18,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/18"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.03092120000000003,
+      "startedAt": 1797996209037,
+      "endedAt": 1797996966473
+    },
+    {
+      "id": "s6534-c85fc8fe",
+      "paths": [
+        "libs/ui/src/lib/portfolio-proportion-chart/portfolio-proportion-chart.component.stories.ts",
+        "libs/ui/src/lib/value/value.component.stories.ts"
+      ],
+      "rule": "typescript:S6534",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzajbnYECTRkYItQ",
+        "AaKfFzajbnYECTRkYItR",
+        "AaKfFzaEbnYECTRkYItK",
+        "AaKfFzaEbnYECTRkYItL",
+        "AaKfFzaEbnYECTRkYItM"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "These Storybook sample values have more digits than a JavaScript number can hold, so the extra digits are already dropped at runtime. Writing the value that is actually stored removes the warnings without changing what the stories show.",
+      "plan": "In both story files, replace only the flagged number literals with the shortest form that gives the same double, which is what JavaScript prints for String(<original literal>). Compute each value this way rather than rounding by hand, and check that new literal === old literal. In portfolio-proportion-chart.component.stories.ts this covers the values on lines 28 and 33. In value.component.stories.ts it covers lines 85, 95 and 114, where lines 85 and 95 must stay the same number with opposite signs.",
+      "review": "Each replaced literal is the shortest form that round-trips to the same double, with signs kept and only the flagged lines touched. The scope is clean, and the 7.253... literal maps to the same double as before on my check.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 19,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/19"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.062328800000000004,
+      "startedAt": 1797996973012,
+      "endedAt": 1797997800685
+    },
+    {
+      "id": "s6959-7b8e67ce",
+      "paths": [
+        "apps/api/src/services/subscription/subscription.service.ts"
+      ],
+      "rule": "typescript:S6959",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzSjbnYECTRkYIrc",
+        "AaKfFzSjbnYECTRkYIrd"
+      ],
+      "outcome": "needs-you",
+      "step": "",
+      "why": "This is a false alarm: reduce() without an initial value only throws on an empty array, and line 203 already rules that out.",
+      "plan": "Mark both findings (lines 204 and 208) as false positives in SonarQube. Both reduce() calls sit inside the `subscriptions.length > 0` check on line 203, so no code change is needed.",
+      "review": "",
+      "tries": 0,
+      "refusals": [],
+      "pr": null,
+      "mergeSha": null,
+      "omegaUsd": 0.007996000000000003,
+      "startedAt": 1797997806244,
+      "endedAt": 1797997806257
+    },
+    {
+      "id": "s7737-d6e8d32c",
+      "paths": [
+        "apps/api/src/services/user/user.service.ts",
+        "apps/client/src/app/components/admin-market-data/admin-market-data.component.ts",
+        "apps/client/src/app/pages/portfolio/activities/activities-page.component.ts",
+        "libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts"
+      ],
+      "rule": "typescript:S7737",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzO1bnYECTRkYIrC",
+        "AaKfFzWkbnYECTRkYIsp",
+        "AaKfFzXXbnYECTRkYIsz",
+        "AaKfFzXXbnYECTRkYIs0",
+        "AaKfFzZAbnYECTRkYItE"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "These are small signature changes in four files that remove all five findings. Each default still applies when nothing is passed, so existing calls behave the same.",
+      "plan": "In all four files, move the values from the object default into per-property defaults in the destructuring, and use an empty object `{}` as the whole-parameter default.\n\nuser.service.ts: use `{ data = {}, languageCode }` with `= {}`, and mark `data` as optional in the inline type so that `{}` type-checks.\n\nadmin-market-data.component.ts: use `pageIndex = 0` in the destructuring with `= {}`, and mark `pageIndex` as optional in the inline type. Leave `sortColumn` and `sortDirection` without new defaults.\n\nactivities-page.component.ts (both subscribes) and historical-market-data-editor.component.ts: use `({ withRefresh = false } = {}) =>`. If the callback type does not accept this, add a `{ withRefresh?: boolean }` annotation.",
+      "review": "The change applies the same per-property default pattern in all four files, removes the object-literal defaults flagged by S7737, and keeps the no-argument and explicit-argument behaviour the brief describes. It adds nothing beyond the brief.",
+      "tries": 2,
+      "refusals": [
+        {
+          "by": "reviewer",
+          "reason": "The change is incomplete for the admin-market-data component: the brief says to keep sortColumn and sortDirection without new defaults, which matches the diff, but the loadData default `= {}` will now make pageIndex undefined only if the parameter is omitted, and the brief requires pageIndex 0 in that case, which the destructuring default provides, so this is fine. However, the user.service change marks data optional while the body still calls data.provider on it, which is safe only because the default is applied; the real problem is the unverified callback type for the dialog subscribes. Please confirm the dialog afterClosed type accepts the annotated parameter, and otherwise the diff is acceptable as scoped."
+        }
+      ],
+      "pr": {
+        "number": 20,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/20"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.05373300000000013,
+      "startedAt": 1797997820888,
+      "endedAt": 1797999012633
+    },
+    {
+      "id": "s7773-0bd58c35",
+      "paths": [
+        "apps/api/src/services/queues/data-gathering/data-gathering.processor.ts",
+        "apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.module.ts",
+        "apps/api/src/services/queues/portfolio-snapshot/portfolio-snapshot.processor.ts",
+        "apps/api/src/services/queues/statistics-gathering/statistics-gathering.processor.ts",
+        "apps/client/src/app/components/portfolio-summary/portfolio-summary.component.ts"
+      ],
+      "rule": "typescript:S7773",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzRAbnYECTRkYIrF",
+        "AaKfFzRAbnYECTRkYIrG",
+        "AaKfFzRBbnYECTRkYIrH",
+        "AaKfFzRSbnYECTRkYIrI",
+        "AaKfFzQrbnYECTRkYIrE",
+        "AaKfFzWvbnYECTRkYIsu"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "`Number.parseInt` and `Number.parseFloat` are the same functions as the globals, so this clears six findings in five files with no change in behaviour.",
+      "plan": "Replace global `parseInt` with `Number.parseInt` at the flagged places in data-gathering.processor.ts (two), portfolio-snapshot.module.ts, portfolio-snapshot.processor.ts and statistics-gathering.processor.ts. In portfolio-summary.component.ts, replace `parseFloat` with `Number.parseFloat` instead. Keep all arguments as they are and change nothing else.",
+      "review": "The diff makes only the requested parseInt and parseFloat to Number.parseInt and Number.parseFloat swaps at the six flagged lines, with arguments, radix, fallbacks and the emergency fund handling left unchanged. The same fix is applied the same way in every file, and the code style is unchanged.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 21,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/21"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.04722689999999984,
+      "startedAt": 1797999020610,
+      "endedAt": 1797999873559
+    },
+    {
+      "id": "s7773-ba053856",
+      "paths": [
+        "apps/api/src/app/endpoints/data-providers/ghostfolio/ghostfolio.service.ts",
+        "apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts",
+        "apps/api/src/services/data-provider/financial-modeling-prep/financial-modeling-prep.service.ts",
+        "apps/api/src/services/data-provider/google-sheets/google-sheets.service.ts",
+        "apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts"
+      ],
+      "rule": "typescript:S7773",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzTCbnYECTRkYIr6",
+        "AaKfFzRWbnYECTRkYIrK",
+        "AaKfFzRjbnYECTRkYIrR",
+        "AaKfFzRabnYECTRkYIrL",
+        "AaKfFzRabnYECTRkYIrM",
+        "AaKfFzSIbnYECTRkYIrU",
+        "AaKfFzSIbnYECTRkYIrV",
+        "AaKfFzSIbnYECTRkYIrW",
+        "AaKfFzSIbnYECTRkYIrX"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "This job clears the most issues at this severity, and each can be fixed without changing behaviour. The one trap is the missing-rate check at line 116, which needs `Number(...)` inside `Number.isNaN`.",
+      "plan": "In all five files, replace `parseInt` with `Number.parseInt` and `parseFloat` with `Number.parseFloat`, keeping the same arguments. These are the same functions, so this covers ghostfolio, alpha-vantage, financial-modeling-prep and both google-sheets lines.\n\nexchange-rate-data.service.ts is different because `Number.isNaN` does not convert its argument the way `isNaN` does:\n- Line 116: write `Number.isNaN(Number(exchangeRatesByCurrency[`${currency}${targetCurrency}`][dateString]))`. Do not drop the inner `Number(...)`. A missing date gives `undefined`, and plain `Number.isNaN(undefined)` is false, so the gap would no longer be filled.\n- Lines 375 and 408: use `!Number.isNaN(factor)`. The `isNumber(factor)` check before it already ensures a number.\n- Line 527: use `Number.isNaN(factor)`. `factor` is the result of arithmetic, so it is always a number.",
+      "review": "Number.parseInt and Number.parseFloat are the same functions as the globals, so those swaps are behavior-neutral. The exchange-rate changes keep the Number(...) wrapper at line 116, so missing dates still become NaN and get filled, and the lines 375, 408 and 527 changes are guarded or operate on arithmetic results that are always numbers.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 22,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/22"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.05174439999999998,
+      "startedAt": 1797999884983,
+      "endedAt": 1798000569393
+    },
+    {
+      "id": "s7773-139b4486",
+      "paths": [
+        "libs/common/src/lib/helper.ts",
+        "libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts",
+        "libs/ui/src/lib/line-chart/line-chart.component.ts"
+      ],
+      "rule": "typescript:S7773",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzbgbnYECTRkYItZ",
+        "AaKfFzbgbnYECTRkYIta",
+        "AaKfFzbgbnYECTRkYItb",
+        "AaKfFzZAbnYECTRkYItC",
+        "AaKfFzadbnYECTRkYItO"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "`Number.parseInt` is the same function as `parseInt`, and `Number.NaN` is the same value as `NaN`. All five issues can be fixed without changing behaviour.",
+      "plan": "In helper.ts, in getUtc (lines 604-606), replace the three `parseInt` calls with `Number.parseInt`, keeping the radix 10 and the `- 1` on the month. In historical-market-data-editor.component.ts (line 167), replace `parseInt` with `Number.parseInt`, keeping the radix 10. In line-chart.component.ts (line 298), which is different from the other two, replace the value `NaN` in `from: NaN` with `Number.NaN`.",
+      "review": "The change does what the brief asks: it swaps parseInt for Number.parseInt in helper.ts and the market data editor, and NaN for Number.NaN in the line chart, with radix, month offset and values unchanged. Nothing outside the requested lines was touched, and the fix is the same kind of change across the files since each is a pure global-to-Number qualification with no behaviour change.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 23,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/23"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.03442080000000004,
+      "startedAt": 1798000575126,
+      "endedAt": 1798001337900
+    },
+    {
+      "id": "s8786-34514d6f",
+      "paths": [
+        "apps/api/src/app/endpoints/auth/oidc.helper.ts",
+        "apps/api/src/helper/mcp-oauth.helper.ts",
+        "apps/api/src/services/i18n/i18n.service.ts"
+      ],
+      "rule": "typescript:S8786",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzSzbnYECTRkYIr1",
+        "AaKfFzSubnYECTRkYIr0",
+        "AaKfFzShbnYECTRkYIra",
+        "AaKfFzShbnYECTRkYIrb"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "These patterns can take quadratic time on long runs of slashes or many colons. Small regex changes fix that and give the same results.",
+      "plan": "In all three files, make the trailing-slash pattern start only at the first slash of a run by adding a negative lookbehind: `/\\/+$/` becomes `/(?<!\\/)\\/+$/`. This applies to oidc.helper.ts line 3 and mcp-oauth.helper.ts line 40. In i18n.service.ts line 39, use `/^\\/+|(?<!\\/)\\/+$/g`, keeping the leading-slash branch and the g flag.\n\ni18n.service.ts line 11 is different: let each line be tried only once, from its first colon. Use `/^[^:\\n\\r\\u2028\\u2029]*:.*@@(?<id>[a-zA-Z0-9.]+):(?<message>.+)/m`. Before doing this, check that the caller reads only the named groups and not `match[0]` or `match.index`, because the match would now begin at the start of the line. If it does read them, stop and leave the job for a person.",
+      "review": "The diff applies the brief exactly: the trailing-slash patterns gain a lookbehind so only the first slash of a run matches, and the tagged-message regex is anchored to the line start, with the leading-slash branch and g flag kept. The caller reads only match.groups.id and match.groups.message, so the stop condition does not apply, and the anchored regex matches the same strings and captures as before.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 24,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/24"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.043220999999999996,
+      "startedAt": 1798001351481,
+      "endedAt": 1798002135415
+    },
+    {
+      "id": "s2871-ec14cb05",
+      "paths": [
+        "apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts"
+      ],
+      "rule": "typescript:S2871",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzRWbnYECTRkYIrJ"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "The code sorts [date, data] pairs by turning each pair into a string, which only works by accident. Comparing the date keys directly keeps the same order and says what is meant.",
+      "plan": "In alpha-vantage.service.ts near line 91, give the sort of the Object.entries result a compare function that compares only the date keys, for example ([dateA], [dateB]) => dateA.localeCompare(dateB). Do not compare the whole entry or the value objects, and leave the loop body as it is.",
+      "review": "The change adds a compare function that sorts only on the yyyy-MM-dd date keys, which satisfies S2871 and keeps oldest-first order, the same filter, and the same loop body. The diff touches only the sort call and nothing else was changed.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 25,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/25"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.02023530000000011,
+      "startedAt": 1798002142387,
+      "endedAt": 1798002825952
+    },
+    {
+      "id": "s2871-56e03e0d",
+      "paths": [
+        "apps/api/src/app/portfolio/calculator/portfolio-calculator.ts"
+      ],
+      "rule": "typescript:S2871",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzVjbnYECTRkYIsi"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "The list holds date strings, so an explicit string comparison should keep the same order and clear the warning. It is the lowest-risk of the three HIGH jobs, because the other lists may contain underscores or mixed-case codes that localeCompare could reorder.",
+      "plan": "In apps/api/src/app/portfolio/calculator/portfolio-calculator.ts, at the sort on line 867, pass the compare function (a, b) => a.localeCompare(b) to sort() on marketPriceDates. Change nothing else. This relies on the keys being yyyy-MM-dd date strings, so check that in the file. If they can have another format, compare with < and > instead.",
+      "review": "The change adds the requested compare function to the sort of marketPriceDates and nothing else. The keys come from format(..., DATE_FORMAT), so they are yyyy-MM-dd strings, where localeCompare gives the same chronological order as the < and > comparisons used against chartDates.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 26,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/26"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.09369530000000008,
+      "startedAt": 1798002834137,
+      "endedAt": 1798003554064
+    },
+    {
+      "id": "s2871-cdfb31fe",
+      "paths": [
+        "apps/api/src/services/data-provider/data-provider.service.ts"
+      ],
+      "rule": "typescript:S2871",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzRgbnYECTRkYIrN"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "The list holds data source names, so an explicit string comparison clears the finding and should keep today's order. The other two jobs sort currencies and permissions, where mixed upper and lower case could change the order with localeCompare.",
+      "plan": "In apps/api/src/services/data-provider/data-provider.service.ts at line 222, give the sort an explicit string comparison: sort((a, b) => a.localeCompare(b)). Change nothing else.",
+      "review": "The diff makes only the requested change: the default sort is replaced by an explicit localeCompare comparator, with no other edits. For the current DataSource names (ALPHA_VANTAGE, COINGECKO, EOD_HISTORICAL_DATA, FINANCIAL_MODELING_PREP, GHOSTFOLIO, MANUAL, RAPID_API, YAHOO), no two names differ by an underscore against a letter at the same position, so the order should stay the same.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 27,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/27"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.05172290000000006,
+      "startedAt": 1798003563511,
+      "endedAt": 1798004347210
+    },
+    {
+      "id": "s2871-72a5bc48",
+      "paths": [
+        "apps/api/src/services/exchange-rate-data/exchange-rate-data.service.ts"
+      ],
+      "rule": "typescript:S2871",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzSIbnYECTRkYIrY"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "An explicit compare function should clear this HIGH finding in the shared currency list without changing its order. The suggested `localeCompare` could change the order of mixed-case currency codes.",
+      "plan": "In exchange-rate-data.service.ts, at line 597, pass `sort` an explicit compare function that keeps the current UTF-16 code unit order: return -1 if a < b, 1 if a > b, otherwise 0. Use plain `if` statements rather than nested ternaries. Do not use `localeCompare`, even though the Sonar message suggests it, because it can reorder codes that differ only in case, such as GBP and GBp. Leave the deduplication and filtering as they are.",
+      "review": "The change replaces the default sort with an explicit code-unit comparator, which keeps the existing order (uppercase before lowercase, so GBP before GBp) and avoids localeCompare as the brief requires. Deduplication and filtering are untouched, and the change is limited to the one sort call at line 597 in the diff.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 28,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/28"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.03719240000000006,
+      "startedAt": 1798004357575,
+      "endedAt": 1798005057616
+    },
+    {
+      "id": "s2871-e9d355e0",
+      "paths": [
+        "apps/client/src/app/components/admin-market-data/create-asset-profile-dialog/create-asset-profile-dialog.component.ts"
+      ],
+      "rule": "typescript:S2871",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzWCbnYECTRkYIsn"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "These are currency codes, so an explicit string comparison should keep today's order for uppercase codes and clears the finding with a one-line change. It is the safest of the three equally severe jobs.",
+      "plan": "In create-asset-profile-dialog.component.ts, give the `.sort()` on the currencies array (around line 133) an explicit string comparator: `(a, b) => a.localeCompare(b)`. Leave the Set-based de-duplication and the rest of the save flow as they are.",
+      "review": "The change adds an explicit localeCompare comparator to the currency sort, which is what the brief asks for, and leaves the Set de-duplication and save flow untouched. The `?? ''` guards are needed because the currency value is typed as nullable, and the form's validator keeps null out of a valid submit. For uppercase ISO codes the order matches the current default sort.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 29,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/29"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.036217199999999804,
+      "startedAt": 1798005065870,
+      "endedAt": 1798005959457
+    },
+    {
+      "id": "s2871-4a8f93cf",
+      "paths": [
+        "apps/client/src/app/components/user-account-settings/user-account-settings.component.ts"
+      ],
+      "rule": "typescript:S2871",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzXHbnYECTRkYIsv"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "This sorts locale strings for the account settings, so an explicit localeCompare is a small, safe fix that keeps the expected order and clears the finding.",
+      "plan": "In user-account-settings.component.ts, line 236, pass a compare function to the sort of the de-duplicated locales: (a, b) => a.localeCompare(b). Change nothing else.",
+      "review": "The change adds only the localeCompare compare function to the existing sort after de-duplication, which resolves S2871 without touching anything else. For the listed locale codes the order stays alphabetical, and loading state and change detection are unchanged.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 30,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/30"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.037787900000000034,
+      "startedAt": 1798005966318,
+      "endedAt": 1798006834795
+    },
+    {
+      "id": "s2871-af2225c1",
+      "paths": [
+        "libs/ui/src/lib/historical-market-data-editor/historical-market-data-editor.component.ts"
+      ],
+      "rule": "typescript:S2871",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzZAbnYECTRkYItD"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "The keys appear to be ISO-style date strings, since they are passed to parseISO. For these, localeCompare gives the same order as the default sort, so the finding goes away without changing behaviour.",
+      "plan": "In historical-market-data-editor.component.ts, line 184, give the sort an explicit string comparison: Object.keys(this.marketDataByMonth).sort((a, b) => a.localeCompare(b)). Change nothing else.",
+      "review": "The diff adds only the explicit localeCompare comparator the brief asked for, which resolves S2871 without touching anything else. The month keys are 'yyyy-MM' strings, so localeCompare keeps the same ascending chronological order and the start/end date logic is unchanged.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 31,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/31"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.025574999999999903,
+      "startedAt": 1798006843476,
+      "endedAt": 1798007585382
+    },
+    {
+      "id": "s2871-ac7d7eeb",
+      "paths": [
+        "apps/api/src/services/user/user.service.ts"
+      ],
+      "rule": "typescript:S2871",
+      "severity": "HIGH",
+      "issues": [
+        "AaKfFzO1bnYECTRkYIrB"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "This is the only job, rated HIGH. An explicit comparator can state the current sort order, which should clear the finding without changing what callers receive.",
+      "plan": "In apps/api/src/services/user/user.service.ts, line 586, give `currentPermissions.sort()` an explicit compare function that keeps the current code-unit order: return -1 if a < b, 1 if a > b, otherwise 0. Use plain if statements, not a nested ternary. Do not use `localeCompare`, despite the Sonar message, because it can order mixed-case names differently from today.",
+      "review": "The change adds an explicit code-unit compare function to currentPermissions.sort(), matching the default sort order as the brief requires, with no localeCompare and no unrelated edits. The sorted array is still assigned to user.permissions and the rest of the returned object is untouched.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 32,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/32"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.03934940000000004,
+      "startedAt": 1798007595380,
+      "endedAt": 1798008293010
+    },
+    {
+      "id": "s9383-3cad9799",
+      "paths": [
+        "apps/api/src/app/endpoints/admin/admin.controller.ts"
+      ],
+      "rule": "typescript:S9383",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzS-bnYECTRkYIr3",
+        "AaKfFzS-bnYECTRkYIr4",
+        "AaKfFzS-bnYECTRkYIr5"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "Three admin endpoints start data gathering without handling failures, so a rejection can go unhandled and may take down the API process. A logging .catch on each call fixes this without making the requests wait.",
+      "plan": "In admin.controller.ts, add a .catch to each of the three background calls: gatherRecentMarketData() (line 81), gatherMax() (line 108) and gatherSymbol(...) (line 179). Each handler should log the error with the Nest Logger, with a short message naming the operation (and the data source and symbol for gatherSymbol). Reuse the file's existing logger or Logger import if there is one, otherwise import Logger from @nestjs/common. Do not add await, and do not just prefix the calls with `void`, which would hide the warning but leave rejections unhandled.",
+      "review": "Each of the three background calls now ends in a .catch that logs through the existing AdminController logger, without adding await or void, so the endpoints still return without waiting and the arguments, guards and order of work are unchanged. The change only touches the three flagged calls and reuses the logger already in the file.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 33,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/33"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.028473199999999983,
+      "startedAt": 1798008301362,
+      "endedAt": 1798009071113
+    },
+    {
+      "id": "s9383-8d384241",
+      "paths": [
+        "apps/api/src/app/endpoints/activities/activities.controller.ts"
+      ],
+      "rule": "typescript:S9383",
+      "severity": "MEDIUM",
+      "issues": [
+        "AaKfFzTTbnYECTRkYIr7"
+      ],
+      "outcome": "ready",
+      "step": "",
+      "why": "If the background data gathering after saving an activity fails, nothing handles the rejection, which can terminate the API process. Logging it with a .catch fixes that without making the user wait.",
+      "plan": "In apps/api/src/app/endpoints/activities/activities.controller.ts, keep the gatherSymbols call at line 288 un-awaited and add a .catch to it that logs the error with the NestJS Logger, naming the controller as context. Reuse an existing Logger import or instance if the file has one; otherwise import Logger from @nestjs/common. Do not just prefix the call with `void`, because that hides the warning and leaves a failure unhandled.",
+      "review": "The change adds a .catch to the un-awaited gatherSymbols call that logs through a NestJS Logger named with ActivitiesController, so a gathering failure no longer goes unhandled while the response and the call arguments stay the same. It adds only the Logger import and instance the brief allowed, with no unrelated edits.",
+      "tries": 1,
+      "refusals": [],
+      "pr": {
+        "number": 34,
+        "url": "https://github.com/rishabhjaiz/ghostfolio/pull/34"
+      },
+      "mergeSha": null,
+      "omegaUsd": 0.03262280000000002,
+      "startedAt": 1798009079699,
+      "endedAt": 1798009841865
+    }
+  ],
+  "activeSession": null,
+  "tirionRuns": 30,
+  "tirionUsd": 5.1857120000000005,
+  "tirionUnknown": 0,
+  "spend": {
+    "inputTokens": 691984,
+    "outputTokens": 63916,
+    "totalTokens": 755900,
+    "usd": 1.2885309999999999
+  },
+  "usdByAgent": {
+    "planner": 0.53694,
+    "reviewer": 0.0381459,
+    "skeptic": 0.7129280000000002,
+    "reporter": 0.0005171
+  },
+  "mergingStopped": "SonarQube's gate failed on main after a merge",
+  "after": {
+    "open": 147,
+    "gate": "ERROR"
+  },
+  "restarts": [],
+  "words": {
+    "best_catch": "A reviewer refused one of 30 tries, a change to apps/api/src/services/user/user.service.ts and 3 more files for rule S7737, so it never reached main. The refusal note is unclear, so check that change by hand.",
+    "headline": "25 issues closed in 8 batches, 74 more are ready for you in 21 batches, and 11 issues in 9 batches need you.",
+    "went_wrong": "Merging stopped because SonarQube's gate failed on main after a merge, and the run ended because the time was up. Open issues still fell from 172 to 147."
+  }
+}

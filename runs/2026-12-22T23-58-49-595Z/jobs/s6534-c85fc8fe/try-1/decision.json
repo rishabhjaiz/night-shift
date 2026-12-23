@@ -1,0 +1,6 @@
+{
+  "changed": "Replaced the five flagged number literals with their shortest exact form. In portfolio-proportion-chart.component.stories.ts: line 28 983.22461479889288 -> 983.2246147988928, line 33 4938.25202180719859 -> 4938.252021807199. In value.component.stories.ts: line 85 0.0136810853673890378 -> 0.013681085367389038, line 95 -0.0136810853673890378 -> -0.013681085367389038, line 114 7.2534802394809285309 -> 7.253480239480928. Nothing else changed (5 lines added, 5 removed).",
+  "why": "The old literals had more digits than a double can hold. Each new value is what node printed for String(<original literal>), and a node check confirmed new === old for all five, so the stories receive exactly the same numbers. Lines 85 and 95 remain the same number with opposite signs.",
+  "considered": "BigInt does not fit because these are fractions, and a decimal library would add a dependency and change the arg types for story data. Rounding to fewer digits would change the runtime values. The other long literals in the two files were left alone because they are not flagged.",
+  "unsure": "I did not run SonarQube, lint, the type check, tests or Storybook, as instructed, so I have not confirmed that the rule no longer reports these lines."
+}

@@ -1,0 +1,6 @@
+{
+  "changed": "Replaced `it.only(` with `it(` on the flagged line in each of the five spec files: portfolio-calculator-btcusd-short.spec.ts (line 53), portfolio-calculator-btcusd.spec.ts (53), portfolio-calculator-fee.spec.ts (55), portfolio-calculator-googl-buy.spec.ts (67) and portfolio-calculator-jnug-buy-and-sell-and-buy-and-sell.spec.ts (53). Nothing else was changed.",
+  "why": "Removing `.only` fixes the cause S6426 reports. Test names, fake system time, mocks, data and assertions are untouched.",
+  "considered": "I searched all five files for other tests that `.only` had been skipping (it, test, describe and their modifiers or x/f variants). Each file has exactly one test, inside two nested describe blocks, so no additional tests should start running. I did not look for `.only` in other spec files, since they are outside this job.",
+  "unsure": "I did not run the five specs, lint or a type check, as the task forbids it, so that the tests still pass is expected but not confirmed."
+}

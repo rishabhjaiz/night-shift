@@ -1,0 +1,18 @@
+diff --git a/apps/api/src/services/data-provider/data-provider.service.ts b/apps/api/src/services/data-provider/data-provider.service.ts
+index f4a9a20..bf491e6 100644
+--- a/apps/api/src/services/data-provider/data-provider.service.ts
++++ b/apps/api/src/services/data-provider/data-provider.service.ts
+@@ -455,10 +455,10 @@ export class DataProviderService implements OnModuleInit {
+         return r;
+       }, {});
+     } catch (error) {
+-      this.logger.error(error.message);
+-    } finally {
+-      return response;
++      this.logger.error(error?.message);
+     }
++
++    return response;
+   }
+ 
+   public async getHistoricalRaw({

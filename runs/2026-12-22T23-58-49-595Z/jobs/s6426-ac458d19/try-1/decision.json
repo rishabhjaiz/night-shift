@@ -1,0 +1,6 @@
+{
+  "changed": "Replaced `it.only(` with `it(` in the five listed spec files in apps/api/src/app/portfolio/calculator/roai/: portfolio-calculator-liability.spec.ts line 55, portfolio-calculator-msft-buy-from-two-data-sources.spec.ts line 67, portfolio-calculator-msft-buy-with-dividend.spec.ts line 54, portfolio-calculator-novn-buy-and-sell-partially.spec.ts line 53 and portfolio-calculator-novn-buy-and-sell.spec.ts line 53. That is one line per file; nothing else was changed.",
+  "why": "Removing `.only` removes the cause of the S6426 issue. Test names, setup, fake timer dates, test data and assertions are unchanged, and the focused tests still run as normal tests.",
+  "considered": "I searched the five files for other `it`, `test` and `describe` calls, including focused and skipped forms. Each file has two nested `describe` blocks and exactly one `it`, so `.only` was not hiding any other test in them and I expect no newly enabled tests. I did not look for `.only` in other spec files, because they are out of scope.",
+  "unsure": "I did not run the five spec files, lint or a type check. The brief asks for the specs to be run afterwards, but the limits forbid running them here and leave that to the crew."
+}

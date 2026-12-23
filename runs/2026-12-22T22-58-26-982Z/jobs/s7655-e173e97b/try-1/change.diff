@@ -1,0 +1,113 @@
+diff --git a/apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts b/apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts
+index 17d93e7..2797809 100644
+--- a/apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts
++++ b/apps/client/src/app/pages/faq/overview/faq-overview-page.component.ts
+@@ -8,7 +8,8 @@ import {
+   ChangeDetectorRef,
+   Component,
+   CUSTOM_ELEMENTS_SCHEMA,
+-  DestroyRef
++  DestroyRef,
++  OnInit
+ } from '@angular/core';
+ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import { MatCardModule } from '@angular/material/card';
+@@ -23,7 +24,7 @@ import { RouterModule } from '@angular/router';
+   styleUrls: ['./faq-overview-page.scss'],
+   templateUrl: './faq-overview-page.html'
+ })
+-export class GfFaqOverviewPageComponent {
++export class GfFaqOverviewPageComponent implements OnInit {
+   public pricingUrl = `https://ghostfol.io/${document.documentElement.lang}/${publicRoutes.pricing.path}`;
+   public routerLinkFeatures = publicRoutes.features.routerLink;
+   public user: User;
+diff --git a/apps/client/src/app/pages/faq/saas/saas-page.component.ts b/apps/client/src/app/pages/faq/saas/saas-page.component.ts
+index 282ade3..26d306a 100644
+--- a/apps/client/src/app/pages/faq/saas/saas-page.component.ts
++++ b/apps/client/src/app/pages/faq/saas/saas-page.component.ts
+@@ -8,7 +8,8 @@ import {
+   ChangeDetectorRef,
+   Component,
+   CUSTOM_ELEMENTS_SCHEMA,
+-  DestroyRef
++  DestroyRef,
++  OnInit
+ } from '@angular/core';
+ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import { MatCardModule } from '@angular/material/card';
+@@ -23,7 +24,7 @@ import { RouterModule } from '@angular/router';
+   styleUrls: ['./saas-page.scss'],
+   templateUrl: './saas-page.html'
+ })
+-export class GfSaasPageComponent {
++export class GfSaasPageComponent implements OnInit {
+   public pricingUrl = `https://ghostfol.io/${document.documentElement.lang}/${publicRoutes.pricing.path}`;
+   public routerLinkAccount = internalRoutes.account.routerLink;
+   public routerLinkAccountMembership =
+diff --git a/apps/client/src/app/pages/features/features-page.component.ts b/apps/client/src/app/pages/features/features-page.component.ts
+index dabfa47..3437065 100644
+--- a/apps/client/src/app/pages/features/features-page.component.ts
++++ b/apps/client/src/app/pages/features/features-page.component.ts
+@@ -9,7 +9,8 @@ import {
+   ChangeDetectionStrategy,
+   ChangeDetectorRef,
+   Component,
+-  DestroyRef
++  DestroyRef,
++  OnInit
+ } from '@angular/core';
+ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import { MatButtonModule } from '@angular/material/button';
+@@ -29,7 +30,7 @@ import { RouterModule } from '@angular/router';
+   styleUrls: ['./features-page.scss'],
+   templateUrl: './features-page.html'
+ })
+-export class GfFeaturesPageComponent {
++export class GfFeaturesPageComponent implements OnInit {
+   public hasPermissionForSubscription: boolean;
+   public hasPermissionToCreateUser: boolean;
+   public info: InfoItem;
+diff --git a/apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.component.ts b/apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.component.ts
+index 21726bd..afa892f 100644
+--- a/apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.component.ts
++++ b/apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.component.ts
+@@ -27,7 +27,8 @@ import {
+   ChangeDetectorRef,
+   Component,
+   DestroyRef,
+-  inject
++  inject,
++  OnInit
+ } from '@angular/core';
+ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import {
+@@ -79,7 +80,7 @@ import { ActivityType } from './types/activity-type.type';
+   styleUrls: ['./create-or-update-activity-dialog.scss'],
+   templateUrl: 'create-or-update-activity-dialog.html'
+ })
+-export class GfCreateOrUpdateActivityDialogComponent {
++export class GfCreateOrUpdateActivityDialogComponent implements OnInit {
+   protected readonly COMMENT_MAXIMUM_LENGTH = COMMENT_MAXIMUM_LENGTH;
+   protected readonly DEFAULT_LOCALE = DEFAULT_LOCALE;
+ 
+diff --git a/apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts b/apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts
+index ecd184f..cfad3dc 100644
+--- a/apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts
++++ b/apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts
+@@ -41,6 +41,7 @@ import {
+   Component,
+   DestroyRef,
+   inject,
++  OnInit,
+   signal
+ } from '@angular/core';
+ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+@@ -109,7 +110,7 @@ import {
+   styleUrls: ['./import-activities-dialog.scss'],
+   templateUrl: 'import-activities-dialog.html'
+ })
+-export class GfImportActivitiesDialogComponent {
++export class GfImportActivitiesDialogComponent implements OnInit {
+   private static readonly FILE_FORMAT_CSV: FileFormat = {
+     extensions: ['csv'],
+     name: 'CSV',

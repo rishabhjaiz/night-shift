@@ -1,0 +1,13 @@
+diff --git a/apps/api/src/app/portfolio/calculator/portfolio-calculator.ts b/apps/api/src/app/portfolio/calculator/portfolio-calculator.ts
+index 870a469..1eaca55 100644
+--- a/apps/api/src/app/portfolio/calculator/portfolio-calculator.ts
++++ b/apps/api/src/app/portfolio/calculator/portfolio-calculator.ts
+@@ -864,7 +864,7 @@ export abstract class PortfolioCalculator {
+       .filter((date) => {
+         return !!marketSymbolMap[date][assetProfileIdentifier];
+       })
+-      .sort();
++      .sort((a, b) => a.localeCompare(b));
+ 
+     let indexOfMarketPriceDate = 0;
+ 

@@ -1,0 +1,6 @@
+{
+  "changed": "Replaced `it.only(` with `it(` at all 8 flagged places: one each in the baln buy-and-buy, buy-and-sell-before-buy-on-same-day, buy-and-sell-in-two-activities and buy-and-sell spec files, and four in portfolio-calculator-baln-buy.spec.ts (lines 53, 171, 198, 225). That is 8 lines added and 8 removed. Nothing else changed.",
+  "why": "Removing the `.only` modifier fixes the cause of S6426. In these five files every test was marked `.only`, so no test was being skipped before. The same tests should run now, with the same names, assertions, expected values, fake timer dates and data.",
+  "considered": "I searched all the portfolio-calculator-baln-*.spec.ts files for test declarations. portfolio-calculator-baln-sell-before-buy-on-same-day.spec.ts also has an `it.only` on line 55, but it is not in the list of files, so I left it alone. I made no formatting changes: the lines only got shorter, and each call keeps its layout.",
+  "unsure": "I did not run the five spec files, the lint, the formatter or a type check, because the task's limits forbid it and the dependencies are not installed. The brief's step of running the five specs is therefore still to be done by the crew."
+}

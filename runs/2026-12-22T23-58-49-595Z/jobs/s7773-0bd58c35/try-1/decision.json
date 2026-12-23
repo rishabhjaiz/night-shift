@@ -1,0 +1,6 @@
+{
+  "changed": "Replaced global `parseInt` with `Number.parseInt` at the five flagged places: data-gathering.processor.ts (lines 42 and 88), portfolio-snapshot.module.ts (line 38), portfolio-snapshot.processor.ts (line 35) and statistics-gathering.processor.ts (line 30). Replaced `parseFloat` with `Number.parseFloat` in portfolio-summary.component.ts (line 168). The diff is 6 lines added and 6 removed across those 5 files.",
+  "why": "`Number.parseInt` and `Number.parseFloat` are the same functions as the globals, so this removes the cause of the issue without changing behavior. The arguments, radix 10, `??` fallbacks, the moment the values are read, `value.trim()` and the `|| 0` fallback are all untouched.",
+  "considered": "Searched the API queues folder and the portfolio summary component for other `parseInt` and `parseFloat` calls; the six flagged ones were the only ones. Also checked that nothing in the five changed files shadows `Number`. Did not change how an empty string is handled (it still gives NaN), because the brief says that must stay the same.",
+  "unsure": "Tests, lint, type check, build and the SonarQube scan were not run, as instructed."
+}

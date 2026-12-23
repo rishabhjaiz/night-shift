@@ -1,0 +1,6 @@
+{
+  "changed": "In getHistorical() in apps/api/src/services/data-provider/alpha-vantage/alpha-vantage.service.ts (line 91), replaced .sort() on the Object.entries result with .sort(([dateA], [dateB]) => dateA.localeCompare(dateB)). One line changed; the loop body is untouched.",
+  "why": "The default sort turned each [date, object] entry into a string before comparing. The new compare function uses only the date key, which is what the order depends on. For yyyy-MM-dd keys, localeCompare gives the same ascending order. A node -e check on 4000 shuffled, unique dates gave identical results for the old and new sort, so the filter results and the response's insertion order stay the same.",
+  "considered": "Comparing whole entries or the value objects was ruled out by the brief. Parsing the keys into dates for the comparison is unnecessary, because yyyy-MM-dd strings already sort chronologically. The from/to filter looks inverted: it keeps dates before 'from' and after 'to'. I left it alone because it is existing behaviour outside this task.",
+  "unsure": "I did not run the tests, lint, type check, build or SonarQube, as instructed. The order check used generated dates, not a real Alpha Vantage response, so it assumes the keys are yyyy-MM-dd as the brief states."
+}

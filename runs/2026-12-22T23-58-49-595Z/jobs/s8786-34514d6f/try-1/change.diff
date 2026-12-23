@@ -1,0 +1,45 @@
+diff --git a/apps/api/src/app/endpoints/auth/oidc.helper.ts b/apps/api/src/app/endpoints/auth/oidc.helper.ts
+index 4e8de82..f3255e6 100644
+--- a/apps/api/src/app/endpoints/auth/oidc.helper.ts
++++ b/apps/api/src/app/endpoints/auth/oidc.helper.ts
+@@ -1,4 +1,4 @@
+ export function getOidcDiscoveryUrl(issuer: string) {
+   // Remove trailing slashes
+-  return `${issuer.replace(/\/+$/, '')}/.well-known/openid-configuration`;
++  return `${issuer.replace(/(?<!\/)\/+$/, '')}/.well-known/openid-configuration`;
+ }
+diff --git a/apps/api/src/helper/mcp-oauth.helper.ts b/apps/api/src/helper/mcp-oauth.helper.ts
+index c079920..16161a2 100644
+--- a/apps/api/src/helper/mcp-oauth.helper.ts
++++ b/apps/api/src/helper/mcp-oauth.helper.ts
+@@ -37,7 +37,7 @@ export function getMcpAuthorizationServerMetadata(
+  * the metadata have to be identical to the URL which the client uses.
+  */
+ export function getMcpOAuthBaseUrl(configurationService: ConfigurationService) {
+-  return configurationService.get('ROOT_URL').replace(/\/+$/, '');
++  return configurationService.get('ROOT_URL').replace(/(?<!\/)\/+$/, '');
+ }
+ 
+ /**
+diff --git a/apps/api/src/services/i18n/i18n.service.ts b/apps/api/src/services/i18n/i18n.service.ts
+index 93fd829..a4e2a62 100644
+--- a/apps/api/src/services/i18n/i18n.service.ts
++++ b/apps/api/src/services/i18n/i18n.service.ts
+@@ -8,7 +8,7 @@ import { join } from 'node:path';
+ @Injectable()
+ export class I18nService implements OnModuleInit {
+   private static readonly TRANSLATION_TAGGED_MESSAGE_REGEX =
+-    /:.*@@(?<id>[a-zA-Z0-9.]+):(?<message>.+)/;
++    /^[^:\n\r\u2028\u2029]*:.*@@(?<id>[a-zA-Z0-9.]+):(?<message>.+)/m;
+ 
+   private readonly logger = new Logger(I18nService.name);
+ 
+@@ -36,7 +36,7 @@ export class I18nService implements OnModuleInit {
+           }) || match.groups.message
+         : link;
+ 
+-      return segment.replace(/^\/+|\/+$/g, '');
++      return segment.replace(/^\/+|(?<!\/)\/+$/g, '');
+     });
+   }
+ 
